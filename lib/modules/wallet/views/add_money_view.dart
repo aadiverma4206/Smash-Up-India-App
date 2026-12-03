@@ -68,8 +68,8 @@ class AddMoneyView extends GetView<WalletController> {
                       hint: 'Enter Amount',
                       controller: amountController,
                       keyboardType: TextInputType.number,
-                      prefixIcon: const Icon(Icons.currency_rupee,
-                          color: AppColors.primary),
+                      prefixIcon:
+                          const Text('💰', style: TextStyle(fontSize: 18)),
                     ),
                     const SizedBox(height: 20),
                     Text(

@@ -46,49 +46,33 @@ class ManagerNotificationsView extends GetView<NotificationsController> {
     return isDark ? const Color(0xFF122234) : const Color(0xFFE8F2FD);
   }
 
-  Color _getCategoryIconColor(String type) {
+  String _getCategoryEmoji(String type, String title) {
     final t = type.toUpperCase();
-    if (t.contains('SUCCESS') ||
-        t.contains('MATCH') ||
-        t.contains('CONFIRMED') ||
-        t.contains('SLOT') ||
-        t.contains('BOOKING')) {
-      return const Color(0xFF00C853);
-    }
-    if (t.contains('WARNING') ||
-        t.contains('ALERT') ||
-        t.contains('REFUND') ||
-        t.contains('CANCEL') ||
-        t.contains('REJECT')) {
-      return const Color(0xFFE53935);
-    }
-    if (t.contains('CCTV') || t.contains('VIDEO')) {
-      return const Color(0xFF8E24AA);
-    }
-    return const Color(0xFF1E88E5);
-  }
+    final titleLower = title.toLowerCase();
 
-  IconData _getCategoryIcon(String type) {
-    final t = type.toUpperCase();
-    if (t.contains('MATCH') ||
+    if (titleLower.contains('padel')) return '🎾';
+    if (titleLower.contains('pickle') ||
+        t.contains('MATCH') ||
         t.contains('GAME') ||
         t.contains('SLOT') ||
         t.contains('BOOKING')) {
-      return Icons.sports_soccer_rounded;
+      return '🏓';
     }
-    if (t.contains('REFUND') || t.contains('WALLET') || t.contains('PAYMENT')) {
-      return Icons.account_balance_wallet_outlined;
+    if (t.contains('CCTV') || t.contains('VIDEO')) return '📹';
+    if (t.contains('WALLET') ||
+        t.contains('PAYMENT') ||
+        t.contains('REFUND') ||
+        t.contains('TOP-UP')) {
+      return '💰';
     }
-    if (t.contains('CCTV') || t.contains('VIDEO')) {
-      return Icons.videocam_outlined;
+    if (t.contains('WARNING') || t.contains('ALERT')) return '⚠️';
+    if (t.contains('USER') ||
+        t.contains('PLAYER') ||
+        t.contains('JOIN') ||
+        t.contains('ROSTER')) {
+      return '👤';
     }
-    if (t.contains('WARNING') || t.contains('ALERT')) {
-      return Icons.warning_amber_rounded;
-    }
-    if (t.contains('USER') || t.contains('PLAYER') || t.contains('JOIN')) {
-      return Icons.person_outline_rounded;
-    }
-    return Icons.notifications_active_outlined;
+    return '🔔';
   }
 
   void _showDeleteConfirmation(BuildContext context, List<String> visibleIds) {
@@ -263,7 +247,7 @@ class ManagerNotificationsView extends GetView<NotificationsController> {
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
           title: Text(
-            'Notifications',
+            '🔔 Notifications',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 18,
@@ -324,7 +308,7 @@ class ManagerNotificationsView extends GetView<NotificationsController> {
                     children: [
                       AppTextField(
                         label: '',
-                        hint: 'Filter Notifications...',
+                        hint: '🔍 Filter Notifications...',
                         controller: searchController,
                         prefixIcon: const Icon(Icons.search,
                             color: AppColors.primary, size: 20),
@@ -427,8 +411,6 @@ class ManagerNotificationsView extends GetView<NotificationsController> {
   Widget _buildNotificationTile(BuildContext context, NotificationModel item) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = _getCategoryBgColor(item.type, isDark);
-    final iconColor = _getCategoryIconColor(item.type);
-    final iconData = _getCategoryIcon(item.type);
     final timeAgo = _formatTimeAgo(item.createdAt);
 
     return Obx(() {
@@ -490,7 +472,10 @@ class ManagerNotificationsView extends GetView<NotificationsController> {
                             shape: BoxShape.circle,
                           ),
                           child: Center(
-                            child: Icon(iconData, color: iconColor, size: 22),
+                            child: Text(
+                              _getCategoryEmoji(item.type, item.title),
+                              style: const TextStyle(fontSize: 20),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),

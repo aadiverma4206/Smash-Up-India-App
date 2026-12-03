@@ -248,13 +248,7 @@ class GameCheckoutView extends StatelessWidget {
                   color: AppColors.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  sportTitle == 'Padel'
-                      ? Icons.sports_tennis_rounded
-                      : Icons.sports_tennis_rounded,
-                  color: AppColors.primary,
-                  size: 24,
-                ),
+                child: const Text('🎾', style: TextStyle(fontSize: 22)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -292,8 +286,7 @@ class GameCheckoutView extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.calendar_month_rounded,
-                      size: 16, color: AppColors.primary),
+                  const Text('📅', style: TextStyle(fontSize: 14)),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
@@ -308,8 +301,7 @@ class GameCheckoutView extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.access_time_rounded,
-                      size: 16, color: AppColors.primary),
+                  const Text('⏰', style: TextStyle(fontSize: 14)),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
@@ -492,13 +484,9 @@ class GameCheckoutView extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Row(
                   children: [
-                    Icon(
-                      selected == 'RAZORPAY'
-                          ? Icons.radio_button_checked_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      color: selected == 'RAZORPAY'
-                          ? AppColors.primary
-                          : context.textSecondary,
+                    Text(
+                      selected == 'RAZORPAY' ? '🔘' : '⚪',
+                      style: const TextStyle(fontSize: 16),
                     ),
                     const SizedBox(width: 12),
                     Container(
@@ -507,8 +495,7 @@ class GameCheckoutView extends StatelessWidget {
                         color: Colors.blue.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.payment_rounded,
-                          color: Colors.blue, size: 20),
+                      child: const Text('💳', style: TextStyle(fontSize: 18)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -547,13 +534,9 @@ class GameCheckoutView extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Row(
                   children: [
-                    Icon(
-                      selected == 'WALLET'
-                          ? Icons.radio_button_checked_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      color: selected == 'WALLET'
-                          ? AppColors.primary
-                          : context.textSecondary,
+                    Text(
+                      selected == 'WALLET' ? '🔘' : '⚪',
+                      style: const TextStyle(fontSize: 16),
                     ),
                     const SizedBox(width: 12),
                     Container(
@@ -562,8 +545,7 @@ class GameCheckoutView extends StatelessWidget {
                         color: AppColors.primary.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.account_balance_wallet_rounded,
-                          color: AppColors.primary, size: 20),
+                      child: const Text('💰', style: TextStyle(fontSize: 18)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

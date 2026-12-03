@@ -35,13 +35,14 @@ class AdminPlayersView extends GetView<AdminController> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: showAppBar
             ? AppBar(
-                title: const Text('Player Management'),
+                title: const Text('🏓 Player Management'),
                 actions: [
                   IconButton(
-                    icon: const Icon(Icons.refresh_rounded),
+                    icon: const Text('🔄', style: TextStyle(fontSize: 18)),
                     onPressed: () => controller.fetchPlayers(),
                     tooltip: 'Refresh Players',
                   ),
+                  const SizedBox(width: 4),
                 ],
               )
             : null,
@@ -61,8 +62,11 @@ class AdminPlayersView extends GetView<AdminController> {
                       label: '',
                       hint: 'Search Player Email, Phone or Name...',
                       controller: searchController,
-                      prefixIcon: const Icon(Icons.search,
-                          color: AppColors.primary, size: 20),
+                      prefixIcon: const Center(
+                        widthFactor: 1.0,
+                        heightFactor: 1.0,
+                        child: Text('🔍', style: TextStyle(fontSize: 18)),
+                      ),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.clear_rounded,
                             color: Colors.grey, size: 20),
@@ -91,12 +95,9 @@ class AdminPlayersView extends GetView<AdminController> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
-                                  Icons.sports_soccer_rounded,
-                                  size: 48,
-                                  color: isDark
-                                      ? AppColors.textSecondaryDark
-                                      : Colors.grey,
+                                const Text(
+                                  '🏓',
+                                  style: TextStyle(fontSize: 48),
                                 ),
                                 const SizedBox(height: 12),
                                 Text(

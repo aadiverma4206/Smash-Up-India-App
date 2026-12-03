@@ -390,6 +390,29 @@ class ManagerDashboardController extends GetxController
         courtIndex: clamped + 1, date: formattedQueryDate);
   }
 
+  Future<void> selectCourtByKeyword(String keyword) async {
+    if (courts.isEmpty) return;
+    final lower = keyword.toLowerCase().trim();
+
+    int foundIndex = -1;
+    if (lower.contains('pickle')) {
+      foundIndex = courts.indexWhere((c) =>
+          c.id.toLowerCase().contains('pickle') ||
+          (!c.id.toLowerCase().contains('padel') &&
+              !c.name.toLowerCase().contains('padel')));
+    } else if (lower.contains('padel')) {
+      foundIndex = courts.indexWhere((c) =>
+          c.id.toLowerCase().contains('padel') ||
+          c.name.toLowerCase().contains('padel'));
+    }
+
+    if (foundIndex != -1) {
+      await selectCourt(foundIndex);
+    } else {
+      await selectCourt(0);
+    }
+  }
+
   List<GameModel> _gamesForCourt(int courtNum) {
     final all = <GameModel>[...pendingPlayerGames, ...clubMatches];
     final seen = <String>{};
@@ -429,15 +452,21 @@ class ManagerDashboardController extends GetxController
       return true;
     }
     if (courtNum == 1 &&
-        (cName.contains('pitch 1') || cId.contains('court_1'))) {
+        (cName.contains('pitch 1') ||
+            cId.contains('pickle_court_1') ||
+            cId.contains('court_1'))) {
       return true;
     }
     if (courtNum == 2 &&
-        (cName.contains('pitch 2') || cId.contains('court_2'))) {
+        (cName.contains('pitch 2') ||
+            cId.contains('pickle_court_2') ||
+            cId.contains('court_2'))) {
       return true;
     }
     if (courtNum == 3 &&
-        (cName.contains('pitch 3') || cId.contains('court_3'))) {
+        (cName.contains('pitch 3') ||
+            cId.contains('pickle_court_3') ||
+            cId.contains('court_3'))) {
       return true;
     }
     return false;
@@ -713,6 +742,55 @@ class ManagerDashboardController extends GetxController
         crts = await repository.getClubCourts();
       } catch (e) {
         AppLogger.warning('Error fetching club courts: $e');
+      }
+
+      if (crts.isEmpty) {
+        crts = [
+          CourtModel(
+            id: 'pickle_court_1',
+            clubId: 'smash_up_india_club',
+            clubName: 'Smash Up India',
+            name: 'Pickle Court 1',
+            surfaceType: 'Turf A',
+            basePricePerHour: 800,
+            status: 'AVAILABLE',
+            city: 'Raipur',
+            address: 'VIP Road, Raipur',
+          ),
+          CourtModel(
+            id: 'pickle_court_2',
+            clubId: 'smash_up_india_club',
+            clubName: 'Smash Up India',
+            name: 'Pickle Court 2',
+            surfaceType: 'Turf B',
+            basePricePerHour: 800,
+            status: 'AVAILABLE',
+            city: 'Raipur',
+            address: 'VIP Road, Raipur',
+          ),
+          CourtModel(
+            id: 'pickle_court_3',
+            clubId: 'smash_up_india_club',
+            clubName: 'Smash Up India',
+            name: 'Pickle Court 3',
+            surfaceType: 'Turf C',
+            basePricePerHour: 800,
+            status: 'AVAILABLE',
+            city: 'Raipur',
+            address: 'VIP Road, Raipur',
+          ),
+          CourtModel(
+            id: 'padel_court_1',
+            clubId: 'smash_up_india_club',
+            clubName: 'Smash Up India',
+            name: 'Padel Court 1',
+            surfaceType: 'Glass Padel',
+            basePricePerHour: 1200,
+            status: 'AVAILABLE',
+            city: 'Raipur',
+            address: 'VIP Road, Raipur',
+          ),
+        ];
       }
 
       courts.assignAll(crts);

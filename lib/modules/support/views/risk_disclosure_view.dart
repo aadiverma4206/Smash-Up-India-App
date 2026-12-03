@@ -25,18 +25,33 @@ class RiskDisclosureView extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded,
-                      color: Colors.amber, size: 30),
+                  const Text('⚠️', style: TextStyle(fontSize: 24)),
                   const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text('Sports & Physical Activity Risk Disclosure',
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Sports & Physical Activity Risk Disclosure',
                           style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 15)),
-                      Text('Safety Guidelines & Liability Awareness',
-                          style: TextStyle(fontSize: 11, color: Colors.grey)),
-                    ],
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: isDark
+                                ? AppColors.textPrimaryDark
+                                : const Color(0xFF0F172A),
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Safety Guidelines & Liability Awareness',
+                          style: TextStyle(fontSize: 11, color: Colors.grey),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

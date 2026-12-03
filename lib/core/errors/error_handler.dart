@@ -8,12 +8,16 @@ import 'app_exception.dart';
 import 'error_mapper.dart';
 
 class ErrorHandler {
+  /// Converts technical exceptions, HTTP codes, stack dumps & network logs
+  /// into short, user-friendly, production-ready messages.
   static String getErrorMessage(dynamic error) {
-    if (error == null) return 'An unexpected error occurred.';
+    if (error == null) return 'Something went wrong. Please try again.';
 
     String message;
 
-    if (error is AppException) {
+    if (error is String) {
+      message = error.trim();
+    } else if (error is AppException) {
       message = error.message;
     } else if (error is DioException) {
       if (error.error is AppException) {
@@ -23,11 +27,11 @@ class ErrorHandler {
       }
     } else if (error is SocketException ||
         error.toString().contains('SocketException')) {
-      message = 'No internet connection';
+      return 'No internet connection.';
     } else if (error is TimeoutException) {
-      message = 'No internet connection';
+      return 'No internet connection.';
     } else if (error is FormatException || error is TypeError) {
-      message = 'Something went wrong';
+      return 'Something went wrong. Please try again.';
     } else {
       final String raw = error.toString().trim();
       if (raw.startsWith('Exception: ')) {
@@ -43,11 +47,12 @@ class ErrorHandler {
     }
 
     if (message.isEmpty) {
-      return 'An unexpected error occurred.';
+      return 'Something went wrong. Please try again.';
     }
 
     // Sanitize technical error strings, internal IP addresses, URLs, or network timeout logs
     final lower = message.toLowerCase();
+
     if (lower.contains('http://') ||
         lower.contains('https://') ||
         lower.contains('connection timed out') ||
@@ -59,7 +64,29 @@ class ErrorHandler {
         lower.contains('server took too long') ||
         lower.contains('timed out after') ||
         lower.contains('no_internet')) {
-      return 'No internet connection';
+      return 'No internet connection.';
+    }
+
+    if (lower.contains('500') ||
+        lower.contains('internal server error') ||
+        lower.contains('bad gateway') ||
+        lower.contains('service unavailable') ||
+        lower.contains('502') ||
+        lower.contains('503') ||
+        lower.contains('database error') ||
+        lower.contains('pgerror') ||
+        lower.contains('sqlstate')) {
+      return 'Server is busy. Please try again.';
+    }
+
+    // If message is too long (over 65 chars) or contains technical JSON / stack trace patterns, shorten it cleanly!
+    if (message.length > 65 &&
+        (message.contains('{') ||
+            message.contains('StackTrace') ||
+            message.contains('::') ||
+            message.contains('at ') ||
+            message.contains('null'))) {
+      return 'Something went wrong. Please try again.';
     }
 
     return message;

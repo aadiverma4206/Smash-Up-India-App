@@ -131,7 +131,7 @@ export const sendOTP = async (
     otp = otpOrEmail;
   }
 
-  const subject = "⚽ Smash Up India - Your Verification OTP";
+  const subject = "🏓 Smash Up India - Your Verification OTP";
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0d1117; color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #30363d;">
       <div style="background: linear-gradient(135deg, #1f6feb 0%, #1158c7 100%); padding: 32px 24px; text-align: center;">
@@ -184,11 +184,11 @@ export const sendPaymentConfirmationEmail = async (
   amountRupees: number,
   txId: string,
 ): Promise<boolean> => {
-  const subject = "⚽ Smash Up India - Wallet Top-Up Successful!";
+  const subject = "🏓 Smash Up India - Wallet Top-Up Successful!";
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0d1117; color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #30363d;">
       <div style="background: linear-gradient(135deg, #2ea44f 0%, #238636 100%); padding: 32px 24px; text-align: center;">
-        <h1 style="margin: 0; font-size: 26px; font-weight: 700; color: #ffffff; letter-spacing: 1px;">⚽ Payment Confirmed</h1>
+        <h1 style="margin: 0; font-size: 26px; font-weight: 700; color: #ffffff; letter-spacing: 1px;">🏓 Payment Confirmed</h1>
         <p style="margin: 6px 0 0 0; font-size: 14px; color: #e1e4e8;">Wallet Top-Up Successful</p>
       </div>
       <div style="padding: 32px 24px;">
@@ -215,10 +215,10 @@ export const sendAdminApprovalEmail = async (
   adminDetails: AdminDetails,
   approvalLink: string,
 ): Promise<boolean> => {
-  const subject = "⚽ Smash Up India - Admin Approval Required";
+  const subject = "🏓 Smash Up India - Admin Approval Required";
   const html = `
     <div style="font-family: Arial, sans-serif; background-color: #0d1117; color: #ffffff; padding: 24px; border-radius: 8px;">
-      <h2 style="color: #2ea44f;">⚽ New Admin Approval Request</h2>
+      <h2 style="color: #2ea44f;">🏓 New Admin Approval Request</h2>
       <p>A new user has registered and requested administrative access:</p>
       <p><strong>Name:</strong> ${adminDetails.name}</p>
       <p><strong>Email:</strong> ${adminDetails.email}</p>
@@ -238,10 +238,10 @@ export const sendAdminApprovalEmail = async (
 export const sendApprovalNotificationToAdmin = async (
   adminEmail: string,
 ): Promise<boolean> => {
-  const subject = "⚽ Smash Up India - Admin Access Approved!";
+  const subject = "🏓 Smash Up India - Admin Access Approved!";
   const html = `
     <div style="font-family: Arial, sans-serif; background-color: #0d1117; color: #ffffff; padding: 24px; border-radius: 8px;">
-      <h2 style="color: #2ea44f;">⚽ Access Approved!</h2>
+      <h2 style="color: #2ea44f;">🏓 Access Approved!</h2>
       <p>Your request for Admin access has been approved.</p>
       <p>You can now log in to the Smash Up India Management Dashboard.</p>
     </div>

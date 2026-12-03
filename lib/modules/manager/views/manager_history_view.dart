@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../app/routes/app_routes.dart';
 import '../controllers/manager_games_controller.dart';
+import '../controllers/manager_dashboard_controller.dart';
 import '../repositories/manager_repository.dart';
+import '../../games/repositories/games_repository.dart';
 import '../../../data/models/game_model.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/skeleton_loader.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../core/services/auth_service.dart';
 
 class ManagerHistoryView extends StatefulWidget {
   const ManagerHistoryView({super.key});
@@ -19,9 +22,15 @@ class ManagerHistoryView extends StatefulWidget {
 
 class _ManagerHistoryViewState extends State<ManagerHistoryView> {
   late final ManagerRepository repository;
-  late final ManagerGamesController gamesController;
   final ScrollController scrollController = ScrollController();
   final TextEditingController searchController = TextEditingController();
+
+  ManagerGamesController get gamesController {
+    if (Get.isRegistered<ManagerGamesController>()) {
+      return Get.find<ManagerGamesController>();
+    }
+    return Get.put(ManagerGamesController());
+  }
 
   final RxList<GameModel> historyGames = <GameModel>[].obs;
   final RxBool isLoadingMore = false.obs;
@@ -36,11 +45,8 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
   void initState() {
     super.initState();
     repository = Get.find<ManagerRepository>();
-    if (Get.isRegistered<ManagerGamesController>()) {
-      gamesController = Get.find<ManagerGamesController>();
-    } else {
-      gamesController = Get.put(ManagerGamesController());
-    }
+    // Ensure controller is initialized early
+    gamesController;
     fetchHistory(isRefresh: true);
     scrollController.addListener(_onScroll);
   }
@@ -74,11 +80,42 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
     try {
       final statusParam =
           activeFilter.value == 'ALL' ? null : activeFilter.value;
-      final list = await repository.getClubHistory(
-        limit: limit,
-        offset: currentOffset,
-        status: statusParam,
-      );
+      List<GameModel> list = [];
+
+      try {
+        list = await repository.getClubHistory(
+          limit: limit,
+          offset: currentOffset,
+          status: statusParam,
+        );
+      } catch (e) {
+        AppLogger.warning('getClubHistory primary fetch failed: $e');
+      }
+
+      if (list.isEmpty && isRefresh && Get.isRegistered<ManagerDashboardController>()) {
+        final dashCtrl = Get.find<ManagerDashboardController>();
+        final allGames = dashCtrl.allClubGames.isNotEmpty
+            ? dashCtrl.allClubGames
+            : dashCtrl.clubMatches;
+        if (allGames.isNotEmpty) {
+          list = allGames;
+        }
+      }
+
+      if (list.isEmpty && isRefresh && Get.isRegistered<GamesRepository>()) {
+        try {
+          final gamesRepo = Get.find<GamesRepository>();
+          final targetPage = (currentOffset / limit).floor() + 1;
+          list = await gamesRepo.getGames(
+            status: statusParam,
+            page: targetPage,
+            limit: limit,
+          );
+        } catch (e) {
+          AppLogger.warning('GamesRepository fallback fetch failed: $e');
+        }
+      }
+
       if (list.length < limit) {
         hasMore.value = false;
       }
@@ -108,11 +145,19 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
       final statusUpper = game.status.toUpperCase();
 
       if (filter == 'COMPLETED') {
-        if (statusUpper != 'COMPLETED' && statusUpper != 'FINISHED') {
+        const completedStatuses = {
+          'COMPLETED',
+          'FINISHED',
+          'ENDED',
+          'RECORDED',
+          'CLOSED'
+        };
+        if (!completedStatuses.contains(statusUpper)) {
           return false;
         }
       } else if (filter == 'CANCELLED') {
-        if (statusUpper != 'CANCELLED') {
+        const cancelledStatuses = {'CANCELLED', 'REJECTED'};
+        if (!cancelledStatuses.contains(statusUpper) && !game.isCancelled) {
           return false;
         }
       }
@@ -133,23 +178,8 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
 
   Map<String, List<GameModel>> _groupGamesByDate(List<GameModel> gamesList) {
     final now = DateTime.now();
-    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
-    final pastGames = gamesList.where((g) {
-      final statusUpper = g.status.toUpperCase();
-      if (statusUpper == 'CANCELLED' ||
-          statusUpper == 'COMPLETED' ||
-          statusUpper == 'FINISHED') {
-        return true;
-      }
-
-      final matchDt = AppDateUtils.parseDate(g.matchDate) ??
-          AppDateUtils.parseMatchDateTime(g.matchDate, g.startTime);
-      if (matchDt == null) return true;
-      return !matchDt.isAfter(todayEnd);
-    }).toList();
-
-    final sortedGames = List<GameModel>.from(pastGames);
+    final sortedGames = List<GameModel>.from(gamesList);
     sortedGames.sort((a, b) {
       final dtA = AppDateUtils.parseMatchDateTime(a.matchDate, a.startTime) ??
           AppDateUtils.parseDate(a.matchDate) ??
@@ -217,11 +247,7 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
           Expanded(
             child: Row(
               children: [
-                Icon(
-                  Icons.calendar_month_rounded,
-                  size: 16,
-                  color: isDark ? Colors.white70 : const Color(0xFF1E293B),
-                ),
+                const Text('📅', style: TextStyle(fontSize: 14)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -285,8 +311,9 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                     isDark ? AppColors.textSecondaryDark : Colors.grey.shade400,
                 fontSize: 13,
               ),
-              prefixIcon:
-                  const Icon(Icons.history_rounded, color: AppColors.primary),
+              prefixIcon: const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text('🔍', style: TextStyle(fontSize: 16))),
               suffixIcon: searchController.text.isNotEmpty
                   ? IconButton(
                       icon: Icon(Icons.clear_rounded,
@@ -329,14 +356,21 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             child: Row(
-              children: ['ALL', 'COMPLETED', 'CANCELLED'].map((filter) {
+              children: [
+                {'key': 'ALL', 'label': '📋 ALL'},
+                {'key': 'COMPLETED', 'label': '✅ COMPLETED'},
+                {'key': 'CANCELLED', 'label': '❌ CANCELLED'},
+              ].map((item) {
+                final filter = item['key']!;
+                final labelText = item['label']!;
                 return Obx(() {
                   final isSelected = activeFilter.value == filter;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8.0),
                     child: ChoiceChip(
+                      showCheckmark: false,
                       label: Text(
-                        filter,
+                        labelText,
                         style: TextStyle(
                           color: isSelected
                               ? Colors.white
@@ -411,7 +445,7 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
-          title: const Text('Match History & Records',
+          title: const Text('📜 Match History & Records',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
           elevation: 0,
           actions: [
@@ -529,7 +563,7 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isCompleted
-              ? Colors.green.withValues(alpha: 0.4)
+              ? AppColors.primary.withValues(alpha: 0.4)
               : Colors.redAccent.withValues(alpha: 0.4),
           width: 1.2,
         ),
@@ -545,10 +579,26 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            gamesController.selectedGame.value = game;
-            gamesController.fetchMatchRecording(game.id);
-            Get.toNamed(Routes.managerHistoryDetails);
+          onTap: () async {
+            final ctrl = gamesController;
+            ctrl.detailsError.value = null;
+            ctrl.selectedGame.value = game;
+            ctrl.fetchMatchRecording(game.id);
+            if (game.roster == null || game.roster!.isEmpty) {
+              ctrl.fetchGamePlayers(game.id);
+            }
+            await Get.toNamed(
+              Routes.managerHistoryDetails,
+              arguments: {
+                'game': game,
+                'gameId': game.id,
+              },
+            );
+            await fetchHistory(isRefresh: true);
+            if (!AuthService.to.isAdmin &&
+                Get.isRegistered<ManagerDashboardController>()) {
+              Get.find<ManagerDashboardController>().loadManagerData();
+            }
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -563,11 +613,7 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.access_time_rounded,
-                              size: 14,
-                              color: isCompleted
-                                  ? Colors.green
-                                  : Colors.redAccent),
+                          const Text('⏱️', style: TextStyle(fontSize: 12)),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -600,8 +646,7 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          const Icon(Icons.group_rounded,
-                              size: 13, color: Colors.green),
+                          const Text('👥', style: TextStyle(fontSize: 11)),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -668,7 +713,7 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: (isCompleted
-                                      ? Colors.green
+                                      ? AppColors.primary
                                       : Colors.redAccent)
                                   .withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
@@ -679,7 +724,7 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                                     : game.status.toUpperCase(),
                                 style: TextStyle(
                                     color: isCompleted
-                                        ? Colors.green
+                                        ? AppColors.primary
                                         : Colors.redAccent,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 10)),
@@ -693,18 +738,16 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                           CircleAvatar(
                             radius: 11,
                             backgroundColor:
-                                (isCompleted ? Colors.green : Colors.redAccent)
+                                (isCompleted ? AppColors.primary : Colors.redAccent)
                                     .withValues(alpha: 0.2),
                             child: Text(
-                              game.title.isNotEmpty
-                                  ? game.title[0].toUpperCase()
-                                  : 'M',
-                              style: TextStyle(
-                                  color: isCompleted
-                                      ? Colors.green
-                                      : Colors.redAccent,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 11),
+                              (game.title.toLowerCase().contains('padel') ||
+                                      game.courtName
+                                          .toLowerCase()
+                                          .contains('padel'))
+                                  ? '🎾'
+                                  : '🏓',
+                              style: const TextStyle(fontSize: 11),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -732,7 +775,7 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: Colors.green.withValues(alpha: 0.12),
+                                color: AppColors.primary.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -740,7 +783,7 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                                 style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.green),
+                                    color: AppColors.primary),
                               ),
                             )
                           else
@@ -750,8 +793,8 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                                 children: [
                                   Row(
                                     children: [
-                                      const Icon(Icons.cancel_outlined,
-                                          size: 13, color: Colors.redAccent),
+                                      const Text('❌',
+                                          style: TextStyle(fontSize: 11)),
                                       const SizedBox(width: 4),
                                       Flexible(
                                         child: Text(
@@ -789,14 +832,14 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                             ),
                           Row(
                             children: [
-                              const Icon(Icons.currency_rupee_rounded,
-                                  size: 13, color: Colors.green),
+                              const Text('💰', style: TextStyle(fontSize: 12)),
+                              const SizedBox(width: 2),
                               Text(
                                 game.perPlayerFee.toStringAsFixed(0),
                                 style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.green),
+                                    color: AppColors.primary),
                               ),
                               const SizedBox(width: 2),
                               const Text('Fee',

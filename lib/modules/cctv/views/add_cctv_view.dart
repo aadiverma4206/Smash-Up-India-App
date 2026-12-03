@@ -43,8 +43,7 @@ class AddCctvView extends GetView<CctvController> {
                 label: 'Camera Name',
                 hint: 'Court 1 Dome Camera',
                 controller: nameController,
-                prefixIcon: const Icon(Icons.videocam_outlined,
-                    color: AppColors.primary),
+                prefixIcon: const Text('📹', style: TextStyle(fontSize: 18)),
                 validator: (v) => (v == null || v.trim().isEmpty)
                     ? 'Enter camera name'
                     : null,
@@ -55,8 +54,7 @@ class AddCctvView extends GetView<CctvController> {
                 hint: 'rtsp://admin:secret123@192.168.1.100:554/stream1',
                 controller: rtspUrlController,
                 obscureText: true,
-                prefixIcon:
-                    const Icon(Icons.link_rounded, color: AppColors.primary),
+                prefixIcon: const Text('🔗', style: TextStyle(fontSize: 18)),
                 validator: (v) => (v == null || !v.startsWith('rtsp://'))
                     ? 'Enter valid RTSP URL'
                     : null,
@@ -66,8 +64,7 @@ class AddCctvView extends GetView<CctvController> {
                 label: 'IP Address',
                 hint: '192.168.1.100',
                 controller: ipController,
-                prefixIcon:
-                    const Icon(Icons.wifi_rounded, color: AppColors.primary),
+                prefixIcon: const Text('📡', style: TextStyle(fontSize: 18)),
               ),
               const SizedBox(height: 16),
               AppTextField(
@@ -75,8 +72,7 @@ class AddCctvView extends GetView<CctvController> {
                 hint: '554',
                 controller: portController,
                 keyboardType: TextInputType.number,
-                prefixIcon:
-                    const Icon(Icons.numbers_rounded, color: AppColors.primary),
+                prefixIcon: const Text('🔢', style: TextStyle(fontSize: 18)),
               ),
               const SizedBox(height: 28),
               Obx(

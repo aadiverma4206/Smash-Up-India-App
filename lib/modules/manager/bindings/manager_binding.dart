@@ -65,14 +65,18 @@ class ManagerBinding extends Bindings {
       );
     }
 
-    Get.lazyPut<ManagerDashboardController>(
-      () => ManagerDashboardController(),
-      fenix: true,
-    );
-    Get.lazyPut<ManagerGamesController>(
-      () => ManagerGamesController(),
-      fenix: true,
-    );
+    if (!Get.isRegistered<ManagerDashboardController>()) {
+      Get.lazyPut<ManagerDashboardController>(
+        () => ManagerDashboardController(),
+        fenix: true,
+      );
+    }
+    if (!Get.isRegistered<ManagerGamesController>()) {
+      Get.lazyPut<ManagerGamesController>(
+        () => ManagerGamesController(),
+        fenix: true,
+      );
+    }
 
     if (!Get.isRegistered<CctvRemoteDataSource>()) {
       Get.lazyPut<CctvRemoteDataSource>(

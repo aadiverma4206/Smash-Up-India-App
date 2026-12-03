@@ -82,7 +82,7 @@ class _ProfileImageViewerPageState extends State<ProfileImageViewerPage> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit_rounded, color: Colors.white),
+            icon: const Text('✏️', style: TextStyle(fontSize: 20)),
             tooltip: 'Change Photo',
             onPressed: widget.onEditTap,
           ),

@@ -56,8 +56,7 @@ class VideoPlayerView extends GetView<VideoPlayerController> {
             }
             if (controller.isDownloaded.value) {
               return IconButton(
-                icon: const Icon(Icons.download_done_rounded,
-                    color: Colors.green),
+                icon: const Text('✅', style: TextStyle(fontSize: 18)),
                 tooltip: 'Saved to device',
                 onPressed: () {
                   Get.snackbar('Saved Offline',
@@ -66,7 +65,7 @@ class VideoPlayerView extends GetView<VideoPlayerController> {
               );
             }
             return IconButton(
-              icon: const Icon(Icons.download_rounded, color: Colors.white70),
+              icon: const Text('📥', style: TextStyle(fontSize: 18)),
               tooltip: 'Download match recording',
               onPressed: controller.downloadVideo,
             );
@@ -95,9 +94,8 @@ class VideoPlayerView extends GetView<VideoPlayerController> {
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
-                          avatar: Icon(Icons.videocam_rounded,
-                              size: 14,
-                              color: isSel ? Colors.white : Colors.grey),
+                          avatar:
+                              const Text('📹', style: TextStyle(fontSize: 12)),
                           label: Text(
                             name,
                             style: TextStyle(
@@ -134,8 +132,7 @@ class VideoPlayerView extends GetView<VideoPlayerController> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.error_outline_rounded,
-                              color: Colors.redAccent, size: 48),
+                          const Text('❌', style: TextStyle(fontSize: 40)),
                           const SizedBox(height: 12),
                           const Text(
                             'Playback Error',
@@ -154,7 +151,8 @@ class VideoPlayerView extends GetView<VideoPlayerController> {
                           const SizedBox(height: 16),
                           ElevatedButton.icon(
                             onPressed: controller.retry,
-                            icon: const Icon(Icons.refresh_rounded),
+                            icon: const Text('🔄',
+                                style: TextStyle(fontSize: 16)),
                             label: const Text('Retry'),
                             style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary),
@@ -325,12 +323,12 @@ class VideoPlayerView extends GetView<VideoPlayerController> {
                                           ),
                                           const SizedBox(width: 4),
                                           IconButton(
-                                            icon: Icon(
+                                            icon: Text(
                                               controller.isFullScreen.value
-                                                  ? Icons
-                                                      .fullscreen_exit_rounded
-                                                  : Icons.fullscreen_rounded,
-                                              color: Colors.white,
+                                                  ? '📉'
+                                                  : '🖥️',
+                                              style:
+                                                  const TextStyle(fontSize: 16),
                                             ),
                                             onPressed:
                                                 controller.toggleFullScreen,

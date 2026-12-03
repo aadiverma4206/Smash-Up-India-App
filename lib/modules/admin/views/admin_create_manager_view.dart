@@ -45,7 +45,7 @@ class AdminCreateManagerView extends GetView<AdminController> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
-          'Create Manager',
+          '👤 Create Manager',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         centerTitle: true,
@@ -98,10 +98,9 @@ class AdminCreateManagerView extends GetView<AdminController> {
                               color: AppColors.primary.withValues(alpha: 0.12),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
-                              Icons.person_add_alt_1_rounded,
-                              color: AppColors.primary,
-                              size: 22,
+                            child: const Text(
+                              '👤',
+                              style: TextStyle(fontSize: 20),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -146,8 +145,11 @@ class AdminCreateManagerView extends GetView<AdminController> {
                         label: 'Manager Full Name',
                         hint: 'Name',
                         controller: nameController,
-                        prefixIcon: const Icon(Icons.person_outline_rounded,
-                            color: AppColors.primary, size: 20),
+                        prefixIcon: const Center(
+                          widthFactor: 1.0,
+                          heightFactor: 1.0,
+                          child: Text('🪪', style: TextStyle(fontSize: 18)),
+                        ),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) {
                             return 'Please enter manager name';
@@ -161,8 +163,11 @@ class AdminCreateManagerView extends GetView<AdminController> {
                         hint: 'Email',
                         controller: emailController,
                         keyboardType: TextInputType.emailAddress,
-                        prefixIcon: const Icon(Icons.mail_outline_rounded,
-                            color: AppColors.primary, size: 20),
+                        prefixIcon: const Center(
+                          widthFactor: 1.0,
+                          heightFactor: 1.0,
+                          child: Text('✉️', style: TextStyle(fontSize: 18)),
+                        ),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) {
                             return 'Please enter email address';
@@ -179,8 +184,11 @@ class AdminCreateManagerView extends GetView<AdminController> {
                         hint: 'Mobile No.',
                         controller: phoneController,
                         keyboardType: TextInputType.phone,
-                        prefixIcon: const Icon(Icons.phone_outlined,
-                            color: AppColors.primary, size: 20),
+                        prefixIcon: const Center(
+                          widthFactor: 1.0,
+                          heightFactor: 1.0,
+                          child: Text('📞', style: TextStyle(fontSize: 18)),
+                        ),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) {
                             return 'Please enter phone number';
@@ -197,8 +205,11 @@ class AdminCreateManagerView extends GetView<AdminController> {
                         label: 'City / Region',
                         hint: 'City',
                         controller: cityController,
-                        prefixIcon: const Icon(Icons.location_city_outlined,
-                            color: AppColors.primary, size: 20),
+                        prefixIcon: const Center(
+                          widthFactor: 1.0,
+                          heightFactor: 1.0,
+                          child: Text('📍', style: TextStyle(fontSize: 18)),
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Row(
@@ -222,8 +233,7 @@ class AdminCreateManagerView extends GetView<AdminController> {
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            icon: const Icon(Icons.key_rounded,
-                                size: 15, color: AppColors.primary),
+                            icon: const Text('🔑', style: TextStyle(fontSize: 14)),
                             label: const Text(
                               'Auto Generate',
                               style: TextStyle(
@@ -242,8 +252,11 @@ class AdminCreateManagerView extends GetView<AdminController> {
                           hint: 'Password',
                           controller: passwordController,
                           obscureText: !isPasswordVisible.value,
-                          prefixIcon: const Icon(Icons.lock_outline_rounded,
-                              color: AppColors.primary, size: 20),
+                          prefixIcon: const Center(
+                            widthFactor: 1.0,
+                            heightFactor: 1.0,
+                            child: Text('🔒', style: TextStyle(fontSize: 18)),
+                          ),
                           suffixIcon: IconButton(
                             icon: Icon(
                               isPasswordVisible.value
@@ -270,8 +283,8 @@ class AdminCreateManagerView extends GetView<AdminController> {
                       const SizedBox(height: 24),
                       Obx(
                         () => AppButton(
-                          text: 'Create Manager Account',
-                          showArrow: true,
+                          text: 'Create Manager Account ➡️',
+                          showArrow: false,
                           isLoading: controller.isLoading.value,
                           onPressed: () {
                             if (formKey.currentState?.validate() == true) {

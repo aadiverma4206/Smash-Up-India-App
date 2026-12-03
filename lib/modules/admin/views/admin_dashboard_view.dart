@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
 import '../controllers/admin_controller.dart';
 import '../../manager/views/manager_history_view.dart';
 import '../../cctv/views/media_server_cctv_view.dart';
@@ -10,6 +13,8 @@ import '../../../core/responsive/responsive_builder.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/utils/image_utils.dart';
 import '../../../core/widgets/app_shimmer.dart';
+import '../../../core/errors/error_handler.dart';
+import '../../../core/config/env_config.dart';
 
 class AdminDashboardView extends StatefulWidget {
   const AdminDashboardView({super.key});
@@ -23,15 +28,35 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
   late final ScrollController _scrollController;
   final ValueNotifier<double> _headerProgress = ValueNotifier<double>(0.0);
 
+  late final PageController _headerPageController;
+  Timer? _headerTimer;
+  int _currentHeaderPage = 0;
+
   @override
   void initState() {
     super.initState();
     controller = Get.find<AdminController>();
     _scrollController = ScrollController();
+    _headerPageController = PageController(initialPage: 1000);
+    _startHeaderAutoSlide();
+  }
+
+  void _startHeaderAutoSlide() {
+    _headerTimer?.cancel();
+    _headerTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
+      if (_headerPageController.hasClients) {
+        _headerPageController.nextPage(
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeInOutCubic,
+        );
+      }
+    });
   }
 
   @override
   void dispose() {
+    _headerTimer?.cancel();
+    _headerPageController.dispose();
     _scrollController.dispose();
     _headerProgress.dispose();
     super.dispose();
@@ -46,6 +71,72 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
       }
     }
     return false;
+  }
+
+  Future<void> _openWhatsAppCommunity() async {
+    final Uri url = Uri.parse(EnvConfig.whatsAppCommunityUrl);
+    try {
+      final launched = await launchUrl(
+        url,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        await launchUrl(
+          url,
+          mode: LaunchMode.platformDefault,
+        );
+      }
+    } catch (_) {
+      ErrorHandler.showErrorSnackBar(
+          'Error', 'Could not open WhatsApp community link.');
+    }
+  }
+
+  Future<void> _openCourtLocationInMaps() async {
+    final Uri url = Uri.parse(EnvConfig.courtMapsDirectionUrl);
+    try {
+      final launched = await launchUrl(
+        url,
+        mode: LaunchMode.inAppBrowserView,
+      );
+      if (!launched) {
+        await launchUrl(
+          url,
+          mode: LaunchMode.externalApplication,
+        );
+      }
+    } catch (_) {
+      try {
+        await launchUrl(
+          url,
+          mode: LaunchMode.externalApplication,
+        );
+      } catch (e) {
+        ErrorHandler.showErrorSnackBar(
+            'Error', 'Could not open Google Maps navigation.');
+      }
+    }
+  }
+
+  Future<void> _shareNativeAppOptions() async {
+    const shareText =
+        '🔥 Play Padel & Pickleball at Smash Up India! Download the official app now for instant court bookings, live CCTV replays & match stats: https://smashupindia.com/app';
+    try {
+      await Share.share(
+        shareText,
+        subject: 'Smash Up India - Live. Play. Connect.',
+      );
+    } catch (e) {
+      if (e.toString().contains('MissingPluginException')) {
+        ErrorHandler.showWarningSnackBar(
+          'Restart App',
+          'Share plugin was installed. Please stop and restart the app to enable native sharing across all apps.',
+        );
+      } else {
+        ErrorHandler.showErrorSnackBar(
+            'Share Error', 'Could not open share options: $e');
+      }
+    }
   }
 
   @override
@@ -118,32 +209,17 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                   unselectedFontSize: 11,
                   selectedLabelStyle:
                       const TextStyle(fontWeight: FontWeight.bold),
-                  items: [
+                  items: const [
                     BottomNavigationBarItem(
-                      icon: Container(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Column(
-                          children: [
-                            Container(
-                              height: 3,
-                              width: 20,
-                              color: controller.selectedNavIndex.value == 0
-                                  ? AppColors.primary
-                                  : Colors.transparent,
-                            ),
-                            const SizedBox(height: 4),
-                            const Icon(Icons.apps_rounded, size: 22),
-                          ],
-                        ),
-                      ),
+                      icon: Text('👑', style: TextStyle(fontSize: 18)),
                       label: 'Dashboard',
                     ),
-                    const BottomNavigationBarItem(
-                      icon: Icon(Icons.videocam_rounded, size: 22),
+                    BottomNavigationBarItem(
+                      icon: Text('📹', style: TextStyle(fontSize: 18)),
                       label: 'CCTV',
                     ),
-                    const BottomNavigationBarItem(
-                      icon: Icon(Icons.history_rounded, size: 22),
+                    BottomNavigationBarItem(
+                      icon: Text('📜', style: TextStyle(fontSize: 18)),
                       label: 'History',
                     ),
                   ],
@@ -189,6 +265,10 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                           _buildCircularActionsGrid(context),
                           const SizedBox(height: 20),
                           _buildMetricsSection(context),
+                          const SizedBox(height: 20),
+                          _buildWhatsAppCommunityBanner(context),
+                          const SizedBox(height: 20),
+                          _buildCourtLocationCard(context),
                           const SizedBox(height: 20),
                           _buildReferAdBanner(context),
                           const SizedBox(height: 24),
@@ -313,11 +393,14 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                   fontSize: 11),
               destinations: const [
                 NavigationRailDestination(
-                    icon: Icon(Icons.apps_rounded), label: Text('Dashboard')),
+                    icon: Text('👑', style: TextStyle(fontSize: 18)),
+                    label: Text('Dashboard')),
                 NavigationRailDestination(
-                    icon: Icon(Icons.videocam_rounded), label: Text('CCTV')),
+                    icon: Text('📹', style: TextStyle(fontSize: 18)),
+                    label: Text('CCTV')),
                 NavigationRailDestination(
-                    icon: Icon(Icons.history_rounded), label: Text('History')),
+                    icon: Text('📜', style: TextStyle(fontSize: 18)),
+                    label: Text('History')),
               ],
             ),
           ),
@@ -479,9 +562,18 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
 
   Widget _buildHeaderBackground(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final String homeHeaderImagePath = isDark
-        ? 'assets/images/Home_page/dark.png'
-        : 'assets/images/Home_page/light.png';
+
+    final List<String> sliderImages = isDark
+        ? [
+            'assets/images/Slider/Home_page/dark.png',
+            'assets/images/Slider/find_Games/dark.png',
+            'assets/images/Slider/Register/dark.png',
+          ]
+        : [
+            'assets/images/Slider/Home_page/light.png',
+            'assets/images/Slider/find_Games/light.png',
+            'assets/images/Slider/Register/light.png',
+          ];
 
     return Stack(
       children: [
@@ -491,38 +583,185 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
           child: SizedBox(
             height: 250,
             width: double.infinity,
-            child: Image.asset(
-              homeHeaderImagePath,
-              width: double.infinity,
-              height: 250,
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-              errorBuilder: (context, error, stackTrace) => Container(
-                color:
-                    isDark ? const Color(0xFF07120E) : const Color(0xFF1E1035),
-                child: const Icon(Icons.admin_panel_settings_rounded,
-                    color: Colors.white54, size: 40),
-              ),
+            child: PageView.builder(
+              controller: _headerPageController,
+              physics: const BouncingScrollPhysics(),
+              onPageChanged: (index) {
+                if (mounted) {
+                  setState(() {
+                    _currentHeaderPage = index % sliderImages.length;
+                  });
+                }
+              },
+              itemBuilder: (context, index) {
+                final imagePath = sliderImages[index % sliderImages.length];
+                return Image.asset(
+                  imagePath,
+                  width: double.infinity,
+                  height: 250,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.center,
+                  errorBuilder: (context, error, stackTrace) {
+                    final fallback = isDark
+                        ? 'assets/images/Home_page/dark.png'
+                        : 'assets/images/Home_page/light.png';
+                    return Image.asset(
+                      fallback,
+                      width: double.infinity,
+                      height: 250,
+                      fit: BoxFit.cover,
+                    );
+                  },
+                );
+              },
             ),
           ),
         ),
         ClipRRect(
           borderRadius:
               const BorderRadius.vertical(bottom: Radius.circular(28)),
-          child: Container(
-            height: 250,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.black.withValues(alpha: 0.50),
-                  Colors.black.withValues(alpha: 0.15),
-                  Colors.transparent,
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
+          child: IgnorePointer(
+            child: Container(
+              height: 250,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.black.withValues(alpha: 0.50),
+                    Colors.black.withValues(alpha: 0.15),
+                    Colors.transparent,
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
               ),
             ),
+          ),
+        ),
+
+        // Left Navigation Arrow Button
+        Positioned(
+          left: 8,
+          top: 0,
+          bottom: 0,
+          child: Center(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  if (_headerPageController.hasClients) {
+                    _headerPageController.previousPage(
+                      duration: const Duration(milliseconds: 400),
+                      curve: Curves.easeInOut,
+                    );
+                  }
+                },
+                borderRadius: BorderRadius.circular(30),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.chevron_left_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // Right Navigation Arrow Button
+        Positioned(
+          right: 8,
+          top: 0,
+          bottom: 0,
+          child: Center(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  if (_headerPageController.hasClients) {
+                    _headerPageController.nextPage(
+                      duration: const Duration(milliseconds: 400),
+                      curve: Curves.easeInOut,
+                    );
+                  }
+                },
+                borderRadius: BorderRadius.circular(30),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // Page Indicator Dots (...) Centered at Bottom
+        Positioned(
+          bottom: 14,
+          left: 0,
+          right: 0,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(sliderImages.length, (i) {
+              final isSelected = _currentHeaderPage == i;
+              return Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    if (_headerPageController.hasClients) {
+                      final currentPage =
+                          _headerPageController.page?.round() ?? 1000;
+                      final currentMod = currentPage % sliderImages.length;
+                      final diff = i - currentMod;
+                      _headerPageController.animateToPage(
+                        currentPage + diff,
+                        duration: const Duration(milliseconds: 400),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(6),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      width: isSelected ? 22 : 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(4),
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.3),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ]
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }),
           ),
         ),
       ],
@@ -549,8 +788,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) => Container(
             color: AppColors.primary,
-            child: const Icon(Icons.admin_panel_settings_rounded,
-                color: Colors.white, size: 20),
+            child: const Center(
+              child: Text('👑', style: TextStyle(fontSize: 18)),
+            ),
           ),
         ),
       ),
@@ -589,11 +829,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
           ],
         ),
         child: const Center(
-          child: Icon(
-            Icons.notifications_none_rounded,
-            color: Colors.black87,
-            size: 20,
-          ),
+          child: Text('🔔', style: TextStyle(fontSize: 18)),
         ),
       ),
     );
@@ -627,18 +863,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                     width: 38,
                     height: 38,
                     fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) => const Icon(
-                      Icons.person_rounded,
-                      color: AppColors.primary,
-                      size: 20,
+                    errorWidget: (_, __, ___) => const Center(
+                      child: Text('👤', style: TextStyle(fontSize: 18)),
                     ),
                   )
                 : const Center(
-                    child: Icon(
-                      Icons.person_rounded,
-                      color: AppColors.primary,
-                      size: 20,
-                    ),
+                    child: Text('👤', style: TextStyle(fontSize: 18)),
                   ),
           ),
         ),
@@ -676,8 +906,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                     color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Icon(Icons.security_rounded,
-                      color: Colors.white, size: 22),
+                  child: const Text('🛡️', style: TextStyle(fontSize: 18)),
                 ),
                 const SizedBox(width: 10),
                 const Text(
@@ -699,17 +928,17 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final actions = [
       {
-        'icon': Icons.sports_soccer_rounded,
+        'emoji': '🏓',
         'title': 'Player',
         'route': Routes.managerPlayers,
       },
       {
-        'icon': Icons.badge_rounded,
+        'emoji': '🏟️',
         'title': 'Manager',
         'route': Routes.adminManagers,
       },
       {
-        'icon': Icons.receipt_long_rounded,
+        'emoji': '💳',
         'title': 'Payments',
         'route': Routes.adminPayments,
       },
@@ -741,12 +970,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                       decoration: BoxDecoration(
                         color: isDark
                             ? AppColors.darkInputBg
-                            : const Color(0xFFE8F8F0),
+                            : AppColors.lightBlueBg,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isDark
                               ? AppColors.darkBorder
-                              : const Color(0xFFA5D6A7),
+                              : AppColors.lightBlueBorder,
                           width: 1.2,
                         ),
                         boxShadow: [
@@ -759,12 +988,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                         ],
                       ),
                       child: Center(
-                        child: Icon(
-                          item['icon'] as IconData,
-                          color: isDark
-                              ? AppColors.primary
-                              : const Color(0xFF130722),
-                          size: 22,
+                        child: Text(
+                          item['emoji'] as String,
+                          style: const TextStyle(fontSize: 20),
                         ),
                       ),
                     ),
@@ -804,33 +1030,33 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
       {
         'label': 'Revenue',
         'value': '₹${d?.totalRevenue.toStringAsFixed(0) ?? "0"}',
-        'icon': Icons.payments_outlined,
+        'emoji': '💰',
       },
       {
         'label': 'Total Users',
         'value': '${d?.totalUsers ?? 0}',
-        'icon': Icons.people_outline,
+        'emoji': '👥',
       },
       {
         'label': 'Managers',
         'value': '${d?.totalManagers ?? 0}',
-        'icon': Icons.admin_panel_settings_outlined,
+        'emoji': '🏟️',
       },
       {
         'label': 'Courts',
         'value':
             '${(d?.totalClubs != null && d!.totalClubs > 0) ? d.totalClubs : 2}',
-        'icon': Icons.stadium_outlined,
+        'emoji': '🏓',
       },
       {
         'label': 'Active Games',
         'value': '${d?.activeRecordings ?? 0}',
-        'icon': Icons.videocam_outlined,
+        'emoji': '📹',
       },
       {
         'label': 'Refunds',
         'value': '₹${d?.totalRefunds.toStringAsFixed(0) ?? "0"}',
-        'icon': Icons.replay_outlined,
+        'emoji': '🔄',
       },
     ];
 
@@ -884,7 +1110,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                         context,
                         item['label'] as String,
                         item['value'] as String,
-                        item['icon'] as IconData,
+                        item['emoji'] as String,
                       ),
                     ),
                   );
@@ -906,7 +1132,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                           context,
                           item['label'] as String,
                           item['value'] as String,
-                          item['icon'] as IconData,
+                          item['emoji'] as String,
                         ),
                       ),
                     );
@@ -922,7 +1148,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                           context,
                           item['label'] as String,
                           item['value'] as String,
-                          item['icon'] as IconData,
+                          item['emoji'] as String,
                         ),
                       ),
                     );
@@ -940,7 +1166,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
     BuildContext context,
     String label,
     String value,
-    IconData icon,
+    String emoji,
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -965,7 +1191,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 20, color: AppColors.primary),
+          Text(emoji, style: const TextStyle(fontSize: 20)),
           const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -999,6 +1225,316 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
     );
   }
 
+  Widget _buildWhatsAppCommunityBanner(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    const whatsappColor = Color(0xFF25D366);
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: whatsappColor.withValues(alpha: 0.35),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: whatsappColor.withValues(alpha: isDark ? 0.15 : 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: () => _openWhatsAppCommunity(),
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: whatsappColor.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Text('👥', style: TextStyle(fontSize: 22)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        runSpacing: 2,
+                        children: [
+                          Text(
+                            'Join WhatsApp Community',
+                            style: TextStyle(
+                              color: isDark
+                                  ? AppColors.textPrimaryDark
+                                  : Colors.black87,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: whatsappColor.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'Official',
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.bold,
+                                color: whatsappColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Live match updates, announcements & community chats',
+                        style: TextStyle(
+                          color: isDark
+                              ? AppColors.textSecondaryDark
+                              : Colors.grey.shade600,
+                          fontSize: 11,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: whatsappColor,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Join',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      SizedBox(width: 3),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 13,
+                        color: Colors.white,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCourtLocationCard(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
+          width: 1.2,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.primary, width: 2),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 6,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: ClipOval(
+              child: Image.asset(
+                'assets/images/App_Logo/smash_up_india.png',
+                width: 56,
+                height: 56,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => const Center(
+                  child: Text('🏟️', style: TextStyle(fontSize: 28)),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Welcome to Smash Up India Turf',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
+              letterSpacing: 0.2,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Book courts, play matches & watch live CCTV replays at Raipur\'s premier sports venue.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.35,
+              color: isDark ? AppColors.textSecondaryDark : const Color(0xFF475569),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Address Card (loaded dynamically from .env)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color(0xFF1E293B)
+                  : const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isDark
+                    ? AppColors.darkBorder
+                    : const Color(0xFFE2E8F0),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                const Text('📍', style: TextStyle(fontSize: 18)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'VENUE LOCATION',
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        EnvConfig.courtAddress,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: isDark
+                              ? AppColors.textPrimaryDark
+                              : const Color(0xFF1E293B),
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.primary, Color(0xFF0284C7)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+                borderRadius: BorderRadius.circular(25),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.35),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                ),
+                onPressed: () => _openCourtLocationInMaps(),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('📍', style: TextStyle(fontSize: 18)),
+                    SizedBox(width: 8),
+                    Text(
+                      'Get Directions on Maps',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.3,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(width: 8),
+                    Icon(Icons.arrow_forward_rounded,
+                        size: 18, color: Colors.white),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildReferAdBanner(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final String referImagePath = isDark
@@ -1017,15 +1553,23 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
           ),
         ],
       ),
-      child: ClipRRect(
+      child: Material(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(16),
-        child: Image.asset(
-          referImagePath,
-          width: double.infinity,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            return const SizedBox.shrink();
-          },
+        child: InkWell(
+          onTap: () => _shareNativeAppOptions(),
+          borderRadius: BorderRadius.circular(16),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Image.asset(
+              referImagePath,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
         ),
       ),
     );

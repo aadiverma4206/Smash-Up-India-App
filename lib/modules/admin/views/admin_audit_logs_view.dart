@@ -130,7 +130,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
-          'System Audit Logs',
+          '🛡️ System Audit Logs',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
@@ -142,54 +142,62 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
         ),
         actions: [
           IconButton(
-            icon: Icon(
-              Icons.refresh_rounded,
-              color:
-                  isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-            ),
+            icon: const Text('🔄', style: TextStyle(fontSize: 18)),
             onPressed: () => controller.fetchAuditLogs(),
-            tooltip: 'Refresh Audit Logs',
           ),
           const SizedBox(width: 4),
         ],
       ),
       body: ResponsiveBuilder(
         builder: (context, deviceType) {
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1200),
+          return SafeArea(
+            child: RefreshIndicator(
+              color: AppColors.primary,
+              onRefresh: () async => controller.fetchAuditLogs(),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16.0, vertical: 12.0),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Search Filter Field
                     AppTextField(
-                      label: '',
-                      hint: 'Search logs by match, player, email, phone...',
                       controller: filterController,
-                      prefixIcon: const Icon(Icons.search_rounded,
-                          color: AppColors.primary, size: 20),
+                      hint:
+                          'Search by admin, player, match title, or action...',
+                      prefixIcon: const Center(
+                        widthFactor: 1.0,
+                        heightFactor: 1.0,
+                        child: Text('🔍', style: TextStyle(fontSize: 18)),
+                      ),
                       suffixIcon: Obx(() {
                         if (filterQuery.value.isEmpty) {
                           return const SizedBox.shrink();
                         }
                         return IconButton(
-                          icon: const Icon(Icons.clear_rounded,
-                              color: Colors.grey, size: 20),
+                          icon: Icon(
+                            Icons.clear_rounded,
+                            size: 18,
+                            color: isDark
+                                ? AppColors.textSecondaryDark
+                                : Colors.grey.shade600,
+                          ),
                           onPressed: () {
                             filterController.clear();
                             filterQuery.value = '';
+                            FocusScope.of(context).unfocus();
                           },
                         );
                       }),
-                      onChanged: (val) {
-                        filterQuery.value = val.trim().toLowerCase();
-                      },
+                      onChanged: (val) => filterQuery.value = val.trim(),
                     ),
                     const SizedBox(height: 12),
+
+                    // Category Filter Chips
                     _buildCategoryFilterChips(context),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
+
+                    // Audit Logs List
                     Expanded(
                       child: Obx(() {
                         if (controller.isLoadingLogs.value &&
@@ -197,31 +205,30 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                           return _buildShimmerView(context);
                         }
 
-                        final query = filterQuery.value;
-                        final categoryFilter = selectedCategoryFilter.value;
+                        final allLogs = controller.auditLogs;
+                        final query = filterQuery.value.toLowerCase();
+                        final category = selectedCategoryFilter.value;
 
-                        final filteredLogs = controller.auditLogs.where((log) {
+                        final filteredLogs = allLogs.where((log) {
                           final parsed = log.parsed;
 
-                          if (categoryFilter != 'ALL') {
-                            if (categoryFilter == 'CANCELLED' &&
-                                !parsed.isMatchCancelled) {
-                              return false;
-                            }
-                            if (categoryFilter == 'USER_BLOCK' &&
-                                !parsed.isUserBlockUnblock) {
-                              return false;
-                            }
-                            if (categoryFilter == 'CREATED' &&
-                                !parsed.isMatchCreated) {
-                              return false;
-                            }
-                            if (categoryFilter == 'SYSTEM' &&
-                                (parsed.isMatchCancelled ||
-                                    parsed.isUserBlockUnblock ||
-                                    parsed.isMatchCreated)) {
-                              return false;
-                            }
+                          if (category == 'CANCELLED' &&
+                              !parsed.isMatchCancelled) {
+                            return false;
+                          }
+                          if (category == 'USER_BLOCK' &&
+                              !parsed.isUserBlockUnblock) {
+                            return false;
+                          }
+                          if (category == 'CREATED' &&
+                              !parsed.isMatchCreated) {
+                            return false;
+                          }
+                          if (category == 'SYSTEM' &&
+                              (parsed.isMatchCancelled ||
+                                  parsed.isUserBlockUnblock ||
+                                  parsed.isMatchCreated)) {
+                            return false;
                           }
 
                           if (query.isNotEmpty) {
@@ -234,18 +241,20 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                                 .toLowerCase()
                                 .contains(query);
                             final targetMatch = (log.target ?? '')
-                                .toLowerCase()
-                                .contains(query);
+                                    .toLowerCase()
+                                    .contains(query) ||
+                                (log.userId ?? '')
+                                    .toLowerCase()
+                                    .contains(query);
                             final playerMatch =
                                 parsed.playerName.toLowerCase().contains(query);
-                            final emailMatch = parsed.playerEmail
+                            final emailMatch =
+                                parsed.playerEmail.toLowerCase().contains(query);
+                            final phoneMatch =
+                                parsed.playerPhone.toLowerCase().contains(query);
+                            final matchTitleMatch = parsed.matchTitle
                                 .toLowerCase()
                                 .contains(query);
-                            final phoneMatch = parsed.playerPhone
-                                .toLowerCase()
-                                .contains(query);
-                            final matchTitleMatch =
-                                parsed.matchTitle.toLowerCase().contains(query);
 
                             return actionMatch ||
                                 detailsMatch ||
@@ -274,12 +283,9 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                                           : const Color(0xFFF1F5F9),
                                       shape: BoxShape.circle,
                                     ),
-                                    child: Icon(
-                                      Icons.security_rounded,
-                                      size: 48,
-                                      color: isDark
-                                          ? AppColors.textSecondaryDark
-                                          : Colors.grey.shade600,
+                                    child: const Text(
+                                      '🛡️',
+                                      style: TextStyle(fontSize: 48),
                                     ),
                                   ),
                                   const SizedBox(height: 16),
@@ -393,19 +399,19 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
         physics: const BouncingScrollPhysics(),
         child: Row(
           children: [
-            _buildFilterChip('ALL', 'All Events ($countAll)', current, isDark),
+            _buildFilterChip('ALL', '📋 All ($countAll)', current, isDark),
             const SizedBox(width: 8),
-            _buildFilterChip('CANCELLED', 'Match Cancelled ($countCancelled)',
+            _buildFilterChip('CANCELLED', '❌ Cancelled ($countCancelled)',
                 current, isDark),
             const SizedBox(width: 8),
             _buildFilterChip('USER_BLOCK',
-                'Player Block/Unblock ($countUserBlock)', current, isDark),
+                '🚫 Block/Unblock ($countUserBlock)', current, isDark),
             const SizedBox(width: 8),
             _buildFilterChip(
-                'CREATED', 'Match Created ($countCreated)', current, isDark),
+                'CREATED', '🏓 Created ($countCreated)', current, isDark),
             const SizedBox(width: 8),
             _buildFilterChip(
-                'SYSTEM', 'System ($countSystem)', current, isDark),
+                'SYSTEM', '⚙️ System ($countSystem)', current, isDark),
           ],
         ),
       );
@@ -514,9 +520,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
     }
   }
 
-  // --------------------------------------------------------------------------
-  // 1. MATCH CANCELLED CARD UI
-  // --------------------------------------------------------------------------
   Widget _buildMatchCancelledCard(
       BuildContext context, AuditLogModel log, AuditLogParsedData parsed) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -552,7 +555,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Top Badge & Timestamp Row
                 Row(
                   children: [
                     Container(
@@ -565,8 +567,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.cancel_outlined,
-                              size: 13, color: Color(0xFFE53935)),
+                          Text('❌', style: TextStyle(fontSize: 12)),
                           SizedBox(width: 4),
                           Text(
                             'MATCH CANCELLED & REFUNDED',
@@ -596,7 +597,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                 ),
                 const SizedBox(height: 8),
 
-                // Match Title
                 Text(
                   parsed.matchTitle,
                   style: TextStyle(
@@ -611,13 +611,12 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                 ),
                 const SizedBox(height: 6),
 
-                // Details Grid (Cancelled By, Host, Scheduled, Amounts)
                 Row(
                   children: [
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.person_remove_rounded,
+                        '🚫',
                         'Cancelled By',
                         parsed.cancelledBy,
                         valueColor: const Color(0xFFE53935),
@@ -626,7 +625,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.star_rounded,
+                        '⭐',
                         'Match Host',
                         parsed.hostName,
                       ),
@@ -639,7 +638,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.payments_outlined,
+                        '💰',
                         'Match Amount',
                         parsed.matchAmount,
                       ),
@@ -647,7 +646,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.replay_rounded,
+                        '🔄',
                         'Refund Credited',
                         parsed.refundAmount,
                         valueColor: const Color(0xFF00C853),
@@ -678,9 +677,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
     );
   }
 
-  // --------------------------------------------------------------------------
-  // 2. PLAYER BLOCK / UNBLOCK CARD UI
-  // --------------------------------------------------------------------------
   Widget _buildUserBlockUnblockCard(
       BuildContext context, AuditLogModel log, AuditLogParsedData parsed) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -722,7 +718,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Top Badge & Timestamp Row
                 Row(
                   children: [
                     Container(
@@ -735,13 +730,8 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            isBlocked
-                                ? Icons.block_rounded
-                                : Icons.check_circle_outline_rounded,
-                            size: 13,
-                            color: badgeColor,
-                          ),
+                          Text(isBlocked ? '🚫' : '✅',
+                              style: const TextStyle(fontSize: 12)),
                           const SizedBox(width: 4),
                           Text(
                             isBlocked ? 'PLAYER BLOCKED' : 'PLAYER UNBLOCKED',
@@ -771,10 +761,9 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                 ),
                 const SizedBox(height: 8),
 
-                // Player Full Name
                 Row(
                   children: [
-                    Icon(Icons.person_rounded, size: 18, color: badgeColor),
+                    const Text('👤', style: TextStyle(fontSize: 16)),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -794,13 +783,12 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                 ),
                 const SizedBox(height: 6),
 
-                // Player Contact Details (Mobile & Email - NO Mongo raw ID)
                 Row(
                   children: [
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.phone_android_rounded,
+                        '📞',
                         'Mobile Number',
                         parsed.playerPhone,
                       ),
@@ -808,7 +796,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.email_outlined,
+                        '✉️',
                         'Email Address',
                         parsed.playerEmail,
                       ),
@@ -821,7 +809,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.admin_panel_settings_outlined,
+                        '🛡️',
                         'Action By',
                         parsed.actionBy,
                         valueColor: AppColors.primary,
@@ -830,7 +818,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.info_outline_rounded,
+                        '📝',
                         'Action Note',
                         parsed.userActionReason,
                       ),
@@ -845,9 +833,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
     );
   }
 
-  // --------------------------------------------------------------------------
-  // 3. MATCH CREATED CARD UI
-  // --------------------------------------------------------------------------
   Widget _buildMatchCreatedCard(
       BuildContext context, AuditLogModel log, AuditLogParsedData parsed) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -884,7 +869,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Top Badge & Timestamp Row
                 Row(
                   children: [
                     Container(
@@ -897,8 +881,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.sports_soccer_rounded,
-                              size: 13, color: Color(0xFF00C853)),
+                          Text('🏓', style: TextStyle(fontSize: 12)),
                           SizedBox(width: 4),
                           Text(
                             'NEW MATCH CREATED',
@@ -928,7 +911,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                 ),
                 const SizedBox(height: 8),
 
-                // Match Title
                 Text(
                   parsed.matchTitle,
                   style: TextStyle(
@@ -943,13 +925,12 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                 ),
                 const SizedBox(height: 6),
 
-                // Details Grid (Created By, Court, Scheduled, Entry Fee)
                 Row(
                   children: [
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.person_outline_rounded,
+                        '👤',
                         'Created By',
                         parsed.createdBy,
                         valueColor: const Color(0xFF00C853),
@@ -958,7 +939,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.grass_rounded,
+                        '🏟️',
                         'Turf Court',
                         parsed.courtName,
                       ),
@@ -971,7 +952,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.sports_rounded,
+                        '🏓',
                         'Match Format',
                         parsed.matchFormat,
                       ),
@@ -979,7 +960,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                     Expanded(
                       child: _buildMiniDetailItem(
                         context,
-                        Icons.confirmation_number_outlined,
+                        '💰',
                         'Entry Fee',
                         parsed.entryFee,
                         valueColor: AppColors.primary,
@@ -995,9 +976,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
     );
   }
 
-  // --------------------------------------------------------------------------
-  // 4. SYSTEM EVENT CARD UI
-  // --------------------------------------------------------------------------
   Widget _buildSystemEventCard(
       BuildContext context, AuditLogModel log, AuditLogParsedData parsed) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -1049,8 +1027,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                     ),
                   ),
                   child: const Center(
-                    child: Icon(Icons.security_rounded,
-                        color: Color(0xFF1E88E5), size: 20),
+                    child: Text('🛡️', style: TextStyle(fontSize: 20)),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1153,7 +1130,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
 
   Widget _buildMiniDetailItem(
     BuildContext context,
-    IconData icon,
+    String emoji,
     String label,
     String value, {
     Color? valueColor,
@@ -1162,10 +1139,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
 
     return Row(
       children: [
-        Icon(icon,
-            size: 13,
-            color:
-                isDark ? AppColors.textSecondaryDark : const Color(0xFF64748B)),
+        Text(emoji, style: const TextStyle(fontSize: 12)),
         const SizedBox(width: 4),
         Expanded(
           child: Column(

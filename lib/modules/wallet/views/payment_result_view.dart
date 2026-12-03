@@ -33,12 +33,9 @@ class PaymentResultView extends StatelessWidget {
                         .withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    isSuccess
-                        ? Icons.check_circle_rounded
-                        : Icons.error_rounded,
-                    size: 80,
-                    color: isSuccess ? AppColors.success : AppColors.error,
+                  child: Text(
+                    isSuccess ? '✅' : '❌',
+                    style: const TextStyle(fontSize: 60),
                   ),
                 ),
                 const SizedBox(height: 24),

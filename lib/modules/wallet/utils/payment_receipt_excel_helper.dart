@@ -188,9 +188,8 @@ class PaymentReceiptExcelHelper {
                               foregroundColor:
                                   isDark ? Colors.white70 : Colors.black87,
                               side: BorderSide(
-                                  color: isDark
-                                      ? Colors.white24
-                                      : Colors.black26),
+                                  color:
+                                      isDark ? Colors.white24 : Colors.black26),
                               padding: const EdgeInsets.symmetric(vertical: 11),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),

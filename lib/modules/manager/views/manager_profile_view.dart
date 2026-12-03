@@ -153,14 +153,12 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                 ),
                 const SizedBox(height: 20),
                 ListTile(
-                  leading: const Icon(Icons.photo_camera_rounded,
-                      color: AppColors.primary),
+                  leading: const Text('📷', style: TextStyle(fontSize: 22)),
                   title: const Text('Take Photo from Camera'),
                   onTap: () => _pickAndUploadImage(ImageSource.camera),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.photo_library_rounded,
-                      color: AppColors.primary),
+                  leading: const Text('🖼️', style: TextStyle(fontSize: 22)),
                   title: const Text('Choose Photo from Gallery'),
                   onTap: () => _pickAndUploadImage(ImageSource.gallery),
                 ),
@@ -265,7 +263,7 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Manager Profile',
+        title: const Text('👤 Manager Profile',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
         elevation: 0,
         actions: [
@@ -276,9 +274,9 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
             final isDark = currentMode == ThemeMode.dark;
 
             return IconButton(
-              icon: Icon(
-                isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                color: isDark ? Colors.amber : null,
+              icon: Text(
+                isDark ? '☀️' : '🌙',
+                style: const TextStyle(fontSize: 20),
               ),
               tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
               onPressed: () {
@@ -291,7 +289,7 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
             );
           }),
           IconButton(
-            icon: const Icon(Icons.edit_note_rounded, size: 28),
+            icon: const Text('📝', style: TextStyle(fontSize: 20)),
             tooltip: 'Edit Profile',
             onPressed: () async {
               await Get.toNamed(Routes.managerProfileEdit);
@@ -389,7 +387,7 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                               onTap: () => _showImagePickerSheet(context),
                               borderRadius: BorderRadius.circular(20),
                               child: Container(
-                                padding: const EdgeInsets.all(8),
+                                padding: const EdgeInsets.all(7),
                                 decoration: const BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
@@ -400,8 +398,7 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                                         offset: Offset(0, 2)),
                                   ],
                                 ),
-                                child: const Icon(Icons.camera_alt_rounded,
-                                    color: Colors.white, size: 18),
+                                child: const Text('📷', style: TextStyle(fontSize: 14)),
                               ),
                             ),
                           ),
@@ -467,8 +464,7 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.person_outline_rounded,
-                                  color: AppColors.primary, size: 20),
+                              const Text('👤', style: TextStyle(fontSize: 18)),
                               const SizedBox(width: 8),
                               Text(
                                 'Account Details',
@@ -486,14 +482,11 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                                   ? AppColors.darkBorder
                                   : Colors.grey.shade200,
                               height: 20),
-                          _buildInfoRow(
-                              context, 'Full Name', name, Icons.badge_outlined),
+                          _buildInfoRow(context, 'Full Name', name, '🪪'),
                           const SizedBox(height: 12),
-                          _buildInfoRow(context, 'Email Address', email,
-                              Icons.email_outlined),
+                          _buildInfoRow(context, 'Email Address', email, '✉️'),
                           const SizedBox(height: 12),
-                          _buildInfoRow(context, 'Phone Number', phone,
-                              Icons.phone_outlined),
+                          _buildInfoRow(context, 'Phone Number', phone, '📞'),
                         ],
                       ),
                     ),
@@ -520,8 +513,7 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.stadium_rounded,
-                                  color: AppColors.primary, size: 20),
+                              const Text('🏟️', style: TextStyle(fontSize: 18)),
                               const SizedBox(width: 8),
                               Text(
                                 'Assigned Turf Club',
@@ -539,17 +531,15 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                                   ? AppColors.darkBorder
                                   : Colors.grey.shade200,
                               height: 20),
-                          _buildInfoRow(context, 'Turf Club Name', clubName,
-                              Icons.sports_soccer_rounded),
+                          _buildInfoRow(context, 'Turf Club Name', clubName, '🔍'),
                           const SizedBox(height: 12),
-                          _buildInfoRow(context, 'Location Address',
-                              clubAddress, Icons.location_on_outlined),
+                          _buildInfoRow(context, 'Location Address', clubAddress, '📍'),
                           const SizedBox(height: 12),
                           _buildInfoRow(
                               context,
                               'Managed Pitches',
                               'Court 1 (Turf A) & Court 2 (Turf B)',
-                              Icons.grid_view_rounded),
+                              '🎛️'),
                         ],
                       ),
                     ),
@@ -559,7 +549,7 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                     SizedBox(
                       width: double.infinity,
                       height: 48,
-                      child: OutlinedButton.icon(
+                      child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(
                               color: Colors.redAccent, width: 1.2),
@@ -568,13 +558,20 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                           backgroundColor: Theme.of(context).cardColor,
                         ),
                         onPressed: () => _showLogoutConfirmationDialog(context),
-                        icon: const Icon(Icons.logout_rounded,
-                            color: Colors.redAccent, size: 18),
-                        label: const Text('Log Out',
-                            style: TextStyle(
-                                color: Colors.redAccent,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14)),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('🚪', style: TextStyle(fontSize: 18)),
+                            SizedBox(width: 8),
+                            Text(
+                              'Log Out',
+                              style: TextStyle(
+                                  color: Colors.redAccent,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 30),
@@ -589,13 +586,16 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
   }
 
   Widget _buildInfoRow(
-      BuildContext context, String label, String value, IconData icon) {
+      BuildContext context, String label, String value, String emoji) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 18, color: AppColors.primary),
+        Text(
+          emoji,
+          style: const TextStyle(fontSize: 18),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(

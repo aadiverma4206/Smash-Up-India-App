@@ -28,7 +28,7 @@ class AppImage extends StatelessWidget {
         width: width,
         height: height,
         color: fallbackBg,
-        child: Icon(Icons.sports_soccer, color: fallbackIconColor),
+        child: Icon(Icons.sports_tennis, color: fallbackIconColor),
       );
     }
 

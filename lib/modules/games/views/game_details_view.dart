@@ -25,7 +25,7 @@ class GameDetailsView extends StatelessWidget {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Text('🔄', style: TextStyle(fontSize: 18)),
             onPressed: controller.loadGameDetails,
           ),
         ],
@@ -105,8 +105,7 @@ class GameDetailsView extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                const Icon(Icons.stadium_rounded,
-                    color: AppColors.primary, size: 20),
+                const Text('🏟️', style: TextStyle(fontSize: 16)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -123,8 +122,7 @@ class GameDetailsView extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.calendar_today_rounded,
-                    color: AppColors.primary, size: 18),
+                const Text('📅', style: TextStyle(fontSize: 16)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -138,8 +136,7 @@ class GameDetailsView extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.currency_rupee_rounded,
-                    color: Colors.amber, size: 20),
+                const Text('💰', style: TextStyle(fontSize: 16)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -198,23 +195,22 @@ class GameDetailsView extends StatelessWidget {
           children: [
             // Roster Header
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    const Icon(Icons.groups_rounded,
-                        color: AppColors.primary, size: 22),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Joined Players Roster',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: context.textPrimary,
-                      ),
+                const Text('👥', style: TextStyle(fontSize: 18)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Joined Players Roster',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: context.textPrimary,
                     ),
-                  ],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
+                const SizedBox(width: 6),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -293,7 +289,7 @@ class GameDetailsView extends StatelessWidget {
                     () => AddRosterPlayerView(targetTeam: activeTab),
                     transition: Transition.cupertino,
                   ),
-                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                  icon: const Text('👤', style: TextStyle(fontSize: 16)),
                   label: Text(
                     '+ Add Player to ${activeTab == 'TEAM_A' ? 'Team A' : 'Team B'}',
                     style: const TextStyle(
@@ -482,10 +478,8 @@ class GameDetailsView extends StatelessWidget {
                           if (canManage && player.userId != game.creatorId) ...[
                             const SizedBox(width: 6),
                             IconButton(
-                              icon: const Icon(
-                                  Icons.remove_circle_outline_rounded,
-                                  color: Colors.redAccent,
-                                  size: 20),
+                              icon: const Text('❌',
+                                  style: TextStyle(fontSize: 16)),
                               tooltip: 'Remove from Roster',
                               onPressed: () {
                                 Get.defaultDialog(
@@ -568,8 +562,7 @@ class GameDetailsView extends StatelessWidget {
           children: [
             const Row(
               children: [
-                Icon(Icons.warning_amber_rounded,
-                    color: Colors.redAccent, size: 20),
+                Text('⚠️', style: TextStyle(fontSize: 16)),
                 SizedBox(width: 8),
                 Text(
                   'Manage Booking',
@@ -609,7 +602,7 @@ class GameDetailsView extends StatelessWidget {
                   },
                 );
               },
-              icon: const Icon(Icons.cancel_rounded, size: 18),
+              icon: const Text('❌', style: TextStyle(fontSize: 16)),
               label: const Text('Cancel Pitch Booking'),
             ),
           ],
@@ -638,8 +631,7 @@ class GameDetailsView extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.videocam_rounded,
-                      color: AppColors.primary, size: 20),
+                  const Text('📹', style: TextStyle(fontSize: 16)),
                   const SizedBox(width: 8),
                   Text(
                     'CCTV Recorded Footage',
@@ -663,8 +655,7 @@ class GameDetailsView extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.timer_outlined,
-                          size: 18, color: AppColors.primary),
+                      const Text('⏱️', style: TextStyle(fontSize: 16)),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -706,8 +697,7 @@ class GameDetailsView extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.videocam_rounded,
-                        color: AppColors.primary, size: 20),
+                    const Text('📹', style: TextStyle(fontSize: 16)),
                     const SizedBox(width: 8),
                     Text(
                       'CCTV Recorded Match Footage',
@@ -778,6 +768,170 @@ class GameDetailsView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
             ],
+            // Video Preview Card Thumbnail with Glowing Play Button
+            GestureDetector(
+              onTap: () {
+                Get.toNamed('/videos/player', arguments: {
+                  'videoUrl': rawVideoUrl,
+                  'playbackUrl': rawVideoUrl,
+                  'title':
+                      '${game.title} - ${selectedVid?.cameraName ?? "CCTV Footage"}',
+                  'cameras': videos.map((v) => v.toJson()).toList(),
+                  'initialIndex':
+                      videos.indexWhere((v) => v.id == selectedVid?.id),
+                });
+              },
+              child: Container(
+                width: double.infinity,
+                height: 190,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.4),
+                    width: 1.2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.25),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        'assets/images/find_Games/dark.png',
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.45),
+                              Colors.black.withValues(alpha: 0.25),
+                              Colors.black.withValues(alpha: 0.75),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        top: 12,
+                        left: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.65),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.white24),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.fiber_manual_record_rounded,
+                                  color: Colors.redAccent, size: 10),
+                              SizedBox(width: 5),
+                              Text(
+                                'RECORDED MATCH',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Center(
+                        child: Container(
+                          width: 62,
+                          height: 62,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    AppColors.primary.withValues(alpha: 0.55),
+                                blurRadius: 18,
+                                spreadRadius: 2,
+                              ),
+                            ],
+                          ),
+                          child: const Center(
+                            child: Icon(
+                              Icons.play_arrow_rounded,
+                              color: Colors.white,
+                              size: 38,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        bottom: 10,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.videocam_rounded,
+                                      color: Colors.white70, size: 15),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      selectedVid?.cameraName ??
+                                          "Main Court Camera",
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withValues(alpha: 0.3),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Text(
+                                'FULL HD 1080P',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               height: 48,
@@ -799,14 +953,14 @@ class GameDetailsView extends StatelessWidget {
                         videos.indexWhere((v) => v.id == selectedVid?.id),
                   });
                 },
-                icon: const Icon(Icons.play_arrow_rounded,
-                    color: Colors.white, size: 22),
+                icon: const Icon(Icons.play_circle_fill_rounded,
+                    color: Colors.white, size: 20),
                 label: Text(
-                  'Recorded Match Video ${selectedVid?.cameraName ?? "Main"}',
+                  'Watch Recorded Match (${selectedVid?.cameraName ?? "Main"})',
                   style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
-                      fontSize: 13),
+                      fontSize: 13.5),
                 ),
               ),
             ),

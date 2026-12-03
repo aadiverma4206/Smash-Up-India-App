@@ -56,23 +56,6 @@ class _NotificationDetailViewState extends State<NotificationDetailView> {
     return AppColors.primary;
   }
 
-  IconData _getCategoryIcon(String type) {
-    final t = type.toUpperCase();
-    if (t.contains('MATCH') || t.contains('GAME')) {
-      return Icons.sports_soccer_rounded;
-    }
-    if (t.contains('REFUND') || t.contains('WALLET') || t.contains('PAYMENT')) {
-      return Icons.account_balance_wallet_rounded;
-    }
-    if (t.contains('CCTV') || t.contains('VIDEO')) {
-      return Icons.videocam_rounded;
-    }
-    if (t.contains('WARNING') || t.contains('ALERT')) {
-      return Icons.warning_amber_rounded;
-    }
-    return Icons.notifications_active_rounded;
-  }
-
   String _formatFullDate(String createdAt) {
     if (createdAt.isEmpty) return 'N/A';
     try {
@@ -88,7 +71,6 @@ class _NotificationDetailViewState extends State<NotificationDetailView> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = _getBadgeColor(item.type);
-    final iconData = _getCategoryIcon(item.type);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -144,8 +126,9 @@ class _NotificationDetailViewState extends State<NotificationDetailView> {
                                 shape: BoxShape.circle,
                                 border: Border.all(color: color, width: 2),
                               ),
-                              child: Center(
-                                child: Icon(iconData, color: color, size: 30),
+                              child: const Center(
+                                child:
+                                    Text('🔔', style: TextStyle(fontSize: 26)),
                               ),
                             ),
                             const SizedBox(height: 14),
@@ -278,8 +261,7 @@ class _NotificationDetailViewState extends State<NotificationDetailView> {
                             const Divider(height: 20),
                             Row(
                               children: [
-                                const Icon(Icons.access_time_rounded,
-                                    size: 18, color: AppColors.primary),
+                                const Text('⏰', style: TextStyle(fontSize: 16)),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
@@ -314,8 +296,8 @@ class _NotificationDetailViewState extends State<NotificationDetailView> {
                                   Uri.parse(item.data!['link'].toString());
                               DeepLinkService.handleUri(uri);
                             },
-                            icon: const Icon(Icons.open_in_new_rounded,
-                                color: Colors.white, size: 18),
+                            icon: const Text('🔗',
+                                style: TextStyle(fontSize: 16)),
                             label: const Text(
                               'View Action / Open Link',
                               style: TextStyle(

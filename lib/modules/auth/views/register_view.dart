@@ -114,10 +114,9 @@ class RegisterView extends GetView<AuthController> {
                         'assets/images/App_Logo/smash_up_india.png',
                         height: 65,
                         fit: BoxFit.contain,
-                        errorBuilder: (context, err, stack) => const Icon(
-                          Icons.sports_soccer,
-                          size: 50,
-                          color: AppColors.primary,
+                        errorBuilder: (context, err, stack) => const Text(
+                          '🏓',
+                          style: TextStyle(fontSize: 40),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -230,8 +229,7 @@ class RegisterView extends GetView<AuthController> {
           AppTextField(
             hint: 'Full Name',
             controller: nameController,
-            prefixIcon: Icon(Icons.person_outline_rounded,
-                color: secondaryTextColor, size: 22),
+            prefixIcon: const Text('👤', style: TextStyle(fontSize: 18)),
             validator: (v) =>
                 (v == null || v.trim().isEmpty) ? 'Enter your full name' : null,
           ),
@@ -240,8 +238,7 @@ class RegisterView extends GetView<AuthController> {
             hint: 'Email Address',
             controller: emailController,
             keyboardType: TextInputType.emailAddress,
-            prefixIcon: Icon(Icons.mail_outline_rounded,
-                color: secondaryTextColor, size: 22),
+            prefixIcon: const Text('📧', style: TextStyle(fontSize: 18)),
             validator: (v) => (v == null || !v.contains('@'))
                 ? 'Enter a valid email address'
                 : null,
@@ -251,8 +248,7 @@ class RegisterView extends GetView<AuthController> {
             hint: 'Mobile Number',
             controller: phoneController,
             keyboardType: TextInputType.phone,
-            prefixIcon:
-                Icon(Icons.phone_outlined, color: secondaryTextColor, size: 22),
+            prefixIcon: const Text('📞', style: TextStyle(fontSize: 18)),
             validator: (v) => (v == null || v.trim().length < 10)
                 ? 'Enter valid phone number'
                 : null,
@@ -261,8 +257,7 @@ class RegisterView extends GetView<AuthController> {
           AppTextField(
             hint: 'City',
             controller: cityController,
-            prefixIcon: Icon(Icons.location_city_outlined,
-                color: secondaryTextColor, size: 22),
+            prefixIcon: const Text('🏙️', style: TextStyle(fontSize: 18)),
           ),
           const SizedBox(height: 28),
           Obx(
@@ -338,8 +333,7 @@ class RegisterView extends GetView<AuthController> {
             hint: '6-Digit Email OTP',
             controller: otpController,
             keyboardType: TextInputType.number,
-            prefixIcon: Icon(Icons.security_outlined,
-                color: secondaryTextColor, size: 22),
+            prefixIcon: const Text('🔒', style: TextStyle(fontSize: 18)),
             validator: (v) => (v == null || v.trim().length != 6)
                 ? 'Enter 6-digit OTP'
                 : null,
@@ -415,15 +409,11 @@ class RegisterView extends GetView<AuthController> {
               hint: 'Password',
               controller: passwordController,
               obscureText: !isPasswordVisible.value,
-              prefixIcon: Icon(Icons.lock_outline_rounded,
-                  color: secondaryTextColor, size: 22),
+              prefixIcon: const Text('🔑', style: TextStyle(fontSize: 18)),
               suffixIcon: IconButton(
-                icon: Icon(
-                  isPasswordVisible.value
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                  color: secondaryTextColor,
-                  size: 20,
+                icon: Text(
+                  isPasswordVisible.value ? '👁️' : '🙈',
+                  style: const TextStyle(fontSize: 18),
                 ),
                 onPressed: () =>
                     isPasswordVisible.value = !isPasswordVisible.value,
@@ -450,15 +440,11 @@ class RegisterView extends GetView<AuthController> {
               hint: 'Confirm Password',
               controller: confirmPasswordController,
               obscureText: !isConfirmPasswordVisible.value,
-              prefixIcon: Icon(Icons.lock_outline_rounded,
-                  color: secondaryTextColor, size: 22),
+              prefixIcon: const Text('🔑', style: TextStyle(fontSize: 18)),
               suffixIcon: IconButton(
-                icon: Icon(
-                  isConfirmPasswordVisible.value
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                  color: secondaryTextColor,
-                  size: 20,
+                icon: Text(
+                  isConfirmPasswordVisible.value ? '👁️' : '🙈',
+                  style: const TextStyle(fontSize: 18),
                 ),
                 onPressed: () => isConfirmPasswordVisible.value =
                     !isConfirmPasswordVisible.value,

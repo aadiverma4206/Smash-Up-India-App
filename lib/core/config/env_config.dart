@@ -26,6 +26,28 @@ class EnvConfig {
     return val != null ? (int.tryParse(val) ?? 15000) : 15000;
   }
 
+  static String get whatsAppCommunityUrl =>
+      dotenv.env['WHATSAPP_COMMUNITY_URL']?.trim() ??
+      'https://whatsapp.com/channel/0029Va9pWnD5Ejy6K369WH1C';
+
+  static double get courtLocationLat {
+    final val = dotenv.env['COURT_LOCATION_LAT']?.trim();
+    return val != null ? (double.tryParse(val) ?? 21.232410) : 21.232410;
+  }
+
+  static double get courtLocationLng {
+    final val = dotenv.env['COURT_LOCATION_LNG']?.trim();
+    return val != null ? (double.tryParse(val) ?? 81.658647) : 81.658647;
+  }
+
+  static String get courtAddress =>
+      dotenv.env['COURT_ADDRESS']?.trim() ??
+      'VIP Road, In front of Ram Mandir, Babylon International, Raipur, CG';
+
+  static String get courtMapsDirectionUrl {
+    return 'https://www.google.com/maps/dir/?api=1&destination=$courtLocationLat,$courtLocationLng';
+  }
+
   /// Sanitizes and extracts pure, valid HTTP/HTTPS URL from `.env` strings
   /// even if comments like `(For Android Emulator)` or `# local dev` were appended on the same line.
   static String _sanitizeUrl(String? raw) {

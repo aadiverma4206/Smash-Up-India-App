@@ -128,14 +128,12 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
                 ),
                 const SizedBox(height: 20),
                 ListTile(
-                  leading: const Icon(Icons.photo_camera_rounded,
-                      color: AppColors.primary),
+                  leading: const Text('📷', style: TextStyle(fontSize: 20)),
                   title: const Text('Take Photo from Camera'),
                   onTap: () => _pickAndUploadImage(ImageSource.camera),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.photo_library_rounded,
-                      color: AppColors.primary),
+                  leading: const Text('🖼️', style: TextStyle(fontSize: 20)),
                   title: const Text('Choose Photo from Gallery'),
                   onTap: () => _pickAndUploadImage(ImageSource.gallery),
                 ),
@@ -196,7 +194,7 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
           title: Text(
-            'Edit Admin Profile',
+            '✏️ Edit Admin Profile',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 18,
@@ -272,16 +270,12 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
                             onTap: () => _showImagePickerSheet(context),
                             borderRadius: BorderRadius.circular(20),
                             child: Container(
-                              padding: const EdgeInsets.all(8),
+                              padding: const EdgeInsets.all(7),
                               decoration: const BoxDecoration(
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
-                                Icons.camera_alt_rounded,
-                                color: Colors.white,
-                                size: 18,
-                              ),
+                              child: const Text('📷', style: TextStyle(fontSize: 14)),
                             ),
                           ),
                         ),
@@ -348,7 +342,7 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
                         decoration: _buildInputDecoration(
                           context,
                           hintText: 'Enter full name',
-                          icon: Icons.person_outline_rounded,
+                          emoji: '👤',
                         ),
                         validator: (v) => (v == null || v.trim().isEmpty)
                             ? 'Full Name is required'
@@ -369,7 +363,7 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
                         decoration: _buildInputDecoration(
                           context,
                           hintText: 'Enter phone number',
-                          icon: Icons.phone_outlined,
+                          emoji: '📞',
                         ),
                         validator: (v) => (v == null || v.trim().isEmpty)
                             ? 'Phone Number is required'
@@ -389,7 +383,7 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
                         decoration: _buildInputDecoration(
                           context,
                           hintText: 'Enter city or region',
-                          icon: Icons.location_city_outlined,
+                          emoji: '📍',
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -407,7 +401,7 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
                         decoration: _buildInputDecoration(
                           context,
                           hintText: 'Email address',
-                          icon: Icons.email_outlined,
+                          emoji: '✉️',
                           isReadOnly: true,
                         ),
                       ),
@@ -442,7 +436,7 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
                               ),
                             )
                           : const Text(
-                              'Save Changes',
+                              '💾 Save Changes',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -473,7 +467,7 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
   InputDecoration _buildInputDecoration(
     BuildContext context, {
     required String hintText,
-    required IconData icon,
+    required String emoji,
     bool isReadOnly = false,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -484,17 +478,16 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
         color: isDark ? AppColors.textSecondaryDark : Colors.grey.shade500,
         fontSize: 13,
       ),
-      prefixIcon: Icon(
-        icon,
-        size: 20,
-        color: isDark ? AppColors.textSecondaryDark : Colors.grey.shade600,
+      prefixIcon: Center(
+        widthFactor: 1.0,
+        heightFactor: 1.0,
+        child: Text(emoji, style: const TextStyle(fontSize: 18)),
       ),
       suffixIcon: isReadOnly
-          ? Icon(
-              Icons.lock_outline_rounded,
-              size: 18,
-              color:
-                  isDark ? AppColors.textSecondaryDark : Colors.grey.shade500,
+          ? const Center(
+              widthFactor: 1.0,
+              heightFactor: 1.0,
+              child: Text('🔒', style: TextStyle(fontSize: 16)),
             )
           : null,
       filled: true,
@@ -505,7 +498,7 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(
-          color: isDark ? AppColors.darkBorder : const Color(0xFFE5E7EB),
+          color: isDark ? AppColors.darkBorder : const Color(0xFFE5E5EB),
         ),
       ),
       enabledBorder: OutlineInputBorder(

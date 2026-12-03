@@ -32,9 +32,9 @@ class ProfileView extends GetView<PlayerController> {
             final isDark = currentMode == ThemeMode.dark;
 
             return IconButton(
-              icon: Icon(
-                isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                color: isDark ? Colors.amber : null,
+              icon: Text(
+                isDark ? '☀️' : '🌙',
+                style: const TextStyle(fontSize: 18),
               ),
               tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
               onPressed: () {
@@ -47,7 +47,7 @@ class ProfileView extends GetView<PlayerController> {
             );
           }),
           IconButton(
-            icon: const Icon(Icons.edit_note_rounded, size: 28),
+            icon: const Text('📝', style: TextStyle(fontSize: 20)),
             tooltip: 'Edit Profile',
             onPressed: () => Get.toNamed('/player/profile/edit'),
           ),
@@ -67,15 +67,14 @@ class ProfileView extends GetView<PlayerController> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.person_off_outlined,
-                      size: 64, color: Colors.grey),
+                  const Text('👤', style: TextStyle(fontSize: 54)),
                   const SizedBox(height: 16),
                   const Text('No player profile data found.',
                       style: TextStyle(fontSize: 16, color: Colors.grey)),
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
                     onPressed: controller.loadPlayerData,
-                    icon: const Icon(Icons.refresh),
+                    icon: const Text('🔄', style: TextStyle(fontSize: 16)),
                     label: const Text('Retry Loading'),
                     style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary),
@@ -97,8 +96,7 @@ class ProfileView extends GetView<PlayerController> {
               children: [
                 _buildHeroHeader(context, p),
                 const SizedBox(height: 20),
-                _buildSectionHeader(
-                    context, 'Profile Information', Icons.person_pin_rounded),
+                _buildSectionHeader(context, 'Profile Information', '👤'),
                 const SizedBox(height: 10),
                 _buildAttributesCard(context, p),
                 const SizedBox(height: 20),
@@ -137,11 +135,10 @@ class ProfileView extends GetView<PlayerController> {
     );
   }
 
-  Widget _buildSectionHeader(
-      BuildContext context, String title, IconData icon) {
+  Widget _buildSectionHeader(BuildContext context, String title, String emoji) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: AppColors.primary),
+        Text(emoji, style: const TextStyle(fontSize: 18)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -266,10 +263,8 @@ class ProfileView extends GetView<PlayerController> {
                         width: 2,
                       ),
                     ),
-                    child: const Icon(
-                      Icons.camera_alt_rounded,
-                      size: 13,
-                      color: Colors.black,
+                    child: const Center(
+                      child: Text('📷', style: TextStyle(fontSize: 11)),
                     ),
                   ),
                 ),
@@ -302,19 +297,14 @@ class ProfileView extends GetView<PlayerController> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.verified_rounded,
-                        size: 18, color: AppColors.primary),
+                    const Text('✅', style: TextStyle(fontSize: 14)),
                   ],
                 ),
                 const SizedBox(height: 4),
                 if (p.email.isNotEmpty) ...[
                   Row(
                     children: [
-                      Icon(Icons.mail_outline_rounded,
-                          size: 13,
-                          color: isDark
-                              ? Colors.grey.shade400
-                              : Colors.grey.shade600),
+                      const Text('📧', style: TextStyle(fontSize: 11)),
                       const SizedBox(width: 5),
                       Expanded(
                         child: Text(
@@ -338,8 +328,7 @@ class ProfileView extends GetView<PlayerController> {
                   Row(
                     children: [
                       if (p.phone.isNotEmpty) ...[
-                        const Icon(Icons.phone_rounded,
-                            size: 13, color: AppColors.primary),
+                        const Text('📞', style: TextStyle(fontSize: 11)),
                         const SizedBox(width: 5),
                         Text(
                           p.phone,
@@ -364,11 +353,7 @@ class ProfileView extends GetView<PlayerController> {
                         ),
                       ],
                       if (p.city.isNotEmpty) ...[
-                        Icon(Icons.location_on_outlined,
-                            size: 13,
-                            color: isDark
-                                ? Colors.grey.shade400
-                                : Colors.grey.shade600),
+                        const Text('📍', style: TextStyle(fontSize: 11)),
                         const SizedBox(width: 3),
                         Text(
                           p.city,
@@ -448,8 +433,7 @@ class ProfileView extends GetView<PlayerController> {
                   color: AppColors.primary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.camera_alt_rounded,
-                    color: AppColors.primary, size: 20),
+                child: const Text('📷', style: TextStyle(fontSize: 18)),
               ),
               title: const Text('Take Photo via Camera',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
@@ -473,8 +457,7 @@ class ProfileView extends GetView<PlayerController> {
                   color: const Color(0xFF0284C7).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.photo_library_rounded,
-                    color: Color(0xFF0284C7), size: 20),
+                child: const Text('🖼️', style: TextStyle(fontSize: 18)),
               ),
               title: const Text('Choose from Gallery',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
@@ -532,15 +515,12 @@ class ProfileView extends GetView<PlayerController> {
     return Card(
       child: Column(
         children: [
-          _buildInfoRow(
-              context, 'Home City', p.city, Icons.location_city_rounded),
+          _buildInfoRow(context, 'Home City', p.city, '🏙️'),
           const Divider(height: 1, indent: 16, endIndent: 16),
-          _buildInfoRow(context, 'Player Bio', p.bio ?? 'No bio set yet',
-              Icons.notes_rounded),
+          _buildInfoRow(context, 'Player Bio', p.bio ?? 'No bio set yet', '📝'),
           if (p.dateOfBirth != null && p.dateOfBirth!.isNotEmpty) ...[
             const Divider(height: 1, indent: 16, endIndent: 16),
-            _buildInfoRow(
-                context, 'Date of Birth', p.dateOfBirth!, Icons.cake_rounded),
+            _buildInfoRow(context, 'Date of Birth', p.dateOfBirth!, '🎂'),
           ],
         ],
       ),
@@ -548,14 +528,14 @@ class ProfileView extends GetView<PlayerController> {
   }
 
   Widget _buildInfoRow(
-      BuildContext context, String label, String value, IconData icon) {
+      BuildContext context, String label, String value, String emoji) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: AppColors.primary),
+          Text(emoji, style: const TextStyle(fontSize: 18)),
           const SizedBox(width: 12),
           Text(
             label,
@@ -619,11 +599,7 @@ class ProfileView extends GetView<PlayerController> {
                     color: const Color(0xFFEF4444).withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.logout_rounded,
-                    color: Color(0xFFEF4444),
-                    size: 20,
-                  ),
+                  child: const Text('🚪', style: TextStyle(fontSize: 18)),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -686,11 +662,7 @@ class ProfileView extends GetView<PlayerController> {
                   color: const Color(0xFFEF4444).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.power_settings_new_rounded,
-                  color: Color(0xFFEF4444),
-                  size: 32,
-                ),
+                child: const Text('🚪', style: TextStyle(fontSize: 28)),
               ),
 
               const SizedBox(height: 16),

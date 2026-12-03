@@ -49,21 +49,21 @@ class SupportAndLegalSection extends StatelessWidget {
               ),
               _buildSupportTile(
                 context,
-                icon: Icons.help_outline_rounded,
+                emoji: '❓',
                 title: 'FAQ',
                 onTap: () => Get.toNamed(Routes.faq),
                 dividerColor: dividerColor,
               ),
               _buildSupportTile(
                 context,
-                icon: Icons.help_outline_rounded,
+                emoji: '💬',
                 title: 'Chat Support',
                 onTap: () => Get.toNamed(Routes.chatSupport),
                 dividerColor: dividerColor,
               ),
               _buildSupportTile(
                 context,
-                icon: Icons.help_outline_rounded,
+                emoji: '📞',
                 title: 'Call Support',
                 trailingText: '1800-XXX-XXXX',
                 onTap: () => Get.toNamed(Routes.callSupport),
@@ -103,21 +103,21 @@ class SupportAndLegalSection extends StatelessWidget {
               ),
               _buildSupportTile(
                 context,
-                icon: Icons.article_outlined,
+                emoji: '📄',
                 title: 'Terms & Conditions',
                 onTap: () => Get.toNamed(Routes.termsConditions),
                 dividerColor: dividerColor,
               ),
               _buildSupportTile(
                 context,
-                icon: Icons.article_outlined,
+                emoji: '🛡️',
                 title: 'Privacy Policy',
                 onTap: () => Get.toNamed(Routes.privacyPolicy),
                 dividerColor: dividerColor,
               ),
               _buildSupportTile(
                 context,
-                icon: Icons.article_outlined,
+                emoji: '⚠️',
                 title: 'Risk Disclosure',
                 onTap: () => Get.toNamed(Routes.riskDisclosure),
                 dividerColor: Colors.transparent,
@@ -131,7 +131,7 @@ class SupportAndLegalSection extends StatelessWidget {
 
   Widget _buildSupportTile(
     BuildContext context, {
-    required IconData icon,
+    required String emoji,
     required String title,
     String? trailingText,
     required VoidCallback onTap,
@@ -147,12 +147,7 @@ class SupportAndLegalSection extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
-                Icon(
-                  icon,
-                  size: 20,
-                  color:
-                      isDark ? Colors.grey.shade300 : const Color(0xFF475569),
-                ),
+                Text(emoji, style: const TextStyle(fontSize: 16)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

@@ -113,7 +113,7 @@ export const updateLiveMatchScore = async (payload: ScoreUpdatePayload) => {
     winnerTeam,
     isFinal,
     matchStatus: updatedGame.status,
-    eventText: eventText || (isFinal ? "🏁 MATCH COMPLETED" : "⚽ GOAL!"),
+    eventText: eventText || (isFinal ? "🏁 MATCH COMPLETED" : "🏓 POINT SCORED!"),
     timestamp: new Date().toISOString(),
   };
 
@@ -125,7 +125,7 @@ export const updateLiveMatchScore = async (payload: ScoreUpdatePayload) => {
     io.emit("match:live_feed", socketPayload);
 
     logger.info(
-      `⚽ [Real-Time Score] Game ${gameId}: Team A ${teamAScore} - ${teamBScore} Team B`,
+      `🏓 [Real-Time Score] Game ${gameId}: Team A ${teamAScore} - ${teamBScore} Team B`,
     );
   } catch (err: any) {
     logger.error(

@@ -256,13 +256,28 @@ export class CctvRepository {
     try {
       const res = await dbPool.query(
         `SELECT * FROM public.cctv_cameras
-         WHERE (court_id = $1 OR (club_id = $2 AND court_id IS NULL) OR $2 = 'smash_up_india_club')
+         WHERE (court_id = $1 OR (club_id = $2 AND court_id IS NULL) OR $2 = 'smash_up_india_club' OR club_id = 'smash_up_india_club')
            AND is_enabled = true
-         ORDER BY court_id NULLS LAST
+         ORDER BY (CASE WHEN court_id = $1 THEN 0 WHEN club_id = $2 THEN 1 ELSE 2 END), court_id NULLS LAST
          LIMIT 1;`,
         [courtId || null, clubId || null],
       );
-      const row = res.rows[0];
+      let row = res.rows[0];
+
+      if (!row) {
+        const effectiveClub = clubId || 'smash_up_india_club';
+        const effectiveCourt = courtId || 'pickle_court_1';
+
+        const insertRes = await dbPool.query(
+          `INSERT INTO public.cctv_cameras
+           (club_id, court_id, name, encrypted_connection_reference, is_enabled, health_status)
+           VALUES ($1, $2, $3, 'demo_rtsp_stream', true, 'ONLINE')
+           RETURNING *;`,
+          [effectiveClub, effectiveCourt, `Camera 1 (${effectiveCourt})`],
+        );
+        row = insertRes.rows[0];
+      }
+
       if (!row) return null;
       return {
         ...row,

@@ -61,8 +61,7 @@ class ResetPasswordView extends GetView<AuthController> {
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: const Color(0xFF0F172A),
                         child: const Center(
-                          child: Icon(Icons.key_rounded,
-                              size: 48, color: AppColors.primary),
+                          child: Text('🔑', style: TextStyle(fontSize: 40)),
                         ),
                       ),
                     ),
@@ -134,8 +133,8 @@ class ResetPasswordView extends GetView<AuthController> {
                         hint: 'New Password',
                         controller: passwordController,
                         obscureText: true,
-                        prefixIcon: Icon(Icons.lock_outline_rounded,
-                            color: secondaryTextColor, size: 22),
+                        prefixIcon:
+                            const Text('🔑', style: TextStyle(fontSize: 18)),
                         validator: (v) => (v == null || v.length < 8)
                             ? 'Enter valid password'
                             : null,
@@ -145,8 +144,8 @@ class ResetPasswordView extends GetView<AuthController> {
                         hint: 'Confirm Password',
                         controller: confirmPasswordController,
                         obscureText: true,
-                        prefixIcon: Icon(Icons.lock_outline_rounded,
-                            color: secondaryTextColor, size: 22),
+                        prefixIcon:
+                            const Text('🔑', style: TextStyle(fontSize: 18)),
                         validator: (v) => (v != passwordController.text)
                             ? 'Passwords do not match'
                             : null,

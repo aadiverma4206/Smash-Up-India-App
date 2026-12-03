@@ -29,6 +29,8 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
   static const String _prefKeyBaseUrl = 'mediamtx_base_url';
 
   VideoPlayerController? _controller;
+  VideoPlayerController? _initializingController;
+  bool _isDisposed = false;
   late TransformationController _transformationController;
   double _currentZoomScale = 1.0;
   bool _isInitialized = false;
@@ -176,6 +178,24 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
   List<String> _buildCandidateUrls([String? cachedTunnelUrl]) {
     final candidates = <String>[];
 
+    // 1. Backend Proxy HLS URL (matches active backend server/tunnel)
+    final proxyUrl = _backendProxyHlsUrl;
+    if (proxyUrl.isNotEmpty && !candidates.contains(proxyUrl)) {
+      candidates.add(proxyUrl);
+    }
+
+    // 2. Cached Tunnel URL from ServerDiscoveryService
+    if (cachedTunnelUrl != null && cachedTunnelUrl.trim().isNotEmpty) {
+      final clean = cachedTunnelUrl.trim().replaceAll(RegExp(r'/$'), '');
+      final tunnelUrl = clean.contains('/cam')
+          ? clean
+          : '$clean/$_currentStreamKey/index.m3u8';
+      if (!candidates.contains(tunnelUrl)) {
+        candidates.add(tunnelUrl);
+      }
+    }
+
+    // 3. Saved Custom Base URL
     if (_baseUrl.isNotEmpty) {
       final clean = _baseUrl.replaceAll(RegExp(r'/$'), '');
       final customUrl = clean.contains('/cam')
@@ -186,11 +206,7 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
       }
     }
 
-    final proxyUrl = _backendProxyHlsUrl;
-    if (proxyUrl.isNotEmpty && !candidates.contains(proxyUrl)) {
-      candidates.add(proxyUrl);
-    }
-
+    // 4. Direct MediaMTX URL
     final directUrl = _directMediaMtxHlsUrl;
     if (directUrl.isNotEmpty && !candidates.contains(directUrl)) {
       candidates.add(directUrl);
@@ -220,7 +236,7 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
   }
 
   Future<void> _initializePlayer([String? cachedTunnelUrl]) async {
-    if (!mounted) return;
+    if (!mounted || _isDisposed) return;
 
     setState(() {
       _isInitialized = false;
@@ -242,7 +258,7 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
     String lastError = '';
 
     for (final candidateUrl in candidates) {
-      if (!mounted) return;
+      if (!mounted || _isDisposed) return;
 
       VideoPlayerController? tempController;
       try {
@@ -256,19 +272,31 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
             allowBackgroundPlayback: false,
           ),
         );
+        _initializingController = tempController;
 
-        await tempController.initialize().timeout(const Duration(seconds: 10));
-        await tempController.setVolume(0.0);
-        await tempController.play();
+        await tempController.initialize().timeout(const Duration(milliseconds: 3500));
 
-        if (!mounted) {
+        if (!mounted || _isDisposed) {
+          _initializingController = null;
+          await tempController.pause();
           await tempController.dispose();
           return;
         }
 
+        await tempController.setVolume(0.0);
+        await tempController.play();
+
+        if (!mounted || _isDisposed) {
+          _initializingController = null;
+          await tempController.pause();
+          await tempController.dispose();
+          return;
+        }
+
+        _initializingController = null;
         final activeController = tempController;
         activeController.addListener(() {
-          if (!mounted) return;
+          if (!mounted || _isDisposed) return;
           try {
             if (activeController.value.hasError && !_hasError) {
               _handleStreamRuntimeError(
@@ -291,6 +319,12 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
           } catch (_) {}
         }
 
+        if (!mounted || _isDisposed) {
+          await activeController.pause();
+          await activeController.dispose();
+          return;
+        }
+
         AppLogger.info(
             '✅ [CCTV Stream] Live video stream connected: $candidateUrl');
 
@@ -301,6 +335,7 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
         });
         return;
       } catch (e) {
+        _initializingController = null;
         lastError = e.toString();
         AppLogger.warning(
             '❌ [CCTV Stream] Candidate failed: $candidateUrl ($e)');
@@ -313,7 +348,7 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
       }
     }
 
-    if (mounted) {
+    if (mounted && !_isDisposed) {
       setState(() {
         _hasError = true;
         _errorMessage = lastError;
@@ -437,6 +472,7 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _controlsTimer?.cancel();
     _transformationController.dispose();
     SystemChrome.setPreferredOrientations([
@@ -446,12 +482,25 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
       DeviceOrientation.landscapeRight,
     ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    if (_controller != null) {
+
+    final oldCtrl = _controller;
+    _controller = null;
+    if (oldCtrl != null) {
       try {
-        _controller!.pause();
-        _controller!.dispose();
+        oldCtrl.pause();
+        oldCtrl.dispose();
       } catch (_) {}
     }
+
+    final initCtrl = _initializingController;
+    _initializingController = null;
+    if (initCtrl != null) {
+      try {
+        initCtrl.pause();
+        initCtrl.dispose();
+      } catch (_) {}
+    }
+
     super.dispose();
   }
 
@@ -544,33 +593,34 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Row(
-                        children: [
-                          Icon(Icons.tune_rounded,
-                              size: 16, color: textSecondary),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Stream Quality:',
-                            style: TextStyle(
-                              color: textPrimary,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
+                      const Text('⚙️', style: TextStyle(fontSize: 16)),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Stream Quality:',
+                          style: TextStyle(
+                            color: textPrimary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
-                        ],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _buildQualityChip(
-                              'SD (Sub)', 'sub', Icons.speed_rounded, context),
-                          const SizedBox(width: 8),
-                          _buildQualityChip(
-                              'HD (1080p)', 'main', Icons.hd_rounded, context),
-                        ],
+                      const SizedBox(width: 6),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildQualityChip(
+                                'SD (Sub)', 'sub', Icons.speed_rounded, context),
+                            const SizedBox(width: 6),
+                            _buildQualityChip(
+                                'HD (1080p)', 'main', Icons.hd_rounded, context),
+                          ],
+                        ),
                       ),
                     ],
                   ),

@@ -51,11 +51,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                         color: AppColors.primary.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
-                        Icons.shield_rounded,
-                        color: AppColors.primary,
-                        size: 26,
-                      ),
+                      child: const Text('🛡️', style: TextStyle(fontSize: 22)),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -97,35 +93,35 @@ class PrivacyPolicyScreen extends StatelessWidget {
               const SizedBox(height: 18),
               _buildPolicyCard(
                 context,
-                icon: Icons.person_search_rounded,
+                emoji: '👤',
                 title: '1. Information We Collect',
                 content:
                     'We collect necessary information to provide seamless sports arena services: your name, mobile number, email address, profile avatar, and device location (used solely to discover nearby courts, matches, and players).',
               ),
               _buildPolicyCard(
                 context,
-                icon: Icons.lock_outline_rounded,
+                emoji: '💳',
                 title: '2. Payment & Financial Data Security',
                 content:
                     'All wallet top-ups and turf booking payments are processed securely through end-to-end encrypted Razorpay payment gateways. Smash Up India never stores raw credit card details, UPI PINs, or banking passwords.',
               ),
               _buildPolicyCard(
                 context,
-                icon: Icons.analytics_outlined,
+                emoji: '📊',
                 title: '3. How Your Data Is Used',
                 content:
                     'Your data is strictly utilized to process match bookings, compute player ELO/OVR performance ratings, deliver real-time notifications, and enable CCTV live stream access during matches.',
               ),
               _buildPolicyCard(
                 context,
-                icon: Icons.cloud_done_outlined,
+                emoji: '☁️',
                 title: '4. Storage & Encryption Standard',
                 content:
                     'All REST and Socket.IO API communications are encrypted using SSL/TLS encryption protocols. Match media recordings and user uploaded avatars are securely stored on Amazon Web Services (AWS S3) cloud infrastructure.',
               ),
               _buildPolicyCard(
                 context,
-                icon: Icons.verified_user_outlined,
+                emoji: '✅',
                 title: '5. User Rights & Account Control',
                 content:
                     'You maintain complete control over your account data. You can request data inspection or full account deletion at any time by contacting support@smashupindia.com or through Chat Support in app.',
@@ -136,11 +132,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16.0),
                   child: Column(
                     children: [
-                      const Icon(
-                        Icons.sports_soccer_rounded,
-                        color: AppColors.primary,
-                        size: 20,
-                      ),
+                      const Text('🏓', style: TextStyle(fontSize: 18)),
                       const SizedBox(height: 6),
                       Text(
                         'SMASH UP INDIA • SAFE & SECURE PLAY',
@@ -164,7 +156,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
   Widget _buildPolicyCard(
     BuildContext context, {
-    required IconData icon,
+    required String emoji,
     required String title,
     required String content,
   }) {
@@ -197,7 +189,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppColors.primary, size: 20),
+              Text(emoji, style: const TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

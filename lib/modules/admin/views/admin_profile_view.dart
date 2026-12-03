@@ -267,14 +267,12 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                 ),
                 const SizedBox(height: 20),
                 ListTile(
-                  leading: const Icon(Icons.photo_camera_rounded,
-                      color: AppColors.primary),
+                  leading: const Text('📷', style: TextStyle(fontSize: 20)),
                   title: const Text('Take Photo from Camera'),
                   onTap: () => _pickAndUploadImage(ImageSource.camera),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.photo_library_rounded,
-                      color: AppColors.primary),
+                  leading: const Text('🖼️', style: TextStyle(fontSize: 20)),
                   title: const Text('Choose Photo from Gallery'),
                   onTap: () => _pickAndUploadImage(ImageSource.gallery),
                 ),
@@ -301,15 +299,12 @@ class _AdminProfileViewState extends State<AdminProfileView> {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
-          'System Admin Profile',
+          '👑 System Admin Profile',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
             color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
           ),
-        ),
-        iconTheme: IconThemeData(
-          color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
         ),
         actions: [
           Obx(() {
@@ -319,9 +314,9 @@ class _AdminProfileViewState extends State<AdminProfileView> {
             final isDark = currentMode == ThemeMode.dark;
 
             return IconButton(
-              icon: Icon(
-                isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                color: isDark ? Colors.amber : const Color(0xFF0F172A),
+              icon: Text(
+                isDark ? '☀️' : '🌙',
+                style: const TextStyle(fontSize: 20),
               ),
               tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
               onPressed: () {
@@ -334,11 +329,7 @@ class _AdminProfileViewState extends State<AdminProfileView> {
             );
           }),
           IconButton(
-            icon: Icon(
-              Icons.edit_rounded,
-              color:
-                  isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-            ),
+            icon: const Text('📝', style: TextStyle(fontSize: 20)),
             tooltip: 'Edit Admin Profile',
             onPressed: () async {
               final result = await Get.toNamed(Routes.adminEditProfile);
@@ -445,7 +436,7 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                               onTap: () => _showImagePickerSheet(context),
                               borderRadius: BorderRadius.circular(20),
                               child: Container(
-                                padding: const EdgeInsets.all(8),
+                                padding: const EdgeInsets.all(7),
                                 decoration: const BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
@@ -456,8 +447,7 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                                         offset: Offset(0, 2)),
                                   ],
                                 ),
-                                child: const Icon(Icons.camera_alt_rounded,
-                                    color: Colors.white, size: 18),
+                                child: const Text('📷', style: TextStyle(fontSize: 14)),
                               ),
                             ),
                           ),
@@ -501,8 +491,7 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.admin_panel_settings_rounded,
-                              color: Colors.white, size: 15),
+                          const Text('🛡️', style: TextStyle(fontSize: 12)),
                           const SizedBox(width: 6),
                           Text(
                             role.toString().toUpperCase(),
@@ -538,8 +527,7 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.analytics_rounded,
-                                  color: AppColors.primary, size: 20),
+                              const Text('📊', style: TextStyle(fontSize: 18)),
                               const SizedBox(width: 8),
                               Text(
                                 'System Summary Overview',
@@ -566,8 +554,7 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                                   label: 'Total Users',
                                   value:
                                       '${dashboard?.totalUsers ?? profileData['total_users'] ?? 0}',
-                                  icon: Icons.people_outline_rounded,
-                                  color: Colors.blue,
+                                  emoji: '👥',
                                 ),
                               ),
                               Expanded(
@@ -576,8 +563,7 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                                   label: 'Managers',
                                   value:
                                       '${dashboard?.totalManagers ?? profileData['total_managers'] ?? 0}',
-                                  icon: Icons.badge_outlined,
-                                  color: Colors.orange,
+                                  emoji: '🏟️',
                                 ),
                               ),
                               Expanded(
@@ -586,8 +572,7 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                                   label: 'Courts',
                                   value:
                                       '${(dashboard?.totalClubs != null && dashboard!.totalClubs > 0) ? dashboard.totalClubs : (profileData['total_courts'] ?? 2)}',
-                                  icon: Icons.stadium_outlined,
-                                  color: Colors.green,
+                                  emoji: '🏓',
                                 ),
                               ),
                             ],
@@ -618,8 +603,7 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.person_outline_rounded,
-                                  color: AppColors.primary, size: 20),
+                              const Text('👤', style: TextStyle(fontSize: 18)),
                               const SizedBox(width: 8),
                               Text(
                                 'Account Credentials & Info',
@@ -638,20 +622,17 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                                   ? AppColors.darkBorder
                                   : Colors.grey.shade200,
                               height: 20),
-                          _buildInfoRow(
-                              context, 'Full Name', name, Icons.badge_outlined),
+                          _buildInfoRow(context, 'Full Name', name, '🪪'),
                           const SizedBox(height: 12),
-                          _buildInfoRow(context, 'Email Address', email,
-                              Icons.email_outlined),
+                          _buildInfoRow(context, 'Email Address', email, '✉️'),
                           const SizedBox(height: 12),
-                          _buildInfoRow(context, 'Phone Number', phone,
-                              Icons.phone_outlined),
+                          _buildInfoRow(context, 'Phone Number', phone, '📞'),
                           const SizedBox(height: 12),
                           _buildInfoRow(
                               context,
                               'City / Region',
                               city.isNotEmpty ? city : 'Raipur, Chhattisgarh',
-                              Icons.location_on_outlined),
+                              '📍'),
                         ],
                       ),
                     ),
@@ -682,17 +663,14 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                           child: Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.all(10),
+                                padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color:
                                       AppColors.primary.withValues(alpha: 0.12),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
-                                  Icons.person_add_alt_1_rounded,
-                                  color: AppColors.primary,
-                                  size: 22,
-                                ),
+                                child: const Text('👤',
+                                    style: TextStyle(fontSize: 18)),
                               ),
                               const SizedBox(width: 14),
                               Expanded(
@@ -740,7 +718,7 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                     SizedBox(
                       width: double.infinity,
                       height: 48,
-                      child: OutlinedButton.icon(
+                      child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(
                               color: Colors.redAccent, width: 1.2),
@@ -749,14 +727,19 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                           backgroundColor: Theme.of(context).cardColor,
                         ),
                         onPressed: () => _showLogoutConfirmationDialog(context),
-                        icon: const Icon(Icons.logout_rounded,
-                            color: Colors.redAccent, size: 18),
-                        label: const Text(
-                          'Log Out of Admin Portal',
-                          style: TextStyle(
-                              color: Colors.redAccent,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('🚪', style: TextStyle(fontSize: 18)),
+                            SizedBox(width: 8),
+                            Text(
+                              'Log Out of Admin Portal',
+                              style: TextStyle(
+                                  color: Colors.redAccent,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -786,14 +769,13 @@ class _AdminProfileViewState extends State<AdminProfileView> {
     BuildContext context, {
     required String label,
     required String value,
-    required IconData icon,
-    required Color color,
+    required String emoji,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       children: [
-        Icon(icon, color: color, size: 22),
+        Text(emoji, style: const TextStyle(fontSize: 20)),
         const SizedBox(height: 4),
         Text(
           value,
@@ -816,13 +798,13 @@ class _AdminProfileViewState extends State<AdminProfileView> {
   }
 
   Widget _buildInfoRow(
-      BuildContext context, String label, String value, IconData icon) {
+      BuildContext context, String label, String value, String emoji) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 18, color: AppColors.primary),
+        Text(emoji, style: const TextStyle(fontSize: 18)),
         const SizedBox(width: 10),
         Expanded(
           child: Column(

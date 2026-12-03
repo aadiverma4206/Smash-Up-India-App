@@ -186,12 +186,9 @@ class _MatchDatePickerDialogState extends State<MatchDatePickerDialog> {
                     top: 0,
                     right: 0,
                     child: IconButton(
-                      icon: Icon(
-                        _isYearPicker
-                            ? Icons.calendar_today_rounded
-                            : Icons.edit_rounded,
-                        color: Colors.white,
-                        size: 22,
+                      icon: Text(
+                        _isYearPicker ? '📅' : '✏️',
+                        style: const TextStyle(fontSize: 18),
                       ),
                       onPressed: () {
                         setState(() {
@@ -484,10 +481,9 @@ class _MatchDatePickerDialogState extends State<MatchDatePickerDialog> {
                             width: 1,
                           ),
                         ),
-                        child: const Icon(
-                          Icons.check,
-                          size: 8,
-                          color: Colors.white,
+                        child: const Text(
+                          '✅',
+                          style: TextStyle(fontSize: 8),
                         ),
                       ),
                     );

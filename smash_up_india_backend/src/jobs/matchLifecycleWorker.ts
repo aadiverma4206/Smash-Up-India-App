@@ -183,7 +183,7 @@ export const runLifecycleCycle = async () => {
       );
 
       logger.info(
-        `⚽ [LifecycleWorker] Auto-started match ${game.id} ("${game.title}") to ONGOING`,
+        `🏓 [LifecycleWorker] Auto-started match ${game.id} ("${game.title}") to ONGOING`,
       );
 
       try {
@@ -236,9 +236,9 @@ export const runLifecycleCycle = async () => {
         const courtName =
           game.court_id === "padel_court_1"
             ? "Padel Court 1"
-            : game.court_id === "court_3"
+            : game.court_id === "pickle_court_3"
               ? "Court 3"
-              : game.court_id === "court_2"
+              : game.court_id === "pickle_court_2"
                 ? "Court 2"
                 : "Court 1";
 
@@ -252,7 +252,7 @@ export const runLifecycleCycle = async () => {
              VALUES ($1, $2, $3, $3, 'MATCH_AUTO_STARTED', $4);`,
             [
               mgr.user_id,
-              "⚽ Match Auto-Started",
+              "🏓 Match Auto-Started",
               `Match "${game.title}" on ${courtName} has auto-started at scheduled start time!`,
               JSON.stringify({
                 gameId: game.id,
@@ -272,7 +272,7 @@ export const runLifecycleCycle = async () => {
              VALUES ($1, $2, $3, $3, 'MATCH_AUTO_STARTED', $4);`,
             [
               ply.user_id,
-              "⚽ Kick-off! Match Started",
+              "🏓 Kick-off! Match Started",
               `Your match "${game.title}" on ${courtName} has officially started! Good luck!`,
               JSON.stringify({ gameId: game.id, route: "/games/details" }),
             ],
@@ -295,7 +295,7 @@ export const runLifecycleCycle = async () => {
         io.emit("match:live_feed", {
           gameId: game.id,
           status: "ONGOING",
-          eventText: `⚽ KICK-OFF: ${game.title}`,
+          eventText: `🏓 MATCH STARTED: ${game.title}`,
         });
       } catch (sockErr: any) {}
     }

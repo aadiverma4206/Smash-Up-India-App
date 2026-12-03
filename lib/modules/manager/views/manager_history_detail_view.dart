@@ -10,14 +10,100 @@ import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/image_utils.dart';
 import '../../../core/services/auth_service.dart';
 
-class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
-  ManagerHistoryDetailView({super.key});
+class ManagerHistoryDetailView extends StatefulWidget {
+  const ManagerHistoryDetailView({super.key});
 
+  @override
+  State<ManagerHistoryDetailView> createState() =>
+      _ManagerHistoryDetailViewState();
+}
+
+class _ManagerHistoryDetailViewState extends State<ManagerHistoryDetailView> {
   final TextEditingController teamAController =
       TextEditingController(text: '0');
   final TextEditingController teamBController =
       TextEditingController(text: '0');
   final RxBool isEditingScore = false.obs;
+
+  ManagerGamesController get controller {
+    if (Get.isRegistered<ManagerGamesController>()) {
+      return Get.find<ManagerGamesController>();
+    }
+    return Get.put(ManagerGamesController());
+  }
+
+  String? _pendingGameId;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncFromArguments();
+  }
+
+  void _syncFromArguments() {
+    final args = Get.arguments;
+    GameModel? argGame;
+    String? argGameId;
+
+    if (args is GameModel) {
+      argGame = args;
+      argGameId = args.id;
+    } else if (args is Map) {
+      if (args['game'] is GameModel) {
+        argGame = args['game'] as GameModel;
+      }
+      final rawId = args['gameId'] ?? args['id'] ?? argGame?.id;
+      if (rawId != null && rawId.toString().isNotEmpty) {
+        argGameId = rawId.toString();
+      }
+    } else if (args is String && args.isNotEmpty) {
+      argGameId = args;
+    }
+
+    _pendingGameId = argGameId ?? controller.selectedGame.value?.id;
+
+    if (argGame != null) {
+      final current = controller.selectedGame.value;
+      if (current == null || current.id != argGame.id) {
+        controller.selectedGame.value = argGame;
+        controller.detailsError.value = null;
+        controller.fetchMatchRecording(argGame.id);
+        if (argGame.roster == null || argGame.roster!.isEmpty) {
+          controller.fetchGamePlayers(argGame.id);
+        }
+      } else {
+        if (controller.matchVideos.isEmpty &&
+            !controller.isLoadingVideos.value) {
+          controller.fetchMatchRecording(argGame.id);
+        }
+        if ((current.roster == null || current.roster!.isEmpty) &&
+            !controller.isLoadingRoster.value) {
+          controller.fetchGamePlayers(argGame.id);
+        }
+      }
+    } else if (argGameId != null &&
+        argGameId.isNotEmpty &&
+        (controller.selectedGame.value == null ||
+            controller.selectedGame.value!.id != argGameId)) {
+      controller.loadGameById(argGameId);
+    } else if (controller.selectedGame.value != null) {
+      final current = controller.selectedGame.value!;
+      if (controller.matchVideos.isEmpty && !controller.isLoadingVideos.value) {
+        controller.fetchMatchRecording(current.id);
+      }
+      if ((current.roster == null || current.roster!.isEmpty) &&
+          !controller.isLoadingRoster.value) {
+        controller.fetchGamePlayers(current.id);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    teamAController.dispose();
+    teamBController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,14 +112,68 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Match History Details',
+        title: const Text('📜 Match History Details',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
         elevation: 0,
       ),
       body: Obx(() {
         final game = controller.selectedGame.value;
         if (game == null) {
-          return const AppLoader(message: 'Loading match history details...');
+          if (controller.isLoadingDetails.value) {
+            return const AppLoader(message: 'Loading match history details...');
+          }
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.history_toggle_off_rounded,
+                      size: 56, color: Colors.grey),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Unable to load match history details',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color:
+                          isDark ? AppColors.textPrimaryDark : Colors.black87,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    controller.detailsError.value ??
+                        'Match details are unavailable right now.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: isDark
+                          ? AppColors.textSecondaryDark
+                          : Colors.grey.shade600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 18),
+                  if (_pendingGameId != null && _pendingGameId!.isNotEmpty)
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                      ),
+                      onPressed: () => controller.loadGameById(_pendingGameId!),
+                      icon: const Icon(Icons.refresh_rounded,
+                          color: Colors.white),
+                      label: const Text('Retry',
+                          style: TextStyle(color: Colors.white)),
+                    )
+                  else
+                    OutlinedButton(
+                      onPressed: () => Get.back(),
+                      child: const Text('Go Back'),
+                    ),
+                ],
+              ),
+            ),
+          );
         }
 
         final collectedFee = (game.currentPlayers * game.perPlayerFee);
@@ -56,7 +196,7 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                       color: isCompleted
-                          ? Colors.green.withValues(alpha: 0.4)
+                          ? AppColors.primary.withValues(alpha: 0.4)
                           : Colors.redAccent.withValues(alpha: 0.4),
                       width: 1.5),
                   boxShadow: const [
@@ -93,19 +233,19 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                               horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                             color:
-                                (isCompleted ? Colors.green : Colors.redAccent)
+                                (isCompleted ? AppColors.primary : Colors.redAccent)
                                     .withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                                 color: isCompleted
-                                    ? Colors.green
+                                    ? AppColors.primary
                                     : Colors.redAccent),
                           ),
                           child: Text(
                             'Status: ${game.status.replaceAll("_", " ")}',
                             style: TextStyle(
                               color:
-                                  isCompleted ? Colors.green : Colors.redAccent,
+                                  isCompleted ? AppColors.primary : Colors.redAccent,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                             ),
@@ -126,8 +266,7 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Icon(Icons.stadium_rounded,
-                            color: AppColors.primary, size: 18),
+                        const Text('🏟️', style: TextStyle(fontSize: 16)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -147,8 +286,7 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Icon(Icons.calendar_month_rounded,
-                            color: AppColors.primary, size: 18),
+                        const Text('📅', style: TextStyle(fontSize: 16)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -190,8 +328,7 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.account_balance_wallet_rounded,
-                            color: AppColors.primary, size: 22),
+                        const Text('💰', style: TextStyle(fontSize: 18)),
                         const SizedBox(width: 8),
                         Text(
                           'Entry Fee & Revenue Summary',
@@ -331,15 +468,15 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF131C2E) : const Color(0xFFF0FDF4),
+          color: isDark ? const Color(0xFF131C2E) : const Color(0xFFE0F2FE),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: Colors.green.withValues(alpha: 0.4),
+            color: AppColors.primary.withValues(alpha: 0.4),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.green.withValues(alpha: 0.08),
+              color: AppColors.primary.withValues(alpha: 0.08),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -350,38 +487,41 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
           children: [
             Row(
               children: [
-                const Icon(Icons.emoji_events_rounded,
-                    color: Colors.green, size: 22),
+                const Text('🏆', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 8),
-                const Text(
-                  'OFFICIAL MATCH RESULT',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.green,
-                    letterSpacing: 0.5,
+                Expanded(
+                  child: Text(
+                    'OFFICIAL MATCH RESULT',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.primary,
+                      letterSpacing: 0.5,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 6),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.green.withValues(alpha: 0.15),
+                    color: AppColors.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.green, width: 1),
+                    border: Border.all(color: AppColors.primary, width: 1),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.lock_rounded, size: 12, color: Colors.green),
+                      Icon(Icons.lock_rounded, size: 11, color: AppColors.primary),
                       SizedBox(width: 4),
                       Text(
-                        'SCORE LOCKED',
+                        'LOCKED',
                         style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: Colors.green,
+                          color: AppColors.primary,
                         ),
                       ),
                     ],
@@ -395,10 +535,10 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                 final int scoreA = game.teamAScore;
                 final int scoreB = game.teamBScore;
                 final Color teamAColor = scoreA > scoreB
-                    ? Colors.green
+                    ? AppColors.primary
                     : (scoreA < scoreB ? Colors.redAccent : AppColors.primary);
                 final Color teamBColor = scoreB > scoreA
-                    ? Colors.green
+                    ? AppColors.primary
                     : (scoreB < scoreA ? Colors.redAccent : AppColors.primary);
 
                 return Container(
@@ -508,10 +648,10 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.green.withValues(alpha: 0.12),
+                      color: AppColors.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                          color: Colors.green.withValues(alpha: 0.4),
+                          color: AppColors.primary.withValues(alpha: 0.4),
                           width: 1.2),
                     ),
                     child: Row(
@@ -519,7 +659,7 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: const BoxDecoration(
-                            color: Colors.green,
+                            color: AppColors.primary,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.emoji_events_rounded,
@@ -530,14 +670,38 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'TEAM A VICTORY (+$goalDiff ${goalDiff == 1 ? 'GOAL' : 'GOALS'})',
-                                style: const TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.green,
-                                  letterSpacing: 0.3,
-                                ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'TEAM A VICTORY (+$goalDiff ${goalDiff == 1 ? 'PTS' : 'PTS'})',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.primary,
+                                        letterSpacing: 0.3,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Text(
+                                      'WINNER: TEAM A',
+                                      style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 9.5),
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 2),
                               Text(
@@ -553,21 +717,6 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                             ],
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.green,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Text(
-                            'WINNER: TEAM A',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 10.5),
-                          ),
-                        ),
                       ],
                     ),
                   );
@@ -576,10 +725,10 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.green.withValues(alpha: 0.12),
+                      color: AppColors.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                          color: Colors.green.withValues(alpha: 0.4),
+                          color: AppColors.primary.withValues(alpha: 0.4),
                           width: 1.2),
                     ),
                     child: Row(
@@ -587,7 +736,7 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: const BoxDecoration(
-                            color: Colors.green,
+                            color: AppColors.primary,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.emoji_events_rounded,
@@ -598,14 +747,38 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'TEAM B VICTORY (+$goalDiff ${goalDiff == 1 ? 'GOAL' : 'GOALS'})',
-                                style: const TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.green,
-                                  letterSpacing: 0.3,
-                                ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'TEAM B VICTORY (+$goalDiff ${goalDiff == 1 ? 'PTS' : 'PTS'})',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.primary,
+                                        letterSpacing: 0.3,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Text(
+                                      'WINNER: TEAM B',
+                                      style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 9.5),
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 2),
                               Text(
@@ -619,21 +792,6 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                                 ),
                               ),
                             ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.green,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Text(
-                            'WINNER: TEAM B',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 10.5),
                           ),
                         ),
                       ],
@@ -879,22 +1037,25 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
         children: [
           Row(
             children: [
-              const Icon(Icons.sports_score_rounded,
-                  color: AppColors.primary, size: 22),
+              const Text('🏁', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
-              const Text(
-                'ENTER FINAL MATCH SCORE',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.primary,
-                  letterSpacing: 0.3,
+              Expanded(
+                child: Text(
+                  'ENTER FINAL MATCH SCORE',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.primary,
+                    letterSpacing: 0.3,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 6),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: Colors.amber.shade700.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
@@ -903,7 +1064,7 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                 child: Text(
                   'PENDING SCORE',
                   style: TextStyle(
-                    fontSize: 10.5,
+                    fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: Colors.amber.shade800,
                   ),
@@ -963,8 +1124,7 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                 FocusScope.of(context).unfocus();
                 controller.submitMatchScore(game.id, a, b, isFinal: true);
               },
-              icon: const Icon(Icons.check_circle_rounded,
-                  color: Colors.white, size: 20),
+              icon: const Text('✅', style: TextStyle(fontSize: 16)),
               label: const Text(
                 'Submit Final Match Score',
                 style: TextStyle(
@@ -996,16 +1156,23 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Joined Players & Roster',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? AppColors.textPrimaryDark : Colors.black87,
+              const Text('👥', style: TextStyle(fontSize: 16)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Joined Players & Roster',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color:
+                        isDark ? AppColors.textPrimaryDark : Colors.black87,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -1356,24 +1523,23 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.videocam_rounded,
-                      color: AppColors.primary, size: 22),
-                  const SizedBox(width: 8),
-                  Text(
-                    'CCTV Recorded Match Footage',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color:
-                          isDark ? AppColors.textPrimaryDark : Colors.black87,
-                    ),
+              const Text('📹', style: TextStyle(fontSize: 18)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'CCTV Recorded Match Footage',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color:
+                        isDark ? AppColors.textPrimaryDark : Colors.black87,
                   ),
-                ],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
+              const SizedBox(width: 6),
               Obx(() {
                 final count = controller.matchVideos.length;
                 if (count == 0) return const SizedBox.shrink();
@@ -1472,8 +1638,7 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                         color: Colors.grey.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.videocam_off_rounded,
-                          size: 40, color: Colors.grey),
+                      child: const Text('📹', style: TextStyle(fontSize: 32)),
                     ),
                     const SizedBox(height: 10),
                     Text(
@@ -1505,16 +1670,19 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                 if (videos.length > 1) ...[
                   Row(
                     children: [
-                      const Icon(Icons.tune_rounded,
-                          size: 14, color: Colors.grey),
+                      const Text('⚙️', style: TextStyle(fontSize: 13)),
                       const SizedBox(width: 4),
-                      Text(
-                        'SELECT COURT CAMERA VIEW (${videos.length} AVAILABLE)',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey,
-                          letterSpacing: 0.5,
+                      Expanded(
+                        child: Text(
+                          'SELECT CAMERA VIEW (${videos.length} AVAILABLE)',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey,
+                            letterSpacing: 0.3,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
@@ -1659,51 +1827,62 @@ class ManagerHistoryDetailView extends GetView<ManagerGamesController> {
                         const Icon(Icons.play_circle_fill_rounded,
                             size: 62, color: AppColors.primary),
                         Positioned(
-                          top: 12,
-                          left: 12,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.redAccent,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.live_tv_rounded,
-                                    color: Colors.white, size: 12),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'CCTV HD STREAM ${videos.isNotEmpty ? "• ${cameraDisplayName.toUpperCase()}" : ""}',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 10),
+                          top: 10,
+                          left: 10,
+                          right: 10,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.redAccent,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.live_tv_rounded,
+                                          color: Colors.white, size: 12),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          'CCTV HD STREAM ${videos.isNotEmpty ? "• ${cameraDisplayName.toUpperCase()}" : ""}',
+                                          style: const TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 9.5),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              if (videos.length > 1) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black54,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    '${videos.indexOf(selectedVid ?? videos.first) + 1} of ${videos.length}',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.bold),
+                                  ),
                                 ),
                               ],
-                            ),
+                            ],
                           ),
                         ),
-                        if (videos.length > 1)
-                          Positioned(
-                            top: 12,
-                            right: 12,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.black54,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                '${videos.indexOf(selectedVid ?? videos.first) + 1} of ${videos.length}',
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ),
                         Positioned(
                           bottom: 12,
                           left: 12,

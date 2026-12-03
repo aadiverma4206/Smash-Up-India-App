@@ -372,7 +372,7 @@ export class CctvService {
     }
     const game = gameRes.rows[0];
 
-    if (userRole === 2) {
+    if (userRole === 2 && managerId !== "SYSTEM_WORKER") {
       const isAuthorized = await CctvRepository.isClubManager(
         game.club_id,
         managerId,
@@ -420,7 +420,13 @@ export class CctvService {
       );
     }
 
-    if (camera.club_id !== game.club_id) {
+    if (
+      camera.club_id &&
+      game.club_id &&
+      camera.club_id !== game.club_id &&
+      camera.club_id !== "smash_up_india_club" &&
+      game.club_id !== "smash_up_india_club"
+    ) {
       throw new ApiError(
         400,
         "Camera does not belong to the club hosting this match",

@@ -578,7 +578,7 @@ export class GamesService {
     }
 
     sendUserNotification(creatorUserId, {
-      title: "⚽ Game Created",
+      title: "🏓 Game Created",
       message: `Your game "${newGame.title}" has been created!`,
       type: "SUCCESS",
     });
@@ -603,7 +603,7 @@ export class GamesService {
         [newGame.club_id || "smash_up_india_club"],
       );
 
-      const notifTitle = "⚽ New Pitch Booking";
+      const notifTitle = "🏓 New Pitch Booking";
       const notifBody = `Player "${playerName}" booked & created match "${newGame.title}" on ${courtDisplayName} (${cleanDate} ${cleanStart}). Amount Paid: ${formattedAmount} via ${data.paymentMethod || "WALLET"}${cctvRecordingEnabled ? " (Includes ₹100 CCTV Video Recording)" : ""}.`;
 
       for (const mgr of mgrRes.rows) {
@@ -953,7 +953,7 @@ export class GamesService {
     }
 
     sendUserNotification(userId, {
-      title: "⚽ Joined Match Successfully",
+      title: "🏓 Joined Match Successfully",
       message: `Position: ${position}. See you on the pitch!`,
       type: "SUCCESS",
     });
@@ -979,7 +979,7 @@ export class GamesService {
         [game.club_id || "smash_up_india_club"],
       );
 
-      const notifTitle = "⚽ Player Joined Match";
+      const notifTitle = "🏓 Player Joined Match";
       const notifBody = `Player "${playerName}" joined match "${game.title}" on ${courtDisplayName} (${game.match_date} ${game.start_time}). Paid Amount: ${formattedAmount}.`;
 
       for (const mgr of mgrRes.rows) {
@@ -1037,7 +1037,7 @@ export class GamesService {
 
     const newTeam = res.rows[0]?.new_team;
     sendUserNotification(userId, {
-      title: "⚽ Switched Team",
+      title: "🏓 Switched Team",
       message: `You are now on ${newTeam}!`,
       type: "INFO",
     });
@@ -1140,7 +1140,7 @@ export class GamesService {
     }
 
     sendUserNotification(userId, {
-      title: "⚽ Left Match",
+      title: "🏓 Left Match",
       message: wasRefunded
         ? `You left the match. ₹${entryFee.toFixed(2)} refunded to your wallet.`
         : "You have left the match roster.",
@@ -1780,7 +1780,7 @@ export class GamesService {
 
     // Notify target player
     sendUserNotification(targetUserId, {
-      title: "⚽ Added to Match Roster",
+      title: "🏓 Added to Match Roster",
       message: `Host added you to ${targetTeam === "TEAM_A" ? "Team A" : "Team B"} for match "${game.title}"!`,
       type: "SUCCESS",
     });
@@ -1798,7 +1798,7 @@ export class GamesService {
         [game.club_id || "smash_up_india_club"],
       );
 
-      const notifTitle = "⚽ Player Added to Roster";
+      const notifTitle = "🏓 Player Added to Roster";
       const notifBody = `Player "${targetName}" was added to ${targetTeam === "TEAM_A" ? "Team A" : "Team B"} by host for match "${game.title}" on ${courtDisplayName}.`;
 
       for (const mgr of mgrRes.rows) {
@@ -1900,7 +1900,7 @@ export class GamesService {
 
     // Notify target player
     sendUserNotification(targetUserId, {
-      title: "⚽ Removed from Match Roster",
+      title: "🏓 Removed from Match Roster",
       message: `Host removed you from match "${game.title}".`,
       type: "INFO",
     });

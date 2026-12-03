@@ -41,8 +41,7 @@ class WalletView extends GetView<WalletController> {
                         color: AppColors.primary.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.shield_rounded,
-                          color: AppColors.primary, size: 24),
+                      child: const Text('🛡️', style: TextStyle(fontSize: 20)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -76,8 +75,7 @@ class WalletView extends GetView<WalletController> {
                   obscureText: true,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
-                  prefixIcon: const Icon(Icons.lock_outline_rounded,
-                      color: AppColors.primary),
+                  prefixIcon: const Text('🔒', style: TextStyle(fontSize: 18)),
                 ),
                 const SizedBox(height: 12),
                 AppTextField(
@@ -86,8 +84,7 @@ class WalletView extends GetView<WalletController> {
                   obscureText: true,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
-                  prefixIcon: const Icon(Icons.lock_clock_outlined,
-                      color: AppColors.primary),
+                  prefixIcon: const Text('🔒', style: TextStyle(fontSize: 18)),
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -200,8 +197,7 @@ class WalletView extends GetView<WalletController> {
                   obscureText: true,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
-                  prefixIcon: const Icon(Icons.lock_open_outlined,
-                      color: AppColors.primary),
+                  prefixIcon: const Text('🔑', style: TextStyle(fontSize: 18)),
                 ),
                 const SizedBox(height: 12),
                 AppTextField(
@@ -210,8 +206,7 @@ class WalletView extends GetView<WalletController> {
                   obscureText: true,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
-                  prefixIcon: const Icon(Icons.lock_outline_rounded,
-                      color: AppColors.primary),
+                  prefixIcon: const Text('🔒', style: TextStyle(fontSize: 18)),
                 ),
                 const SizedBox(height: 12),
                 AppTextField(
@@ -220,8 +215,7 @@ class WalletView extends GetView<WalletController> {
                   obscureText: true,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
-                  prefixIcon: const Icon(Icons.lock_clock_outlined,
-                      color: AppColors.primary),
+                  prefixIcon: const Text('🔒', style: TextStyle(fontSize: 18)),
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -469,14 +463,9 @@ class WalletView extends GetView<WalletController> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(
-                                          hasPin
-                                              ? Icons.verified_user_rounded
-                                              : Icons.security_rounded,
-                                          color: hasPin
-                                              ? Colors.white
-                                              : Colors.amber,
-                                          size: 15,
+                                        Text(
+                                          hasPin ? '✅' : '🔒',
+                                          style: const TextStyle(fontSize: 14),
                                         ),
                                         const SizedBox(width: 6),
                                         Text(
@@ -527,10 +516,9 @@ class WalletView extends GetView<WalletController> {
                                                       .withValues(alpha: 0.2),
                                                   shape: BoxShape.circle,
                                                 ),
-                                                child: const Icon(
-                                                    Icons.lock_reset_rounded,
-                                                    color: Colors.amber,
-                                                    size: 24),
+                                                child: const Text('🔑',
+                                                    style: TextStyle(
+                                                        fontSize: 20)),
                                               ),
                                               const SizedBox(width: 12),
                                               Expanded(
@@ -600,10 +588,8 @@ class WalletView extends GetView<WalletController> {
                                                 .withValues(alpha: 0.2),
                                             shape: BoxShape.circle,
                                           ),
-                                          child: const Icon(
-                                              Icons.lock_reset_rounded,
-                                              color: Colors.amber,
-                                              size: 24),
+                                          child: const Text('🔑',
+                                              style: TextStyle(fontSize: 20)),
                                         ),
                                         const SizedBox(width: 12),
                                         Expanded(
@@ -724,14 +710,9 @@ class WalletView extends GetView<WalletController> {
                                       backgroundColor: isCredit
                                           ? Colors.green.withValues(alpha: 0.12)
                                           : Colors.red.withValues(alpha: 0.12),
-                                      child: Icon(
-                                        isCredit
-                                            ? Icons.add_circle_outline_rounded
-                                            : Icons
-                                                .remove_circle_outline_rounded,
-                                        color: isCredit
-                                            ? Colors.green
-                                            : Colors.red,
+                                      child: Text(
+                                        isCredit ? '➕' : '➖',
+                                        style: const TextStyle(fontSize: 14),
                                       ),
                                     ),
                                     title: Text(
@@ -776,8 +757,8 @@ class WalletView extends GetView<WalletController> {
                                 children: [
                                   Row(
                                     children: [
-                                      const Icon(Icons.security_rounded,
-                                          color: AppColors.primary, size: 22),
+                                      const Text('🛡️',
+                                          style: TextStyle(fontSize: 18)),
                                       const SizedBox(width: 8),
                                       Text(
                                         'Wallet Security',
@@ -845,13 +826,10 @@ class WalletView extends GetView<WalletController> {
                                                         context);
                                                   }
                                                 },
-                                                icon: Icon(
-                                                  hasPin
-                                                      ? Icons.edit_rounded
-                                                      : Icons
-                                                          .add_circle_outline_rounded,
-                                                  size: 16,
-                                                  color: AppColors.primary,
+                                                icon: Text(
+                                                  hasPin ? '✏️' : '➕',
+                                                  style: const TextStyle(
+                                                      fontSize: 14),
                                                 ),
                                                 label: Text(
                                                   hasPin
@@ -920,13 +898,10 @@ class WalletView extends GetView<WalletController> {
                                                 _showSetupPinDialog(context);
                                               }
                                             },
-                                            icon: Icon(
-                                              hasPin
-                                                  ? Icons.edit_rounded
-                                                  : Icons
-                                                      .add_circle_outline_rounded,
-                                              size: 16,
-                                              color: AppColors.primary,
+                                            icon: Text(
+                                              hasPin ? '✏️' : '➕',
+                                              style:
+                                                  const TextStyle(fontSize: 14),
                                             ),
                                             label: Text(
                                               hasPin

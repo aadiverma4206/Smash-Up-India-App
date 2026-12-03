@@ -3,18 +3,33 @@ import 'package:get/get.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/responsive/responsive_builder.dart';
+import '../../../core/widgets/app_shimmer.dart';
 import '../../../data/models/court_model.dart';
 import '../controllers/create_game_controller.dart';
 
-class BookSlotSelectionView extends StatelessWidget {
+class BookSlotSelectionView extends StatefulWidget {
   const BookSlotSelectionView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.isRegistered<CreateGameController>()
-        ? Get.find<CreateGameController>()
-        : Get.put(CreateGameController(), permanent: true);
+  State<BookSlotSelectionView> createState() => _BookSlotSelectionViewState();
+}
 
+class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
+  late final CreateGameController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    if (Get.isRegistered<CreateGameController>()) {
+      controller = Get.find<CreateGameController>();
+    } else {
+      controller = Get.put(CreateGameController(), permanent: true);
+    }
+    controller.fetchFreshCourtsForBooking();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final homeHeaderImagePath = isDark
         ? 'assets/images/Home_page/dark.png'
@@ -98,8 +113,10 @@ class BookSlotSelectionView extends StatelessWidget {
                             errorBuilder: (context, error, stackTrace) =>
                                 Container(
                               color: AppColors.primary,
-                              child: const Icon(Icons.sports_soccer_rounded,
-                                  color: Colors.white, size: 18),
+                              child: const Center(
+                                child:
+                                    Text('🏓', style: TextStyle(fontSize: 16)),
+                              ),
                             ),
                           ),
                         ),
@@ -150,10 +167,10 @@ class BookSlotSelectionView extends StatelessWidget {
                                 color: context.textPrimary,
                               ),
                             ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 16),
 
-                            // Grid of Court Cards
-                            _buildGridCourtCards(context, controller),
+                            // Separate Sections for Pickleball & Padel Courts
+                            _buildCourtSections(context, controller),
 
                             const SizedBox(height: 30),
                           ],
@@ -170,26 +187,28 @@ class BookSlotSelectionView extends StatelessWidget {
     );
   }
 
-  Widget _buildGridCourtCards(
+  Widget _buildCourtSections(
       BuildContext context, CreateGameController controller) {
     return Obx(() {
-      final pickleCourts = controller.availableCourts
+      if (controller.isLoadingCourts.value) {
+        return _build3DSkeletonLoader(context);
+      }
+
+      final pickleCourtsFromApi = controller.availableCourts
           .where((c) =>
               !c.name.toLowerCase().contains('padel') &&
               !c.id.toLowerCase().contains('padel'))
           .toList();
 
-      final padelCourts = controller.availableCourts
+      final padelCourtsFromApi = controller.availableCourts
           .where((c) =>
               c.name.toLowerCase().contains('padel') ||
               c.id.toLowerCase().contains('padel'))
           .toList();
 
-      final List<Map<String, dynamic>> items = [];
-
       final defaultPickle = [
         CourtModel(
-          id: 'court_1',
+          id: 'pickle_court_1',
           clubId: 'smash_up_india_club',
           clubName: 'Smash Up India',
           name: 'Pickle Court 1',
@@ -200,7 +219,7 @@ class BookSlotSelectionView extends StatelessWidget {
           address: 'VIP Road, Raipur',
         ),
         CourtModel(
-          id: 'court_2',
+          id: 'pickle_court_2',
           clubId: 'smash_up_india_club',
           clubName: 'Smash Up India',
           name: 'Pickle Court 2',
@@ -211,7 +230,7 @@ class BookSlotSelectionView extends StatelessWidget {
           address: 'VIP Road, Raipur',
         ),
         CourtModel(
-          id: 'court_3',
+          id: 'pickle_court_3',
           clubId: 'smash_up_india_club',
           clubName: 'Smash Up India',
           name: 'Pickle Court 3',
@@ -223,53 +242,257 @@ class BookSlotSelectionView extends StatelessWidget {
         ),
       ];
 
-      final defaultPadel = CourtModel(
-        id: 'padel_court_1',
-        clubId: 'smash_up_india_club',
-        clubName: 'Smash Up India',
-        name: 'Padel Court 1',
-        surfaceType: 'Standard',
-        basePricePerHour: 1200.0,
-        status: 'AVAILABLE',
-        city: 'Raipur',
-        address: 'VIP Road, Raipur',
-      );
+      final defaultPadel = [
+        CourtModel(
+          id: 'padel_court_1',
+          clubId: 'smash_up_india_club',
+          clubName: 'Smash Up India',
+          name: 'Padel Court 1',
+          surfaceType: 'Turf',
+          basePricePerHour: 1200.0,
+          status: 'AVAILABLE',
+          city: 'Raipur',
+          address: 'VIP Road, Raipur',
+        ),
+      ];
 
-      final activePickle =
-          pickleCourts.isNotEmpty ? pickleCourts : defaultPickle;
-      final activePadel = padelCourts.isNotEmpty ? padelCourts : [defaultPadel];
+      final activePickle = pickleCourtsFromApi.isNotEmpty
+          ? pickleCourtsFromApi
+          : defaultPickle;
+      final activePadel =
+          padelCourtsFromApi.isNotEmpty ? padelCourtsFromApi : defaultPadel;
 
-      for (final c in activePickle) {
-        items.add({'sport': 'Pickle', 'court': c});
-      }
-      for (final c in activePadel) {
-        items.add({'sport': 'Padel', 'court': c});
-      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1. PICKLEBALL COURTS SECTION
+          _buildSectionHeader(
+            context,
+            emoji: '🏓',
+            title: 'Pickleball Courts',
+            badgeText: '${activePickle.length} Courts',
+          ),
+          const SizedBox(height: 12),
+          _buildCourtGrid(context, controller, sport: 'Pickle', courts: activePickle),
 
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final double cardWidth = (constraints.maxWidth - 12) / 2;
+          const SizedBox(height: 24),
 
-          return Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: items.map((item) {
-              final sport = item['sport'] as String;
-              final court = item['court'] as CourtModel;
-              return SizedBox(
-                width: cardWidth,
-                child: _buildCourtGridCard(
-                  context,
-                  controller,
-                  sport: sport,
-                  court: court,
-                ),
-              );
-            }).toList(),
-          );
-        },
+          // 2. PADEL COURTS SECTION
+          _buildSectionHeader(
+            context,
+            emoji: '🎾',
+            title: 'Padel Courts',
+            badgeText: '${activePadel.length} Courts',
+          ),
+          const SizedBox(height: 12),
+          _buildCourtGrid(context, controller, sport: 'Padel', courts: activePadel),
+        ],
       );
     });
+  }
+
+  Widget _build3DSkeletonLoader(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Section Header Skeleton 1
+        const Row(
+          children: [
+            AppShimmer(width: 24, height: 24, shape: BoxShape.circle),
+            SizedBox(width: 8),
+            AppShimmer(width: 140, height: 20, borderRadius: 6),
+            SizedBox(width: 8),
+            AppShimmer(width: 60, height: 18, borderRadius: 10),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // Grid 3D Court Cards Skeleton 1
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final double cardWidth = (constraints.maxWidth - 12) / 2;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: List.generate(
+                3,
+                (index) => SizedBox(
+                  width: cardWidth,
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.darkBorder
+                            : const Color(0xFFE2E8F0),
+                        width: 1.2,
+                      ),
+                    ),
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppShimmer(
+                            width: 110,
+                            height: 16,
+                            borderRadius: 6,
+                            enable3D: true),
+                        SizedBox(height: 8),
+                        AppShimmer(
+                            width: 70,
+                            height: 12,
+                            borderRadius: 4,
+                            enable3D: true),
+                        SizedBox(height: 14),
+                        AppShimmer(
+                            width: double.infinity,
+                            height: 32,
+                            borderRadius: 10,
+                            enable3D: true),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+
+        const SizedBox(height: 24),
+
+        // Section Header Skeleton 2
+        const Row(
+          children: [
+            AppShimmer(width: 24, height: 24, shape: BoxShape.circle),
+            SizedBox(width: 8),
+            AppShimmer(width: 120, height: 20, borderRadius: 6),
+            SizedBox(width: 8),
+            AppShimmer(width: 60, height: 18, borderRadius: 10),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // Grid 3D Court Cards Skeleton 2
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final double cardWidth = (constraints.maxWidth - 12) / 2;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: List.generate(
+                1,
+                (index) => SizedBox(
+                  width: cardWidth,
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.darkBorder
+                            : const Color(0xFFE2E8F0),
+                        width: 1.2,
+                      ),
+                    ),
+                    child: const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppShimmer(
+                            width: 110,
+                            height: 16,
+                            borderRadius: 6,
+                            enable3D: true),
+                        SizedBox(height: 8),
+                        AppShimmer(
+                            width: 70,
+                            height: 12,
+                            borderRadius: 4,
+                            enable3D: true),
+                        SizedBox(height: 14),
+                        AppShimmer(
+                            width: double.infinity,
+                            height: 32,
+                            borderRadius: 10,
+                            enable3D: true),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSectionHeader(
+    BuildContext context, {
+    required String emoji,
+    required String title,
+    required String badgeText,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Row(
+      children: [
+        Text(emoji, style: const TextStyle(fontSize: 20)),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            badgeText,
+            style: const TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.bold,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCourtGrid(
+    BuildContext context,
+    CreateGameController controller, {
+    required String sport,
+    required List<CourtModel> courts,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double cardWidth = (constraints.maxWidth - 12) / 2;
+
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: courts.map((court) {
+            return SizedBox(
+              width: cardWidth,
+              child: _buildCourtGridCard(
+                context,
+                controller,
+                sport: sport,
+                court: court,
+              ),
+            );
+          }).toList(),
+        );
+      },
+    );
   }
 
   Widget _buildCourtGridCard(

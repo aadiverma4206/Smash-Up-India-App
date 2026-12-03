@@ -63,13 +63,53 @@ class CourtModel {
     required this.address,
   });
 
+  static String formatCourtName(String rawName, String id) {
+    final nameStr = rawName.trim();
+    final nameLower = nameStr.toLowerCase();
+    final idLower = id.toLowerCase().trim();
+
+    if (nameLower.contains('padel') || idLower.contains('padel')) {
+      return nameStr.isNotEmpty ? nameStr : 'Padel Court 1';
+    }
+    if (nameLower.contains('pickle')) {
+      return nameStr;
+    }
+    if (nameLower == 'court 1' ||
+        idLower == 'pickle_court_1' ||
+        idLower == 'court_1') {
+      return 'Pickle Court 1';
+    }
+    if (nameLower == 'court 2' ||
+        idLower == 'pickle_court_2' ||
+        idLower == 'court_2') {
+      return 'Pickle Court 2';
+    }
+    if (nameLower == 'court 3' ||
+        idLower == 'pickle_court_3' ||
+        idLower == 'court_3') {
+      return 'Pickle Court 3';
+    }
+    if (nameLower.startsWith('court ')) {
+      return nameStr.replaceFirst(
+          RegExp(r'^court ', caseSensitive: false), 'Pickle Court ');
+    }
+    return nameStr.isNotEmpty ? nameStr : 'Pickle Court 1';
+  }
+
+  String get displayName => formatCourtName(name, id);
+
   factory CourtModel.fromJson(Map<String, dynamic> json) {
+    final rawId = (json['id'] ?? json['court_id'] ?? '').toString();
+    final rawName =
+        (json['name'] ?? json['court_name'] ?? 'Court 1').toString();
+    final parsedName = formatCourtName(rawName, rawId);
+
     return CourtModel(
-      id: (json['id'] ?? json['court_id'] ?? '').toString(),
+      id: rawId,
       clubId: (json['clubId'] ?? json['club_id'] ?? '').toString(),
       clubName:
           (json['clubName'] ?? json['club_name'] ?? 'Arena Turf').toString(),
-      name: (json['name'] ?? json['court_name'] ?? 'Court 1').toString(),
+      name: parsedName,
       surfaceType:
           (json['surfaceType'] ?? json['surface'] ?? '3G Turf').toString(),
       basePricePerHour: _parseDouble(

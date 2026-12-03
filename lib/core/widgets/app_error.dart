@@ -12,7 +12,7 @@ class AppErrorWidget extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final lowerMsg = message.toLowerCase();
 
-    IconData iconData = Icons.error_outline_rounded;
+    String emojiStr = '⚠️';
     String title = 'Something went wrong';
 
     if (lowerMsg.contains('internet') ||
@@ -20,20 +20,20 @@ class AppErrorWidget extends StatelessWidget {
         lowerMsg.contains('offline') ||
         lowerMsg.contains('wifi') ||
         lowerMsg.contains('timed out')) {
-      iconData = Icons.wifi_off_rounded;
+      emojiStr = '📡';
       title = 'No Internet Connection';
     } else if (lowerMsg.contains('server') ||
         lowerMsg.contains('500') ||
         lowerMsg.contains('502') ||
         lowerMsg.contains('503') ||
         lowerMsg.contains('gateway')) {
-      iconData = Icons.dns_rounded;
+      emojiStr = '🖥️';
       title = 'Server Unavailable';
     } else if (lowerMsg.contains('session') ||
         lowerMsg.contains('unauthorized') ||
         lowerMsg.contains('permission') ||
         lowerMsg.contains('forbidden')) {
-      iconData = Icons.lock_outline_rounded;
+      emojiStr = '🔒';
       title = 'Access Denied';
     }
 
@@ -50,7 +50,7 @@ class AppErrorWidget extends StatelessWidget {
                 color: AppColors.error.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(iconData, size: 48, color: AppColors.error),
+              child: Text(emojiStr, style: const TextStyle(fontSize: 40)),
             ),
             const SizedBox(height: 16),
             Text(
@@ -82,8 +82,7 @@ class AppErrorWidget extends StatelessWidget {
               const SizedBox(height: 24),
               ElevatedButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded,
-                    size: 20, color: Colors.white),
+                icon: const Text('🔄', style: TextStyle(fontSize: 16)),
                 label: const Text(
                   'Try Again',
                   style: TextStyle(

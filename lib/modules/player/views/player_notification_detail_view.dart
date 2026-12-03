@@ -168,12 +168,8 @@ class PlayerNotificationDetailView extends StatelessWidget {
                               width: 2,
                             ),
                           ),
-                          child: Center(
-                            child: Icon(
-                              notification.icon,
-                              color: notification.iconColor,
-                              size: 32,
-                            ),
+                          child: const Center(
+                            child: Text('🔔', style: TextStyle(fontSize: 28)),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -257,8 +253,7 @@ class PlayerNotificationDetailView extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.chat_bubble_outline_rounded,
-                                size: 18, color: AppColors.primary),
+                            const Text('💬', style: TextStyle(fontSize: 16)),
                             const SizedBox(width: 8),
                             Text(
                               'Message Details',
@@ -304,8 +299,7 @@ class PlayerNotificationDetailView extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.access_time_rounded,
-                            size: 18, color: AppColors.primary),
+                        const Text('⏰', style: TextStyle(fontSize: 16)),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -344,8 +338,7 @@ class PlayerNotificationDetailView extends StatelessWidget {
                               Uri.parse(notification.data!['link'].toString());
                           DeepLinkService.handleUri(uri);
                         },
-                        icon: const Icon(Icons.open_in_new_rounded,
-                            size: 18, color: Colors.white),
+                        icon: const Text('🔗', style: TextStyle(fontSize: 16)),
                         label: const Text(
                           'View Related Action / Link',
                           style: TextStyle(

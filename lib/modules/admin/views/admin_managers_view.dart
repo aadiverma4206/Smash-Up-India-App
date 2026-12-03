@@ -35,18 +35,19 @@ class AdminManagersView extends GetView<AdminController> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: showAppBar
           ? AppBar(
-              title: const Text('Manager Management'),
+              title: const Text('🏟️ Manager Management'),
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.person_add_rounded),
+                  icon: const Text('➕', style: TextStyle(fontSize: 18)),
                   onPressed: () => Get.toNamed('/admin/managers/create'),
                   tooltip: 'Add New Manager',
                 ),
                 IconButton(
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const Text('🔄', style: TextStyle(fontSize: 18)),
                   onPressed: () => controller.fetchManagers(),
                   tooltip: 'Refresh Managers',
                 ),
+                const SizedBox(width: 4),
               ],
             )
           : null,
@@ -66,8 +67,11 @@ class AdminManagersView extends GetView<AdminController> {
                     label: '',
                     hint: 'Search Manager Email, Phone or Name...',
                     controller: searchController,
-                    prefixIcon: const Icon(Icons.search,
-                        color: AppColors.primary, size: 20),
+                    prefixIcon: const Center(
+                      widthFactor: 1.0,
+                      heightFactor: 1.0,
+                      child: Text('🔍', style: TextStyle(fontSize: 18)),
+                    ),
                     suffixIcon: IconButton(
                       icon: const Icon(Icons.clear_rounded,
                           color: Colors.grey, size: 20),
@@ -96,13 +100,7 @@ class AdminManagersView extends GetView<AdminController> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(
-                                Icons.admin_panel_settings_rounded,
-                                size: 48,
-                                color: isDark
-                                    ? AppColors.textSecondaryDark
-                                    : Colors.grey,
-                              ),
+                              const Text('🏟️', style: TextStyle(fontSize: 48)),
                               const SizedBox(height: 12),
                               Text(
                                 'No turf managers found.',
@@ -113,16 +111,20 @@ class AdminManagersView extends GetView<AdminController> {
                                   fontSize: 15,
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              ElevatedButton.icon(
+                              const SizedBox(height: 12),
+                              ElevatedButton(
                                 onPressed: () =>
                                     Get.toNamed('/admin/managers/create'),
-                                icon: const Icon(Icons.add,
-                                    size: 18, color: Colors.white),
-                                label: const Text('Create New Manager',
-                                    style: TextStyle(color: Colors.white)),
                                 style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary),
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                ),
+                                child: const Text('➕ Create Manager',
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.bold)),
                               ),
                             ],
                           ),
@@ -383,30 +385,14 @@ class AdminManagersView extends GetView<AdminController> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    Row(
-                      children: [
-                        Text(
-                          user.phone,
-                          style: TextStyle(
-                            color: isDark
-                                ? AppColors.textSecondaryDark
-                                : Colors.grey.shade600,
-                            fontSize: 11,
-                          ),
-                        ),
-                        if (user.city != null && user.city!.isNotEmpty) ...[
-                          Text(
-                            ' • ${user.city}',
-                            style: TextStyle(
-                              color: isDark
-                                  ? AppColors.textSecondaryDark
-                                  : Colors.grey.shade600,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ],
+                    Text(
+                      user.phone,
+                      style: TextStyle(
+                        color: isDark
+                            ? AppColors.textSecondaryDark
+                            : Colors.grey.shade600,
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ),

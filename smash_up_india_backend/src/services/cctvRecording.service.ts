@@ -373,14 +373,14 @@ export class CctvRecordingService {
       );
     }
     const clubId = params.clubId || game.club_id || "smash_up_india_club";
-    const courtId = params.courtId || game.court_id || "court_1";
+    const courtId = params.courtId || game.court_id || "pickle_court_1";
     const title = matchTitle || game.title || `Match - ${gameId}`;
     let channel = params.channel;
     if (!channel) {
-      channel = courtId === "court_2" ? 3 : 1;
-    } else if (courtId === "court_2" && channel < 3) {
+      channel = courtId === "pickle_court_2" ? 3 : 1;
+    } else if (courtId === "pickle_court_2" && channel < 3) {
       channel = 3;
-    } else if (courtId === "court_1" && channel > 2) {
+    } else if (courtId === "pickle_court_1" && channel > 2) {
       channel = 1;
     }
 

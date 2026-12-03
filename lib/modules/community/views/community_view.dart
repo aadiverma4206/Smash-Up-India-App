@@ -23,7 +23,7 @@ class CommunityView extends StatelessWidget {
                     children: [
                       const CircleAvatar(
                         backgroundColor: AppColors.primary,
-                        child: Icon(Icons.person, color: Colors.white),
+                        child: Text('👤', style: TextStyle(fontSize: 16)),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -59,8 +59,7 @@ class CommunityView extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.thumb_up_alt_outlined,
-                              size: 18, color: AppColors.primary),
+                          Text('👍', style: TextStyle(fontSize: 14)),
                           SizedBox(width: 6),
                           Text('12 Likes', style: TextStyle(fontSize: 13)),
                         ],
@@ -68,8 +67,7 @@ class CommunityView extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.comment_outlined,
-                              size: 18, color: AppColors.accent),
+                          Text('💬', style: TextStyle(fontSize: 14)),
                           SizedBox(width: 6),
                           Text('5 Comments', style: TextStyle(fontSize: 13)),
                         ],

@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import '../repositories/manager_repository.dart';
+import 'manager_dashboard_controller.dart';
 import '../../../data/models/game_model.dart';
 import '../../../data/models/video_model.dart';
 import '../../games/repositories/games_repository.dart';
@@ -13,6 +14,8 @@ class ManagerGamesController extends GetxController {
   final RxList<GameModel> games = <GameModel>[].obs;
   final Rxn<GameModel> selectedGame = Rxn<GameModel>();
   final RxBool isLoading = false.obs;
+  final RxBool isLoadingDetails = false.obs;
+  final RxnString detailsError = RxnString();
 
   final RxString searchQuery = ''.obs;
   final RxString selectedFilter = 'ALL'.obs;
@@ -42,13 +45,22 @@ class ManagerGamesController extends GetxController {
       return false;
     }
     if (f.contains('3')) {
-      return cId == 'court_3' || cName.contains('court 3') || cId.endsWith('3');
+      return cId == 'pickle_court_3' ||
+          cId == 'court_3' ||
+          cName.contains('court 3') ||
+          cId.endsWith('3');
     }
     if (f.contains('2')) {
-      return cId == 'court_2' || cName.contains('court 2') || cId.endsWith('2');
+      return cId == 'pickle_court_2' ||
+          cId == 'court_2' ||
+          cName.contains('court 2') ||
+          cId.endsWith('2');
     }
     if (f.contains('1')) {
-      return cId == 'court_1' || cName.contains('court 1') || cId.endsWith('1');
+      return cId == 'pickle_court_1' ||
+          cId == 'court_1' ||
+          cName.contains('court 1') ||
+          cId.endsWith('1');
     }
     return cId == f || cName == f;
   }
@@ -106,13 +118,38 @@ class ManagerGamesController extends GetxController {
           (args['gameId'] ?? args['id'] ?? selectedGame.value?.id ?? '')
               .toString();
       if (gameId.isNotEmpty) {
-        fetchMatchRecording(gameId);
-        fetchGamePlayers(gameId);
+        if (selectedGame.value == null) {
+          loadGameById(gameId);
+        } else {
+          fetchMatchRecording(gameId);
+          fetchGamePlayers(gameId);
+        }
       }
     } else if (args is GameModel) {
       selectedGame.value = args;
       fetchMatchRecording(args.id);
       fetchGamePlayers(args.id);
+    } else if (args is String && args.isNotEmpty) {
+      loadGameById(args);
+    }
+  }
+
+  Future<void> loadGameById(String gameId) async {
+    if (gameId.isEmpty) return;
+    isLoadingDetails.value = true;
+    detailsError.value = null;
+    try {
+      final game = await repository.getGameDetails(gameId);
+      selectedGame.value = game;
+      await Future.wait([
+        fetchMatchRecording(gameId),
+        fetchGamePlayers(gameId),
+      ]);
+    } catch (e) {
+      AppLogger.warning('Failed to load game details for $gameId: $e');
+      detailsError.value = e.toString();
+    } finally {
+      isLoadingDetails.value = false;
     }
   }
 
@@ -430,6 +467,9 @@ class ManagerGamesController extends GetxController {
       await repository.submitMatchScore(gameId, scoreA, scoreB,
           isFinal: isFinal);
       await fetchClubGames();
+      if (Get.isRegistered<ManagerDashboardController>()) {
+        Get.find<ManagerDashboardController>().loadManagerData();
+      }
       if (selectedGame.value != null && selectedGame.value!.id == gameId) {
         final current = selectedGame.value!;
         selectedGame.value = GameModel(
@@ -442,7 +482,7 @@ class ManagerGamesController extends GetxController {
           matchDate: current.matchDate,
           startTime: current.startTime,
           endTime: current.endTime,
-          status: current.status,
+          status: 'COMPLETED',
           format: current.format,
           perPlayerFee: current.perPlayerFee,
           maxPlayers: current.maxPlayers,

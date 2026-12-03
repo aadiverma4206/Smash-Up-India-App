@@ -195,8 +195,7 @@ class _LoginViewState extends State<LoginView> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.sports_soccer,
-                          size: 64, color: AppColors.primary),
+                      Text('🏓', style: TextStyle(fontSize: 54)),
                       SizedBox(height: 12),
                       AutoFitText(
                         'SMASH UP INDIA',
@@ -299,8 +298,7 @@ class _LoginViewState extends State<LoginView> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.error_outline_rounded,
-                      color: AppColors.error, size: 22),
+                  const Text('⚠️', style: TextStyle(fontSize: 18)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -321,10 +319,9 @@ class _LoginViewState extends State<LoginView> {
             controller: identifierController,
             keyboardType: TextInputType.emailAddress,
             hint: 'Email or Mobile Number',
-            prefixIcon: Icon(
-              Icons.mail_outline_rounded,
-              color: secondaryTextColor,
-              size: 22,
+            prefixIcon: const Text(
+              '📧',
+              style: TextStyle(fontSize: 18),
             ),
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
@@ -350,18 +347,14 @@ class _LoginViewState extends State<LoginView> {
             controller: passwordController,
             obscureText: !isPasswordVisible,
             hint: 'Password',
-            prefixIcon: Icon(
-              Icons.lock_outline_rounded,
-              color: secondaryTextColor,
-              size: 22,
+            prefixIcon: const Text(
+              '🔒',
+              style: TextStyle(fontSize: 18),
             ),
             suffixIcon: IconButton(
-              icon: Icon(
-                isPasswordVisible
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
-                color: secondaryTextColor,
-                size: 22,
+              icon: Text(
+                isPasswordVisible ? '👁️' : '🙈',
+                style: const TextStyle(fontSize: 18),
               ),
               onPressed: () {
                 setState(() {
@@ -440,10 +433,9 @@ class _LoginViewState extends State<LoginView> {
                           color: AppColors.primary.withValues(alpha: 0.4),
                           width: 1),
                     ),
-                    child: const Icon(
-                      Icons.sports_soccer_rounded,
-                      size: 18,
-                      color: AppColors.primary,
+                    child: const Text(
+                      '🏓',
+                      style: TextStyle(fontSize: 16),
                     ),
                   ),
                 ),
@@ -467,10 +459,9 @@ class _LoginViewState extends State<LoginView> {
                       border: Border.all(
                           color: Colors.amber.withValues(alpha: 0.5), width: 1),
                     ),
-                    child: const Icon(
-                      Icons.stadium_rounded,
-                      size: 18,
-                      color: Colors.amber,
+                    child: const Text(
+                      '🏟️',
+                      style: TextStyle(fontSize: 16),
                     ),
                   ),
                 ),
@@ -495,10 +486,9 @@ class _LoginViewState extends State<LoginView> {
                           color: Colors.purple.withValues(alpha: 0.5),
                           width: 1),
                     ),
-                    child: const Icon(
-                      Icons.shield_rounded,
-                      size: 18,
-                      color: Colors.purple,
+                    child: const Text(
+                      '👑',
+                      style: TextStyle(fontSize: 16),
                     ),
                   ),
                 ),
@@ -552,11 +542,7 @@ class _LoginViewState extends State<LoginView> {
           _buildSocialButton(
             context,
             label: 'Continue with Apple',
-            icon: Icon(
-              Icons.apple,
-              size: 22,
-              color: primaryTextColor,
-            ),
+            icon: const Text('🍎', style: TextStyle(fontSize: 18)),
             onTap: () {
               Get.snackbar(
                 'Social Login',
@@ -606,13 +592,7 @@ class _LoginViewState extends State<LoginView> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.shield_outlined,
-                      size: 14,
-                      color: isDark
-                          ? AppColors.textSecondaryDark
-                          : AppColors.textSecondaryLight,
-                    ),
+                    const Text('🛡️', style: TextStyle(fontSize: 12)),
                     const SizedBox(width: 5),
                     Text(
                       'Privacy Policy',

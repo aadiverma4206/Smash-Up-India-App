@@ -17,7 +17,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
 
     if (payment == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Payment Details')),
+        appBar: AppBar(title: const Text('💳 Payment Details')),
         body: const Center(child: Text('Payment details not available.')),
       );
     }
@@ -31,7 +31,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          'Payment & Match Details',
+          '💳 Payment & Match Details',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
@@ -146,33 +146,23 @@ class AdminPaymentDetailView extends GetView<AdminController> {
               fontWeight: FontWeight.bold,
               color: isNegative
                   ? const Color(0xFFFF5252)
-                  : const Color(0xFF00C853),
+                  : AppColors.primary,
             ),
           ),
           const SizedBox(height: 10),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
               color: statusBg,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              payment.status,
+              payment.status.toUpperCase(),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 color: statusText,
               ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Transaction ID: ${payment.id}',
-            style: TextStyle(
-              fontSize: 11,
-              fontFamily: 'Monospace',
-              color:
-                  isDark ? AppColors.textSecondaryDark : Colors.grey.shade500,
             ),
           ),
         ],
@@ -201,7 +191,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Player Information',
+            '👤 Player Information',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -299,7 +289,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Match & Court Details',
+            '🏓 Match & Court Details',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -308,28 +298,28 @@ class AdminPaymentDetailView extends GetView<AdminController> {
           const SizedBox(height: 12),
           _buildDetailRow(
             context,
-            icon: Icons.sports_soccer_rounded,
+            emoji: '🏓',
             label: 'Match Title',
             value: payment.matchTitle,
           ),
           const SizedBox(height: 10),
           _buildDetailRow(
             context,
-            icon: Icons.stadium_rounded,
+            emoji: '🏟️',
             label: 'Court',
             value: payment.clubName,
           ),
           const SizedBox(height: 10),
           _buildDetailRow(
             context,
-            icon: Icons.stadium_outlined,
+            emoji: '🏓',
             label: 'Court Name',
             value: payment.courtName,
           ),
           const SizedBox(height: 10),
           _buildDetailRow(
             context,
-            icon: Icons.scoreboard_rounded,
+            emoji: '📊',
             label: 'Final Score',
             value: payment.score,
             valueColor: AppColors.primary,
@@ -337,7 +327,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
           const SizedBox(height: 10),
           _buildDetailRow(
             context,
-            icon: Icons.calendar_today_rounded,
+            emoji: '📅',
             label: 'Scheduled Time',
             value: _formatScheduledTime(payment.matchTime),
           ),
@@ -345,7 +335,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
             const SizedBox(height: 10),
             _buildDetailRow(
               context,
-              icon: Icons.access_time_rounded,
+              emoji: '⏱️',
               label: 'Payment Date',
               value: _formatScheduledTime(payment.createdAt),
             ),
@@ -378,18 +368,12 @@ class AdminPaymentDetailView extends GetView<AdminController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.videocam_rounded, color: Colors.red, size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'CCTV Match Recording',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+              const Text(
+                '📹 CCTV Match Recording',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -477,12 +461,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    color: isDark
-                        ? AppColors.textSecondaryDark
-                        : Colors.grey.shade600,
-                  ),
+                  const Text('ℹ️', style: TextStyle(fontSize: 16)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -548,7 +527,6 @@ class AdminPaymentDetailView extends GetView<AdminController> {
 
         return Column(
           children: [
-            // Team A Section
             _buildTeamRosterSection(
               context,
               teamName: 'Team A',
@@ -557,7 +535,6 @@ class AdminPaymentDetailView extends GetView<AdminController> {
               score: game.teamAScore,
             ),
             const SizedBox(height: 16),
-            // Team B Section
             _buildTeamRosterSection(
               context,
               teamName: 'Team B',
@@ -752,10 +729,8 @@ class AdminPaymentDetailView extends GetView<AdminController> {
         children: [
           Row(
             children: [
-              const Icon(Icons.cancel_outlined, color: Colors.red, size: 20),
-              const SizedBox(width: 8),
               Text(
-                isRefunded ? 'Match Refunded' : 'Match Cancelled',
+                isRefunded ? '🔄 Match Refunded' : '❌ Match Cancelled',
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -787,7 +762,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () => _showProcessRefundDialog(context, payment),
-                icon: const Icon(Icons.replay_rounded, size: 18),
+                icon: const Text('🔄', style: TextStyle(fontSize: 16)),
                 label: const Text('Issue Refund to Player'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFC62828),
@@ -854,7 +829,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
 
   Widget _buildDetailRow(
     BuildContext context, {
-    required IconData icon,
+    required String emoji,
     required String label,
     required String value,
     Color? valueColor,
@@ -863,9 +838,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
 
     return Row(
       children: [
-        Icon(icon,
-            size: 18,
-            color: isDark ? AppColors.textSecondaryDark : Colors.grey.shade600),
+        Text(emoji, style: const TextStyle(fontSize: 14)),
         const SizedBox(width: 10),
         Text(
           '$label: ',

@@ -9,10 +9,10 @@ import '../../../core/widgets/app_loader.dart';
 import '../../../core/widgets/empty_state.dart';
 
 enum PaymentCategory {
-  walletTopup, // Added money to wallet via Razorpay
-  pitchBookingRazorpay, // Pitch/Turf booking payment (Red -, NO wallet balance)
-  pitchBookingWallet, // Pitch/Turf booking paid via Wallet balance (Shows balance)
-  refund, // Match entry fee refund credited to wallet
+  walletTopup,
+  pitchBookingRazorpay,
+  pitchBookingWallet,
+  refund,
   other,
 }
 
@@ -44,7 +44,7 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
       return PaymentCategory.walletTopup;
     }
 
-    // 3. Pitch Booking Payments (e.g., ₹300, ₹100 booking orders, or "Wallet Top-up Order", or direct Razorpay bookings)
+    // 3. Pitch Booking Payments
     final isPitchBooking = descLower.contains('order') ||
         descLower.contains('pitch') ||
         descLower.contains('turf') ||
@@ -108,7 +108,7 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
               )
             : null,
         title: Text(
-          'Transaction History & Records',
+          '💳 Transaction History & Records',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
@@ -117,10 +117,14 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
         ),
         actions: [
           IconButton(
-            icon: Icon(
-              Icons.refresh_rounded,
-              color:
-                  isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
+            icon: Text(
+              '🔄',
+              style: TextStyle(
+                fontSize: 18,
+                color: isDark
+                    ? AppColors.textPrimaryDark
+                    : const Color(0xFF0F172A),
+              ),
             ),
             onPressed: () {
               searchTextController.clear();
@@ -165,7 +169,7 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
                                 icon: Icons.receipt_long_outlined,
                               ),
                               const SizedBox(height: 16),
-                              ElevatedButton.icon(
+                              ElevatedButton(
                                 onPressed: () {
                                   searchTextController.clear();
                                   controller.setSearchQuery('');
@@ -180,12 +184,20 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 20, vertical: 12),
                                 ),
-                                icon: const Icon(Icons.refresh_rounded,
-                                    color: Colors.white, size: 18),
-                                label: const Text('Reset Search & Refresh',
-                                    style: TextStyle(
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text('🔄', style: TextStyle(fontSize: 16)),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Reset Search & Refresh',
+                                      style: TextStyle(
                                         color: Colors.white,
-                                        fontWeight: FontWeight.bold)),
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -257,12 +269,14 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
               color:
                   isDark ? AppColors.textSecondaryDark : Colors.grey.shade500,
             ),
-            prefixIcon: const Icon(Icons.search_rounded,
-                color: AppColors.primary, size: 22),
+            prefixIcon: const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text('🔍', style: TextStyle(fontSize: 16)),
+            ),
             suffixIcon: Obx(() {
               if (controller.searchQuery.value.isNotEmpty) {
                 return IconButton(
-                  icon: const Icon(Icons.clear_rounded, size: 18),
+                  icon: const Text('❌', style: TextStyle(fontSize: 14)),
                   onPressed: () {
                     searchController.clear();
                     controller.setSearchQuery('');
@@ -308,8 +322,7 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.calendar_today_rounded,
-                      size: 15, color: AppColors.primary),
+                  const Text('📅', style: TextStyle(fontSize: 12)),
                   const SizedBox(width: 8),
                   Text(
                     group.dateHeader,
@@ -360,34 +373,34 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
 
     Color badgeColor;
     String badgeLabel;
-    IconData iconData;
+    String emojiStr;
     String amountPrefix;
     bool showWalletBalanceAfter;
     String displayDescription;
 
     switch (category) {
       case PaymentCategory.walletTopup:
-        badgeColor = const Color(0xFF00C853); // Bright Green
+        badgeColor = AppColors.primary;
         badgeLabel = 'WALLET TOP-UP';
-        iconData = Icons.add_circle_rounded;
+        emojiStr = '💰';
         amountPrefix = '+ ';
-        showWalletBalanceAfter = true; // Show balance after for wallet add!
+        showWalletBalanceAfter = true;
         displayDescription = 'Wallet Top-Up via Razorpay';
         break;
 
       case PaymentCategory.pitchBookingRazorpay:
-        badgeColor = const Color(0xFFE53935); // Red color for Pitch Booking
+        badgeColor = const Color(0xFFE53935);
         badgeLabel = 'PITCH BOOKING';
-        iconData = Icons.sports_soccer_rounded;
+        emojiStr = '🏓';
         amountPrefix = '- ';
-        showWalletBalanceAfter = false; // HIDE wallet balance as instructed!
+        showWalletBalanceAfter = false;
         displayDescription = 'Turf Pitch Slot Booking Payment';
         break;
 
       case PaymentCategory.pitchBookingWallet:
-        badgeColor = const Color(0xFFE65100); // Orange/Red
+        badgeColor = const Color(0xFFE65100);
         badgeLabel = 'PITCH BOOKING (WALLET)';
-        iconData = Icons.sports_soccer_rounded;
+        emojiStr = '🏓';
         amountPrefix = '- ';
         showWalletBalanceAfter = true;
         displayDescription = tx.description.isNotEmpty
@@ -396,9 +409,9 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
         break;
 
       case PaymentCategory.refund:
-        badgeColor = const Color(0xFF00BFA5); // Teal
+        badgeColor = const Color(0xFF00BFA5);
         badgeLabel = 'MATCH REFUND';
-        iconData = Icons.published_with_changes_rounded;
+        emojiStr = '🔄';
         amountPrefix = '+ ';
         showWalletBalanceAfter = true;
         displayDescription = tx.description.isNotEmpty
@@ -409,7 +422,7 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
       case PaymentCategory.other:
         badgeColor = const Color(0xFFE53935);
         badgeLabel = 'PITCH BOOKING';
-        iconData = Icons.sports_soccer_rounded;
+        emojiStr = '🏓';
         amountPrefix = '- ';
         showWalletBalanceAfter = false;
         displayDescription = 'Turf Pitch Slot Booking Payment';
@@ -454,7 +467,8 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
                           color: badgeColor.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(iconData, size: 18, color: badgeColor),
+                        child: Text(emojiStr,
+                            style: const TextStyle(fontSize: 14)),
                       ),
                       const SizedBox(width: 8),
                       Container(

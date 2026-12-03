@@ -39,7 +39,7 @@ class SessionsView extends GetView<AuthController> {
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   leading: const CircleAvatar(
                     backgroundColor: AppColors.primary,
-                    child: Icon(Icons.devices, color: Colors.white, size: 20),
+                    child: Text('📱', style: TextStyle(fontSize: 16)),
                   ),
                   title: Text(
                     session.deviceInfo ?? 'Unknown Device',
@@ -52,8 +52,7 @@ class SessionsView extends GetView<AuthController> {
                     style: TextStyle(color: context.textSecondary),
                   ),
                   trailing: IconButton(
-                    icon: const Icon(Icons.logout_rounded,
-                        color: AppColors.error),
+                    icon: const Text('🚪', style: TextStyle(fontSize: 18)),
                     tooltip: 'Revoke Session',
                     onPressed: () async {
                       await controller.repository.revokeSession(session.id);

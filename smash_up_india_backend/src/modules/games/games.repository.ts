@@ -63,28 +63,31 @@ export class GamesRepository {
           `(crt.name ILIKE '%Padel%' OR g.court_id = 'padel_court_1')`,
         );
       } else if (
+        courtUpper === "PICKLE_COURT_3" ||
         courtUpper === "COURT_3" ||
         courtUpper === "COURT 3" ||
         courtUpper.endsWith("3")
       ) {
         conditions.push(
-          `(crt.name ILIKE '%Court 3%' OR g.court_id = 'court_3')`,
+          `(crt.name ILIKE '%Court 3%' OR g.court_id = 'pickle_court_3')`,
         );
       } else if (
+        courtUpper === "PICKLE_COURT_2" ||
         courtUpper === "COURT_2" ||
         courtUpper === "COURT 2" ||
         courtUpper.endsWith("2")
       ) {
         conditions.push(
-          `(crt.name ILIKE '%Court 2%' OR g.court_id = 'court_2')`,
+          `(crt.name ILIKE '%Court 2%' OR g.court_id = 'pickle_court_2')`,
         );
       } else if (
+        courtUpper === "PICKLE_COURT_1" ||
         courtUpper === "COURT_1" ||
         courtUpper === "COURT 1" ||
         courtUpper.endsWith("1")
       ) {
         conditions.push(
-          `(crt.name ILIKE '%Court 1%' OR g.court_id = 'court_1')`,
+          `(crt.name ILIKE '%Court 1%' OR g.court_id = 'pickle_court_1')`,
         );
       } else {
         conditions.push(`g.court_id = $${idx++}`);
@@ -107,7 +110,7 @@ export class GamesRepository {
              COALESCE(c.name, 'Smash Up India') as club_name, 
              c.address as club_address, 
              c.city, 
-             COALESCE(crt.name, CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'court_3' THEN 'Court 3' WHEN g.court_id = 'court_2' THEN 'Court 2' ELSE 'Court 1' END) as court_name,
+             COALESCE(crt.name, CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'pickle_court_3' THEN 'Court 3' WHEN g.court_id = 'pickle_court_2' THEN 'Court 2' ELSE 'Court 1' END) as court_name,
              CASE 
                WHEN g.format = '5v5' THEN 10 
                WHEN g.format = '7v7' THEN 14 
@@ -141,7 +144,7 @@ export class GamesRepository {
               TO_CHAR(g.end_time, 'HH24:MI:SS') as end_time,
               COALESCE(crt.club_id, 'smash_up_india_club') as club_id,
               COALESCE(c.name, 'Smash Up India') as club_name, 
-              COALESCE(crt.name, CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'court_3' THEN 'Court 3' WHEN g.court_id = 'court_2' THEN 'Court 2' ELSE 'Court 1' END) as court_name,
+              COALESCE(crt.name, CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'pickle_court_3' THEN 'Court 3' WHEN g.court_id = 'pickle_court_2' THEN 'Court 2' ELSE 'Court 1' END) as court_name,
               CASE 
                 WHEN g.format = '5v5' THEN 10 
                 WHEN g.format = '7v7' THEN 14 

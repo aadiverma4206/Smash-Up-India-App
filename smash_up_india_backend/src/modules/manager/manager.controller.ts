@@ -680,11 +680,22 @@ export const getClubHistoryController = asyncHandler(
     if (!userId) throw new ApiError(401, "Unauthorized");
 
     const club = await ManagerRepository.getManagerClub(userId);
-    if (!club)
-      throw new ApiError(404, "No assigned club found for this manager");
+    let clubId = club?.id;
+
+    if (!clubId) {
+      if (
+        req.user?.role === "ADMIN" ||
+        req.user?.role === "SUPER_ADMIN" ||
+        req.user?.role_name === "ADMIN"
+      ) {
+        clubId = "smash_up_india_club";
+      } else {
+        throw new ApiError(404, "No assigned club found for this manager");
+      }
+    }
 
     const history = await ManagerRepository.getClubHistoryMatches(
-      club.id,
+      clubId,
       limit,
       offset,
       status,

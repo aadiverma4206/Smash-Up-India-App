@@ -179,7 +179,7 @@ class CreateGameView extends StatelessWidget {
                         _buildSectionHeader(
                           context,
                           title: 'Sport & Pitch Info',
-                          icon: Icons.sports_soccer_rounded,
+                          emoji: '🏓',
                         ),
                         const SizedBox(height: 10),
                         _buildVenueSelectionCard(context, controller),
@@ -187,7 +187,7 @@ class CreateGameView extends StatelessWidget {
                         _buildSectionHeader(
                           context,
                           title: 'Pitch Booking Date & Time Slot',
-                          icon: Icons.calendar_month_rounded,
+                          emoji: '📅',
                         ),
                         const SizedBox(height: 10),
                         _buildScheduleCard(context, controller),
@@ -195,7 +195,7 @@ class CreateGameView extends StatelessWidget {
                         _buildSectionHeader(
                           context,
                           title: 'Notes',
-                          icon: Icons.description_rounded,
+                          emoji: '📝',
                         ),
                         const SizedBox(height: 10),
                         _buildRulesCard(context, controller),
@@ -234,8 +234,7 @@ class CreateGameView extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.wifi_off_rounded,
-                color: Colors.redAccent, size: 24),
+            const Text('📡', style: TextStyle(fontSize: 20)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -267,10 +266,10 @@ class CreateGameView extends StatelessWidget {
   }
 
   Widget _buildSectionHeader(BuildContext context,
-      {required String title, required IconData icon}) {
+      {required String title, required String emoji}) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: AppColors.primary),
+        Text(emoji, style: const TextStyle(fontSize: 18)),
         const SizedBox(width: 8),
         Text(
           title,
@@ -323,15 +322,7 @@ class CreateGameView extends StatelessWidget {
                             : const Color(0xFF8B5CF6).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(
-                        sport == 'Pickle'
-                            ? Icons.sports_tennis_rounded
-                            : Icons.sports_tennis_outlined,
-                        color: sport == 'Pickle'
-                            ? AppColors.primary
-                            : const Color(0xFF8B5CF6),
-                        size: 22,
-                      ),
+                      child: const Text('🎾', style: TextStyle(fontSize: 18)),
                     ),
                     const SizedBox(width: 10),
                     Column(
@@ -375,8 +366,7 @@ class CreateGameView extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Icon(Icons.swap_horiz_rounded,
-                            size: 14, color: AppColors.primary),
+                        Text('🔄', style: TextStyle(fontSize: 12)),
                         SizedBox(width: 4),
                         Text(
                           'Change',
@@ -405,8 +395,7 @@ class CreateGameView extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded,
-                          size: 16, color: AppColors.primary),
+                      const Text('✅', style: TextStyle(fontSize: 14)),
                       const SizedBox(width: 8),
                       Text(
                         'Surface: $surface',
@@ -508,11 +497,7 @@ class CreateGameView extends StatelessWidget {
                       : context.backgroundColor,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  Icons.videocam_rounded,
-                  color: isSelected ? AppColors.primary : context.textSecondary,
-                  size: 22,
-                ),
+                child: const Text('📹', style: TextStyle(fontSize: 18)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -602,8 +587,7 @@ class CreateGameView extends StatelessWidget {
                 Expanded(
                   child: Row(
                     children: [
-                      const Icon(Icons.stadium_rounded,
-                          color: AppColors.primary, size: 22),
+                      const Text('🏟️', style: TextStyle(fontSize: 18)),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(

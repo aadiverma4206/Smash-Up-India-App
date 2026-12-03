@@ -24,7 +24,7 @@ class ManagerGameDetailsView extends GetView<ManagerGamesController> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Match Control Panel',
+        title: const Text('🎛️ Match Control Panel',
             style: TextStyle(fontWeight: FontWeight.bold)),
         elevation: 0,
       ),
@@ -200,7 +200,7 @@ class ManagerGameDetailsView extends GetView<ManagerGamesController> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Roster Slots Filled',
+                        Text('👥 Roster Slots Filled',
                             style: TextStyle(
                                 color: context.textSecondary, fontSize: 12)),
                         const SizedBox(height: 2),
@@ -218,7 +218,7 @@ class ManagerGameDetailsView extends GetView<ManagerGamesController> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Total Collected Entry Fees:',
+                        Text('💰 Total Collected Entry Fees:',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
@@ -288,23 +288,27 @@ class ManagerGameDetailsView extends GetView<ManagerGamesController> {
                           ? Icons.sensors_rounded
                           : Icons.shield_outlined),
                   color: isCompleted
-                      ? Colors.green
-                      : (isOngoing ? Colors.green : Colors.amber),
+                      ? AppColors.primary
+                      : (isOngoing ? AppColors.primary : Colors.amber.shade800),
                   size: 20),
               const SizedBox(width: 8),
-              Text(
-                isCompleted
-                    ? 'MATCH COMPLETED & SCORE LOCKED'
-                    : (isOngoing
-                        ? 'ACTIVE MATCH CONTROLS'
-                        : 'MANAGER CONTROLS (CLUB_MANAGER)'),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: isCompleted
-                      ? Colors.green
-                      : (isOngoing ? Colors.green : Colors.amber.shade800),
-                  letterSpacing: 0.3,
+              Expanded(
+                child: Text(
+                  isCompleted
+                      ? 'MATCH COMPLETED & SCORE LOCKED'
+                      : (isOngoing
+                          ? 'ACTIVE MATCH CONTROLS'
+                          : 'MANAGER CONTROLS'),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: isCompleted
+                        ? AppColors.primary
+                        : (isOngoing ? AppColors.primary : Colors.amber.shade800),
+                    letterSpacing: 0.3,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

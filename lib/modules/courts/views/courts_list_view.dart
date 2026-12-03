@@ -61,8 +61,8 @@ class CourtsListView extends GetView<CourtsController> {
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.stadium_rounded,
-                                    size: 20, color: AppColors.primary),
+                                const Text('🏟️',
+                                    style: TextStyle(fontSize: 16)),
                                 const SizedBox(width: 8),
                                 Text(
                                   'Court Pitches (${filtered.length})',
@@ -83,8 +83,72 @@ class CourtsListView extends GetView<CourtsController> {
                         if (filtered.isEmpty) ...[
                           _buildEmptyCourtsView(context),
                         ] else ...[
-                          ...filtered.map((court) =>
-                              _buildCourtCard(context, court, isDark)),
+                          Builder(
+                            builder: (context) {
+                              final pickleCourts = filtered
+                                  .where((c) =>
+                                      !c.name.toLowerCase().contains('padel') &&
+                                      !c.id.toLowerCase().contains('padel'))
+                                  .toList();
+                              final padelCourts = filtered
+                                  .where((c) =>
+                                      c.name.toLowerCase().contains('padel') ||
+                                      c.id.toLowerCase().contains('padel'))
+                                  .toList();
+
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (pickleCourts.isNotEmpty) ...[
+                                    Row(
+                                      children: [
+                                        const Text('🏓',
+                                            style: TextStyle(fontSize: 16)),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'Pickleball Courts (${pickleCourts.length})',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.bold,
+                                            color: isDark
+                                                ? AppColors.textPrimaryDark
+                                                : const Color(0xFF0F172A),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 10),
+                                    ...pickleCourts.map((court) =>
+                                        _buildCourtCard(context, court, isDark)),
+                                    const SizedBox(height: 12),
+                                  ],
+                                  if (padelCourts.isNotEmpty) ...[
+                                    Row(
+                                      children: [
+                                        const Text('🎾',
+                                            style: TextStyle(fontSize: 16)),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'Padel Courts (${padelCourts.length})',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.bold,
+                                            color: isDark
+                                                ? AppColors.textPrimaryDark
+                                                : const Color(0xFF0F172A),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 10),
+                                    ...padelCourts.map((court) =>
+                                        _buildCourtCard(context, court, isDark)),
+                                    const SizedBox(height: 12),
+                                  ],
+                                ],
+                              );
+                            },
+                          ),
                         ],
 
                         // Court Hourly Availability Chart
@@ -134,10 +198,9 @@ class CourtsListView extends GetView<CourtsController> {
                 color:
                     isDark ? AppColors.textSecondaryDark : Colors.grey.shade500,
               ),
-              prefixIcon: const Icon(
-                Icons.search_rounded,
-                color: AppColors.primary,
-                size: 20,
+              prefixIcon: const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text('🔍', style: TextStyle(fontSize: 16)),
               ),
               filled: true,
               fillColor:
@@ -289,6 +352,8 @@ class CourtsListView extends GetView<CourtsController> {
     }
 
     final isAvailable = status == 'AVAILABLE';
+    final isPadel = court.id.toLowerCase().contains('padel') ||
+        court.name.toLowerCase().contains('padel');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -324,51 +389,52 @@ class CourtsListView extends GetView<CourtsController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Court Title & Status
+                  // Court Title & Status (100% Responsive)
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(
-                              Icons.stadium_rounded,
-                              color: AppColors.primary,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                court.name,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark
-                                      ? AppColors.textPrimaryDark
-                                      : const Color(0xFF0F172A),
-                                ),
-                              ),
-                              Text(
-                                '${court.clubName} • ${court.city}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: isDark
-                                      ? Colors.grey.shade400
-                                      : Colors.grey.shade600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(isPadel ? '🎾' : '🏓',
+                            style: const TextStyle(fontSize: 16)),
                       ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              court.name,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? AppColors.textPrimaryDark
+                                    : const Color(0xFF0F172A),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${court.clubName} • ${court.city}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: isDark
+                                    ? Colors.grey.shade400
+                                    : Colors.grey.shade600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
 
                       // Status Badge
                       Container(
@@ -382,6 +448,7 @@ class CourtsListView extends GetView<CourtsController> {
                           ),
                         ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
                               width: 6,
@@ -396,7 +463,7 @@ class CourtsListView extends GetView<CourtsController> {
                               statusText,
                               style: TextStyle(
                                 color: statusColor,
-                                fontSize: 10,
+                                fontSize: 9.5,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -467,7 +534,7 @@ class CourtsListView extends GetView<CourtsController> {
                                 });
                               }
                             : null,
-                        icon: const Icon(Icons.sports_soccer_rounded, size: 16),
+                        icon: const Text('🏓', style: TextStyle(fontSize: 14)),
                         label: Text(
                           isAvailable ? 'Book Pitch' : 'Unavailable',
                           style: const TextStyle(
@@ -495,11 +562,7 @@ class CourtsListView extends GetView<CourtsController> {
         padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
         child: Column(
           children: [
-            Icon(
-              Icons.stadium_outlined,
-              size: 48,
-              color: isDark ? Colors.grey.shade600 : Colors.grey.shade400,
-            ),
+            const Text('🏟️', style: TextStyle(fontSize: 40)),
             const SizedBox(height: 10),
             Text(
               'No Courts Found',
@@ -535,8 +598,7 @@ class CourtsListView extends GetView<CourtsController> {
         // Section Title
         Row(
           children: [
-            const Icon(Icons.analytics_rounded,
-                size: 20, color: AppColors.primary),
+            const Text('📊', style: TextStyle(fontSize: 16)),
             const SizedBox(width: 8),
             Text(
               'Court Hourly Availability Chart',
@@ -579,20 +641,30 @@ class CourtsListView extends GetView<CourtsController> {
           ),
           child: Column(
             children: [
-              // Court Selection Tabs
-              Obx(() => Row(
-                    children: [
-                      Expanded(
-                        child:
-                            _buildChartCourtTab(context, 'court_1', 'Court 1'),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child:
-                            _buildChartCourtTab(context, 'court_2', 'Court 2'),
-                      ),
-                    ],
-                  )),
+              // Court Selection Tabs (Dynamically renders all available courts)
+              Obx(() {
+                final courts = controller.courts;
+                if (courts.isEmpty) return const SizedBox.shrink();
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  child: Row(
+                    children: courts.map((court) {
+                      final isPadel = court.id.toLowerCase().contains('padel') ||
+                          court.name.toLowerCase().contains('padel');
+                      final tabEmoji = isPadel ? '🎾' : '🏓';
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8.0),
+                        child: _buildChartCourtTab(
+                          context,
+                          court.id,
+                          '${court.name} $tabEmoji',
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                );
+              }),
               const SizedBox(height: 10),
 
               // Date Selection Chips
@@ -600,14 +672,11 @@ class CourtsListView extends GetView<CourtsController> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        _buildChartDateChip(
-                            context, 'TODAY', 'Today', Icons.today_rounded),
+                        _buildChartDateChip(context, 'TODAY', 'Today', '📅'),
                         const SizedBox(width: 6),
-                        _buildChartDateChip(context, 'TOMORROW', 'Tomorrow',
-                            Icons.upcoming_rounded),
+                        _buildChartDateChip(context, 'TOMORROW', 'Tomorrow', '⛅'),
                         const SizedBox(width: 6),
-                        _buildChartDateChip(context, 'CUSTOM', 'Select Date',
-                            Icons.date_range_rounded),
+                        _buildChartDateChip(context, 'CUSTOM', 'Select Date', '🗓️'),
                       ],
                     ),
                   )),
@@ -651,9 +720,9 @@ class CourtsListView extends GetView<CourtsController> {
             final courtName = matchedCourt?.name ??
                 (activeCourt == 'padel_court_1'
                     ? 'Padel Court 1'
-                    : activeCourt == 'court_3'
+                    : activeCourt == 'pickle_court_3'
                         ? 'Court 3'
-                        : activeCourt == 'court_2'
+                        : activeCourt == 'pickle_court_2'
                             ? 'Court 2'
                             : 'Court 1');
             final slots = controller.getSlotsForActiveCourt();
@@ -664,75 +733,83 @@ class CourtsListView extends GetView<CourtsController> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top Header Stats inside Chart
+                // Top Header Stats inside Chart (100% Responsive & Overflow-Free)
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      '$courtName Status Chart',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                    Expanded(
+                      child: Text(
+                        '$courtName Status Chart',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color:
-                                const Color(0xFF10B981).withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '$freeCount Free Hours',
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF34D399),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color:
-                                const Color(0xFFEF4444).withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '$bookedCount Booked',
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFFF87171),
-                            ),
-                          ),
-                        ),
-                        if (closedCount > 0) ...[
-                          const SizedBox(width: 6),
+                    const SizedBox(width: 6),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                                horizontal: 7, vertical: 3),
                             decoration: BoxDecoration(
-                              color: Colors.grey.withValues(alpha: 0.2),
+                              color: const Color(0xFF10B981)
+                                  .withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
-                              '$closedCount Closed',
-                              style: TextStyle(
+                              '$freeCount Free',
+                              style: const TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.grey.shade400,
+                                color: Color(0xFF34D399),
                               ),
                             ),
                           ),
+                          const SizedBox(width: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 7, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEF4444)
+                                  .withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              '$bookedCount Booked',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFFF87171),
+                              ),
+                            ),
+                          ),
+                          if (closedCount > 0) ...[
+                            const SizedBox(width: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 7, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: Colors.grey.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '$closedCount Closed',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.grey.shade400,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -1258,7 +1335,7 @@ class CourtsListView extends GetView<CourtsController> {
       borderRadius: BorderRadius.circular(10),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isSelected
@@ -1281,7 +1358,7 @@ class CourtsListView extends GetView<CourtsController> {
   }
 
   Widget _buildChartDateChip(
-      BuildContext context, String filterKey, String label, IconData icon) {
+      BuildContext context, String filterKey, String label, String emoji) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSelected = controller.chartDateFilter.value == filterKey;
 
@@ -1306,11 +1383,7 @@ class CourtsListView extends GetView<CourtsController> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 13,
-                color: isSelected
-                    ? AppColors.primary
-                    : (isDark ? Colors.grey.shade400 : Colors.grey.shade600)),
+            Text(emoji, style: const TextStyle(fontSize: 12)),
             const SizedBox(width: 4),
             Text(
               label,

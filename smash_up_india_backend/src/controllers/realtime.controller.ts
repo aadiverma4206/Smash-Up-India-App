@@ -46,7 +46,7 @@ export const triggerLiveMatchEvent = asyncHandler(
     broadcastLiveMatchScore(gameId, {
       teamAScore,
       teamBScore,
-      eventText: eventText || "⚽ Live Event Update",
+      eventText: eventText || "🏓 Live Event Update",
     });
 
     res

@@ -146,7 +146,7 @@ class _ManagerPlayersViewState extends State<ManagerPlayersView> {
           isDark ? AppColors.darkBackground : const Color(0xFFF4F6F9),
       appBar: AppBar(
         title: const Text(
-          'Player Directory',
+          '👥 Player Directory',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         elevation: 0,
@@ -246,8 +246,10 @@ class _ManagerPlayersViewState extends State<ManagerPlayersView> {
                         return Obx(() {
                           final isSelected = selectedStatus.value == status;
                           final label = status == 'ALL'
-                              ? 'All Players'
-                              : (status == 'ACTIVE' ? 'Active' : 'Blocked');
+                              ? '👥 All Players'
+                              : (status == 'ACTIVE'
+                                  ? '🟢 Active'
+                                  : '🔴 Blocked');
 
                           return Padding(
                             padding: const EdgeInsets.only(right: 8.0),
@@ -501,7 +503,7 @@ class _ManagerPlayersViewState extends State<ManagerPlayersView> {
                         ),
                       ),
                       child: Text(
-                        isBlocked ? 'BLOCKED' : 'ACTIVE',
+                        isBlocked ? '🔴 BLOCKED' : '🟢 ACTIVE',
                         style: TextStyle(
                           color: isBlocked
                               ? Colors.redAccent

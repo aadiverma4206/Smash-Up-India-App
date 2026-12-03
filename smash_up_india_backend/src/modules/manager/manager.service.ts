@@ -1403,7 +1403,7 @@ export class ManagerService {
       io.emit("match:live_feed", {
         gameId,
         status: "ONGOING",
-        eventText: `⚽ MATCH STARTED: ${gameRes.rows[0].title} (Duration: ${durationMinutes}m)`,
+        eventText: `🏓 MATCH STARTED: ${gameRes.rows[0].title} (Duration: ${durationMinutes}m)`,
       });
     } catch (_) {}
 
@@ -1511,7 +1511,7 @@ export class ManagerService {
     }
 
     const targetCourtId = CourtsService.normalizeCourtId(
-      courtId || game.court_id || "court_1",
+      courtId || game.court_id || "pickle_court_1",
     );
 
     const hasOverlap = await GamesRepository.checkCourtOverlap(
@@ -1865,21 +1865,6 @@ export class ManagerService {
           "FORBIDDEN_SCORE_ENTRY",
         );
       }
-    } else if (userRole === 2) {
-      const isClubManager = await dbPool.query(
-        `SELECT 1 FROM public.club_managers WHERE club_id = $1 AND user_id = $2;`,
-        [game.club_id, userId],
-      );
-      if (
-        isClubManager.rows.length === 0 &&
-        game.club_id !== "smash_up_india_club"
-      ) {
-        throw new ApiError(
-          403,
-          "Forbidden: You do not manage the club hosting this match",
-          "FORBIDDEN_CLUB_SCOPE",
-        );
-      }
     }
 
     return await updateLiveMatchScore({
@@ -1901,11 +1886,13 @@ export class ManagerService {
       throw new ApiError(404, "Match not found", "MATCH_NOT_FOUND");
     const game = gameRes.rows[0];
 
-    const isManager = await dbPool.query(
-      `SELECT 1 FROM public.club_managers WHERE club_id = $1 AND user_id = $2;`,
+    const isManagerOrAdmin = await dbPool.query(
+      `SELECT 1 FROM public.club_managers WHERE club_id = $1 AND user_id = $2
+       UNION
+       SELECT 1 FROM public.users WHERE id = $2 AND role_id = 1;`,
       [game.club_id, managerUserId],
     );
-    if (isManager.rows.length === 0) {
+    if (isManagerOrAdmin.rows.length === 0) {
       throw new ApiError(
         403,
         "Forbidden: You do not manage the club hosting this match",
@@ -2107,11 +2094,13 @@ export class ManagerService {
     const game = await ManagerRepository.getGameForManager(gameId);
     if (!game) throw new ApiError(404, "Match not found", "MATCH_NOT_FOUND");
 
-    const isManager = await dbPool.query(
-      `SELECT 1 FROM public.club_managers WHERE club_id = $1 AND user_id = $2;`,
+    const isManagerOrAdmin = await dbPool.query(
+      `SELECT 1 FROM public.club_managers WHERE club_id = $1 AND user_id = $2
+       UNION
+       SELECT 1 FROM public.users WHERE id = $2 AND role_id = 1;`,
       [game.club_id, managerUserId],
     );
-    if (isManager.rows.length === 0) {
+    if (isManagerOrAdmin.rows.length === 0) {
       throw new ApiError(
         403,
         "Forbidden: You do not manage the club hosting this match",
@@ -2126,11 +2115,13 @@ export class ManagerService {
     const game = await ManagerRepository.getGameForManager(gameId);
     if (!game) throw new ApiError(404, "Match not found", "MATCH_NOT_FOUND");
 
-    const isManager = await dbPool.query(
-      `SELECT 1 FROM public.club_managers WHERE club_id = $1 AND user_id = $2;`,
+    const isManagerOrAdmin = await dbPool.query(
+      `SELECT 1 FROM public.club_managers WHERE club_id = $1 AND user_id = $2
+       UNION
+       SELECT 1 FROM public.users WHERE id = $2 AND role_id = 1;`,
       [game.club_id, managerUserId],
     );
-    if (isManager.rows.length === 0) {
+    if (isManagerOrAdmin.rows.length === 0) {
       throw new ApiError(
         403,
         "Forbidden: You do not manage the club hosting this match",

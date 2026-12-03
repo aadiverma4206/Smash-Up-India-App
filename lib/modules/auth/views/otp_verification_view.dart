@@ -59,8 +59,7 @@ class OtpVerificationView extends GetView<AuthController> {
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: const Color(0xFF0F172A),
                         child: const Center(
-                          child: Icon(Icons.shield_outlined,
-                              size: 48, color: AppColors.primary),
+                          child: Text('🛡️', style: TextStyle(fontSize: 40)),
                         ),
                       ),
                     ),
@@ -132,8 +131,8 @@ class OtpVerificationView extends GetView<AuthController> {
                         hint: '6-Digit OTP',
                         controller: otpController,
                         keyboardType: TextInputType.number,
-                        prefixIcon: Icon(Icons.security_outlined,
-                            color: secondaryTextColor, size: 22),
+                        prefixIcon:
+                            const Text('🔒', style: TextStyle(fontSize: 18)),
                         validator: (v) => (v == null || v.trim().length != 6)
                             ? 'Enter 6-digit OTP'
                             : null,

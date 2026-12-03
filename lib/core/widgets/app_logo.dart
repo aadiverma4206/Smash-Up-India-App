@@ -38,7 +38,7 @@ class AppLogoWidget extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: Icon(
-            Icons.sports_soccer,
+            Icons.sports_tennis,
             size: height * 0.6,
             color: AppColors.primary,
           ),

@@ -72,8 +72,10 @@ class CallSupportView extends StatelessWidget {
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   labelText: 'Phone Number',
-                  prefixIcon: const Icon(Icons.phone_outlined,
-                      color: AppColors.primary),
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Text('📞', style: TextStyle(fontSize: 18)),
+                  ),
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12)),
                 ),
@@ -95,8 +97,7 @@ class CallSupportView extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),
-                  icon: const Icon(Icons.phone_callback_rounded,
-                      color: Colors.white),
+                  icon: const Text('📞', style: TextStyle(fontSize: 16)),
                   label: const Text('Request Call Back',
                       style: TextStyle(
                           color: Colors.white, fontWeight: FontWeight.bold)),
@@ -153,8 +154,7 @@ class CallSupportView extends StatelessWidget {
                         color: Colors.white.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.phone_in_talk_rounded,
-                          color: Colors.white, size: 36),
+                      child: const Text('📞', style: TextStyle(fontSize: 32)),
                     ),
                     const SizedBox(height: 12),
                     const Text(
@@ -205,7 +205,7 @@ class CallSupportView extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14)),
                   ),
-                  icon: const Icon(Icons.call_rounded, color: Colors.white),
+                  icon: const Text('📞', style: TextStyle(fontSize: 16)),
                   label: const Text(
                     'Call Support Now ($tollFreeNumber)',
                     style: TextStyle(
@@ -227,8 +227,7 @@ class CallSupportView extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14)),
                   ),
-                  icon: const Icon(Icons.phone_callback_rounded,
-                      color: AppColors.primary),
+                  icon: const Text('📞', style: TextStyle(fontSize: 16)),
                   label: const Text(
                     'Request Immediate Call Back',
                     style: TextStyle(
@@ -253,7 +252,7 @@ class CallSupportView extends StatelessWidget {
                 title: 'Direct Phone Line',
                 value: directPhone,
                 subtitle: 'Direct line for manager & arena inquiries',
-                icon: Icons.phone_android_rounded,
+                emoji: '📞',
                 onTap: () =>
                     _copyToClipboard(context, directPhone, 'Phone Line'),
               ),
@@ -263,7 +262,7 @@ class CallSupportView extends StatelessWidget {
                 title: 'Official Email Support',
                 value: supportEmail,
                 subtitle: 'Send detailed booking or dispute tickets',
-                icon: Icons.email_outlined,
+                emoji: '📧',
                 onTap: () =>
                     _copyToClipboard(context, supportEmail, 'Support Email'),
               ),
@@ -273,7 +272,7 @@ class CallSupportView extends StatelessWidget {
                 title: 'Turf Head Office',
                 value: 'VIP Road, Near Airport Circle, Raipur, CG',
                 subtitle: 'Mon - Sat: 10:00 AM - 7:00 PM IST',
-                icon: Icons.location_on_outlined,
+                emoji: '📍',
                 onTap: () => _copyToClipboard(
                     context, 'VIP Road, Raipur', 'Office Address'),
               ),
@@ -289,7 +288,7 @@ class CallSupportView extends StatelessWidget {
     required String title,
     required String value,
     required String subtitle,
-    required IconData icon,
+    required String emoji,
     required VoidCallback onTap,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -313,7 +312,7 @@ class CallSupportView extends StatelessWidget {
                 color: AppColors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.primary, size: 22),
+              child: Text(emoji, style: const TextStyle(fontSize: 18)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -338,7 +337,7 @@ class CallSupportView extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.copy_rounded, color: Colors.grey, size: 18),
+            const Text('📋', style: TextStyle(fontSize: 14)),
           ],
         ),
       ),

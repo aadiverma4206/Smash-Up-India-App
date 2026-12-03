@@ -11,7 +11,7 @@ class ManagerBookingsView extends GetView<ManagerDashboardController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Club Bookings')),
+      appBar: AppBar(title: const Text('📅 Club Bookings')),
       body: Obx(() {
         if (controller.bookings.isEmpty) {
           return const EmptyStateWidget(

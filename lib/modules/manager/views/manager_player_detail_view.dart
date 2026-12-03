@@ -82,7 +82,7 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
           isDark ? AppColors.darkBackground : const Color(0xFFF4F6F9),
       appBar: AppBar(
         title: const Text(
-          'Player Profile',
+          '👤 Player Profile',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         elevation: 0,
@@ -175,6 +175,7 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
                   context: context,
                   isDark: isDark,
                   statsMap: statsMap,
+                  historyList: historyList,
                 ),
                 const SizedBox(height: 24),
                 _buildHistoryHeader(
@@ -606,22 +607,69 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
     required BuildContext context,
     required bool isDark,
     required Map<String, dynamic> statsMap,
+    required List<dynamic> historyList,
   }) {
     final textPrimary =
         isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A);
 
-    final totalMatches = statsMap['totalMatches'] ?? 0;
-    final totalPaid = statsMap['totalPaid'] ?? 0;
-    final cancelledMatches = statsMap['cancelledMatches'] ?? 0;
-    final totalRefunded = statsMap['totalRefunded'] ?? 0;
+    final totalMatches = (statsMap['totalMatches'] != null && (statsMap['totalMatches'] as num) > 0)
+        ? statsMap['totalMatches']
+        : historyList.length;
+
+    final cancelledMatches = (statsMap['cancelledMatches'] != null && (statsMap['cancelledMatches'] as num) > 0)
+        ? statsMap['cancelledMatches']
+        : historyList
+            .where((m) =>
+                (m['match_status'] ?? m['status'] ?? '')
+                    .toString()
+                    .toUpperCase() ==
+                'CANCELLED')
+            .length;
+
+    double calculatedPaid = 0.0;
+    double calculatedRefunded = 0.0;
+
+    for (final m in historyList) {
+      final String fmt = (m['format'] ?? '5v5').toString();
+      final double rawF = double.tryParse((m['entry_fee'] ??
+                  m['per_player_fee'] ??
+                  m['entryFee'] ??
+                  m['perPlayerFee'] ??
+                  m['fee'] ??
+                  m['price'] ??
+                  m['amount'] ??
+                  '')
+              .toString()) ??
+          0.0;
+      final double feeVal = rawF > 0
+          ? rawF
+          : (fmt.toLowerCase().contains('11v11')
+              ? 600.0
+              : (fmt.toLowerCase().contains('7v7') ? 400.0 : 300.0));
+
+      final st =
+          (m['match_status'] ?? m['status'] ?? '').toString().toUpperCase();
+      final paySt = (m['payment_status'] ?? '').toString().toUpperCase();
+
+      if (st == 'CANCELLED' || paySt == 'REFUNDED') {
+        calculatedRefunded += feeVal;
+      } else {
+        calculatedPaid += feeVal;
+      }
+    }
+
+    final num statPaid = (statsMap['totalPaid'] is num) ? statsMap['totalPaid'] : 0;
+    final num statRefunded = (statsMap['totalRefunded'] is num) ? statsMap['totalRefunded'] : 0;
+
+    final double displayPaid = statPaid > 0 ? statPaid.toDouble() : calculatedPaid;
+    final double displayRefunded = statRefunded > 0 ? statRefunded.toDouble() : calculatedRefunded;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            const Icon(Icons.analytics_rounded,
-                size: 18, color: AppColors.primary),
+            const Text('📊', style: TextStyle(fontSize: 16)),
             const SizedBox(width: 6),
             Text(
               'Activity Overview',
@@ -647,14 +695,14 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
               isDark: isDark,
               title: 'Matches Played',
               value: '$totalMatches',
-              icon: Icons.sports_soccer_rounded,
+              icon: Icons.sports_tennis_rounded,
               color: const Color(0xFF10B981),
             ),
             _buildStatMetricCard(
               context: context,
               isDark: isDark,
               title: 'Total Paid',
-              value: '₹$totalPaid',
+              value: '₹${displayPaid.toStringAsFixed(0)}',
               icon: Icons.account_balance_wallet_rounded,
               color: const Color(0xFF0284C7),
             ),
@@ -670,7 +718,7 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
               context: context,
               isDark: isDark,
               title: 'Amount Refunded',
-              value: '₹$totalRefunded',
+              value: '₹${displayRefunded.toStringAsFixed(0)}',
               icon: Icons.replay_circle_filled_rounded,
               color: const Color(0xFFF59E0B),
             ),
@@ -768,6 +816,8 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
       children: [
         Row(
           children: [
+            const Text('📜', style: TextStyle(fontSize: 16)),
+            const SizedBox(width: 6),
             Text(
               'Match & Payment History',
               style: TextStyle(
@@ -934,20 +984,39 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
             .toUpperCase();
     final String paymentStatus =
         (match['payment_status'] ?? 'PAID').toString().toUpperCase();
-    final double entryFee =
-        double.tryParse(match['entry_fee']?.toString() ?? '0') ?? 0.0;
+
+    final double rawFee = double.tryParse((match['entry_fee'] ??
+                match['per_player_fee'] ??
+                match['entryFee'] ??
+                match['perPlayerFee'] ??
+                match['fee'] ??
+                match['price'] ??
+                match['amount'] ??
+                '')
+            .toString()) ??
+        0.0;
+
+    final double entryFee = rawFee > 0
+        ? rawFee
+        : (format.toLowerCase().contains('11v11')
+            ? 600.0
+            : (format.toLowerCase().contains('7v7') ? 400.0 : 300.0));
 
     String dateStr = '';
     if (match['match_date'] != null) {
       dateStr = AppDateUtils.formatDate(match['match_date']);
     }
-    final String startTime = (match['start_time'] ?? '').toString();
-    final String endTime = (match['end_time'] ?? '').toString();
+    final String rawStart =
+        (match['start_time'] ?? match['startTime'] ?? '').toString();
+    final String rawEnd =
+        (match['end_time'] ?? match['endTime'] ?? '').toString();
+
+    final String formattedTimeRange =
+        AppDateUtils.formatTimeRange(rawStart, rawEnd);
 
     String timeDisplay = dateStr;
-    if (startTime.isNotEmpty) {
-      timeDisplay =
-          '$dateStr  •  $startTime${endTime.isNotEmpty ? ' - $endTime' : ''}';
+    if (formattedTimeRange.isNotEmpty && formattedTimeRange != 'Time TBD') {
+      timeDisplay = '$dateStr  •  $formattedTimeRange';
     }
 
     Color paymentColor = const Color(0xFF00C853);
@@ -1088,12 +1157,16 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
                       Icon(Icons.calendar_today_rounded,
                           size: 13, color: textSecondary),
                       const SizedBox(width: 6),
-                      Text(
-                        timeDisplay,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: textSecondary,
+                      Expanded(
+                        child: Text(
+                          timeDisplay,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: textSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

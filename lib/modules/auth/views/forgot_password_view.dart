@@ -59,8 +59,7 @@ class ForgotPasswordView extends GetView<AuthController> {
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: const Color(0xFF0F172A),
                         child: const Center(
-                          child: Icon(Icons.lock_reset_rounded,
-                              size: 48, color: AppColors.primary),
+                          child: Text('🔑', style: TextStyle(fontSize: 40)),
                         ),
                       ),
                     ),
@@ -131,8 +130,8 @@ class ForgotPasswordView extends GetView<AuthController> {
                       AppTextField(
                         hint: 'Email',
                         controller: identifierController,
-                        prefixIcon: Icon(Icons.mail_outline_rounded,
-                            color: secondaryTextColor, size: 22),
+                        prefixIcon:
+                            const Text('📧', style: TextStyle(fontSize: 18)),
                         validator: (v) => (v == null || v.trim().isEmpty)
                             ? 'Enter Email'
                             : null,

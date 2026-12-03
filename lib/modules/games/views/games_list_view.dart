@@ -24,7 +24,7 @@ class GamesListView extends GetView<GamesController> {
           return EmptyStateWidget(
             title: 'No Games Found',
             subtitle: 'No active games in ${controller.selectedCity.value}',
-            icon: Icons.sports_soccer,
+            icon: Icons.sports_tennis,
           );
         }
 

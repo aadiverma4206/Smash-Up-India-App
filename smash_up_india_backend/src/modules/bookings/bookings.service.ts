@@ -133,7 +133,7 @@ export class BookingsService {
       const displayEnd = formatTime12h(endTime);
 
       sendUserNotification(userId, {
-        title: "⚽ Turf Booking Confirmed",
+        title: "🏓 Turf Booking Confirmed",
         message: `Booking for ${court.name} on ${displayDate} (${displayStart} - ${displayEnd}) confirmed!`,
         type: "SUCCESS",
       });
@@ -194,7 +194,7 @@ export class BookingsService {
     const cancelledBooking = updateRes.rows[0];
 
     sendUserNotification(userId, {
-      title: "⚽ Booking Cancelled",
+      title: "🏓 Booking Cancelled",
       message: `Booking ${bookingId} cancelled. Refund Tier: ${cancelledBooking.refund_tier}, Refund Amount: ₹${cancelledBooking.refund_amount}`,
       type: "INFO",
     });

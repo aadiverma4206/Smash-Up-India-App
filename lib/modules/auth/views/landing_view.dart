@@ -88,12 +88,9 @@ class LandingView extends StatelessWidget {
                                   shape: BoxShape.circle,
                                 ),
                                 child: IconButton(
-                                  icon: Icon(
-                                    isDark
-                                        ? Icons.light_mode_rounded
-                                        : Icons.dark_mode_rounded,
-                                    color: isDark ? Colors.amber : Colors.white,
-                                    size: 22,
+                                  icon: Text(
+                                    isDark ? '☀️' : '🌙',
+                                    style: const TextStyle(fontSize: 18),
                                   ),
                                   onPressed: () {
                                     themeService.switchThemeMode(
@@ -140,15 +137,15 @@ class LandingView extends StatelessWidget {
                                     MainAxisAlignment.spaceEvenly,
                                 children: [
                                   _buildFeatureItem(
-                                    icon: Icons.play_circle_outline_rounded,
+                                    emoji: '🏓',
                                     label: 'Live\nMatches',
                                   ),
                                   _buildFeatureItem(
-                                    icon: Icons.groups_outlined,
+                                    emoji: '👥',
                                     label: 'Join\nCommunities',
                                   ),
                                   _buildFeatureItem(
-                                    icon: Icons.bar_chart_rounded,
+                                    emoji: '📊',
                                     label: 'Player\nStats',
                                   ),
                                 ],
@@ -172,10 +169,9 @@ class LandingView extends StatelessWidget {
                                             .withValues(alpha: 0.1),
                                       ),
                                     ),
-                                    const Icon(
-                                      Icons.sports_soccer,
-                                      size: 110,
-                                      color: Colors.white24,
+                                    const Text(
+                                      '🏓',
+                                      style: TextStyle(fontSize: 90),
                                     ),
                                   ],
                                 ),
@@ -216,7 +212,7 @@ class LandingView extends StatelessWidget {
   }
 
   Widget _buildFeatureItem({
-    required IconData icon,
+    required String emoji,
     required String label,
   }) {
     return Column(
@@ -232,10 +228,9 @@ class LandingView extends StatelessWidget {
               width: 1,
             ),
           ),
-          child: Icon(
-            icon,
-            color: Colors.white,
-            size: 24,
+          child: Text(
+            emoji,
+            style: const TextStyle(fontSize: 22),
           ),
         ),
         const SizedBox(height: 8),

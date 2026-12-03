@@ -92,7 +92,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isCompleted
-              ? Colors.green.withValues(alpha: 0.3)
+              ? AppColors.primary.withValues(alpha: 0.3)
               : (isCancelled
                   ? Colors.red.withValues(alpha: 0.3)
                   : AppColors.primary.withValues(alpha: 0.3)),
@@ -128,7 +128,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: (isCompleted
-                          ? Colors.green
+                          ? AppColors.primary
                           : (isCancelled
                               ? Colors.redAccent
                               : Colors.amber.shade800))
@@ -136,7 +136,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: isCompleted
-                        ? Colors.green
+                        ? AppColors.primary
                         : (isCancelled
                             ? Colors.redAccent
                             : Colors.amber.shade800),
@@ -146,7 +146,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
                   'Status: ${game.status.toUpperCase()}',
                   style: TextStyle(
                     color: isCompleted
-                        ? Colors.green
+                        ? AppColors.primary
                         : (isCancelled
                             ? Colors.redAccent
                             : Colors.amber.shade800),
@@ -169,17 +169,20 @@ class PlayerHistoryDetailView extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.stadium_rounded,
-                  size: 16, color: AppColors.primary),
+              const Text('🏟️', style: TextStyle(fontSize: 14)),
               const SizedBox(width: 6),
-              Text(
-                '${game.clubName} (${game.courtName})',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark
-                      ? AppColors.textSecondaryDark
-                      : Colors.grey.shade700,
+              Expanded(
+                child: Text(
+                  '${game.clubName} (${game.courtName})',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: isDark
+                        ? AppColors.textSecondaryDark
+                        : Colors.grey.shade700,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -187,16 +190,19 @@ class PlayerHistoryDetailView extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(Icons.calendar_month_rounded,
-                  size: 16, color: AppColors.primary),
+              const Text('📅', style: TextStyle(fontSize: 14)),
               const SizedBox(width: 6),
-              Text(
-                '$formattedDate • $startTime - $endTime',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: isDark
-                      ? AppColors.textSecondaryDark
-                      : Colors.grey.shade700,
+              Expanded(
+                child: Text(
+                  '$formattedDate • $startTime - $endTime',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: isDark
+                        ? AppColors.textSecondaryDark
+                        : Colors.grey.shade700,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -226,8 +232,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               decoration: const BoxDecoration(
                   color: Colors.redAccent, shape: BoxShape.circle),
-              child: const Icon(Icons.block_rounded,
-                  color: Colors.white, size: 20),
+              child: const Text('❌', style: TextStyle(fontSize: 16)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -275,8 +280,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                   color: Colors.amber.shade700, shape: BoxShape.circle),
-              child: const Icon(Icons.hourglass_top_rounded,
-                  color: Colors.white, size: 20),
+              child: const Text('⏳', style: TextStyle(fontSize: 16)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -314,35 +318,39 @@ class PlayerHistoryDetailView extends StatelessWidget {
     final bool isTeamBWin = scoreB > scoreA;
     final int goalDiff = (scoreA - scoreB).abs();
     final Color teamAColor = isTeamAWin
-        ? Colors.green
+        ? AppColors.primary
         : (isTeamBWin ? Colors.redAccent : AppColors.primary);
     final Color teamBColor = isTeamBWin
-        ? Colors.green
+        ? AppColors.primary
         : (isTeamAWin ? Colors.redAccent : AppColors.primary);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF131C2E) : const Color(0xFFF0FDF4),
+        color: isDark ? const Color(0xFF131C2E) : const Color(0xFFE0F2FE),
         borderRadius: BorderRadius.circular(20),
-        border:
-            Border.all(color: Colors.green.withValues(alpha: 0.4), width: 1.5),
+        border: Border.all(
+            color: AppColors.primary.withValues(alpha: 0.4), width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.emoji_events_rounded, color: Colors.green, size: 22),
-              SizedBox(width: 8),
-              Text(
-                'OFFICIAL MATCH RESULT',
-                style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.green,
-                    letterSpacing: 0.5),
+              const Text('🏆', style: TextStyle(fontSize: 18)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'OFFICIAL MATCH RESULT',
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.primary,
+                      letterSpacing: 0.5),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -354,7 +362,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                   color:
-                      isDark ? AppColors.darkBorder : const Color(0xFFDCFCE7)),
+                      isDark ? AppColors.darkBorder : const Color(0xFF93C5FD)),
             ),
             child: Row(
               children: [
@@ -416,27 +424,21 @@ class PlayerHistoryDetailView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: (isTeamAWin || isTeamBWin
-                      ? Colors.green
+                      ? AppColors.primary
                       : Colors.amber.shade700)
                   .withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                   color: (isTeamAWin || isTeamBWin
-                          ? Colors.green
+                          ? AppColors.primary
                           : Colors.amber.shade700)
                       .withValues(alpha: 0.4),
                   width: 1.2),
             ),
             child: Row(
               children: [
-                Icon(
-                    isTeamAWin || isTeamBWin
-                        ? Icons.emoji_events_rounded
-                        : Icons.handshake_rounded,
-                    color: isTeamAWin || isTeamBWin
-                        ? Colors.green
-                        : Colors.amber.shade800,
-                    size: 22),
+                Text(isTeamAWin || isTeamBWin ? '🏆' : '🤝',
+                    style: const TextStyle(fontSize: 18)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -452,7 +454,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
                             fontSize: 13.5,
                             fontWeight: FontWeight.w900,
                             color: isTeamAWin || isTeamBWin
-                                ? Colors.green
+                                ? AppColors.primary
                                 : Colors.amber.shade800),
                       ),
                       const SizedBox(height: 2),
@@ -497,79 +499,402 @@ class PlayerHistoryDetailView extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.videocam_rounded,
-                  color: AppColors.primary, size: 22),
+              const Text('📹', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
-              Text('CCTV Recorded Match Footage',
+              Expanded(
+                child: Text(
+                  'CCTV Recorded Match Footage',
                   style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color:
-                          isDark ? AppColors.textPrimaryDark : Colors.black87)),
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? AppColors.textPrimaryDark : Colors.black87,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Obx(() {
+                final count = controller.matchVideos.length;
+                return Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: Colors.redAccent.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                        color: Colors.redAccent.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: Colors.redAccent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        count > 1 ? '$count CAMERAS' : 'HD REPLAY',
+                        style: const TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
             ],
           ),
           Divider(
-              color: isDark ? AppColors.darkBorder : Colors.grey.shade300,
-              height: 20),
+            color: isDark ? AppColors.darkBorder : Colors.grey.shade300,
+            height: 20,
+          ),
           Obx(() {
+            if (controller.isLoadingVideos.value) {
+              return Container(
+                height: 180,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color:
+                      isDark ? const Color(0xFF1E1035) : Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 28,
+                        height: 28,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      SizedBox(height: 12),
+                      Text(
+                        'Fetching CCTV video recordings...',
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            final videos = controller.matchVideos;
+            final selectedVid = controller.selectedVideo.value;
             final String? playbackUrl =
                 controller.cctvPlaybackUrl.value ?? game.videoPlaybackUrl;
+
             final bool hasValidVideo = playbackUrl != null &&
                 playbackUrl.isNotEmpty &&
                 !playbackUrl.contains('BigBuckBunny') &&
                 !playbackUrl.contains('sample/');
 
             if (hasValidVideo) {
+              final activeCameraName =
+                  selectedVid?.cameraName ?? 'Main Court Camera';
+
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Multiple camera selection chips if available
+                  if (videos.length > 1) ...[
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: videos.map((vid) {
+                          final isSel = selectedVid?.id == vid.id;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              avatar: Text(
+                                '📹',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: isSel ? Colors.white : Colors.grey,
+                                ),
+                              ),
+                              label: Text(vid.cameraName),
+                              selected: isSel,
+                              selectedColor: AppColors.primary,
+                              backgroundColor: isDark
+                                  ? AppColors.darkInputBg
+                                  : Colors.grey.shade200,
+                              labelStyle: TextStyle(
+                                color: isSel
+                                    ? Colors.white
+                                    : (isDark
+                                        ? Colors.white70
+                                        : Colors.black87),
+                                fontWeight:
+                                    isSel ? FontWeight.bold : FontWeight.normal,
+                                fontSize: 11,
+                              ),
+                              onSelected: (sel) {
+                                if (sel) controller.selectCamera(vid);
+                              },
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
+                  // Video Preview Card Thumbnail with Glowing Play Button
                   GestureDetector(
                     onTap: () {
                       Get.toNamed('/videos/player', arguments: {
                         'videoUrl': playbackUrl,
                         'playbackUrl': playbackUrl,
-                        'title': '${game.title} - CCTV Footage',
+                        'title': '${game.title} - $activeCameraName',
+                        'cameras': videos.map((v) => v.toJson()).toList(),
+                        'initialIndex':
+                            videos.indexWhere((v) => v.id == selectedVid?.id),
                       });
                     },
                     child: Container(
                       width: double.infinity,
                       height: 190,
                       decoration: BoxDecoration(
-                          color: Colors.black,
-                          borderRadius: BorderRadius.circular(12)),
-                      child: const Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Icon(Icons.play_circle_fill_rounded,
-                              size: 56, color: AppColors.primary),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.4),
+                          width: 1.2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.25),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
                         ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(15),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            // 1. Stadium Asset Background
+                            Image.asset(
+                              'assets/images/find_Games/dark.png',
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: const Color(0xFF0F172A),
+                              ),
+                            ),
+
+                            // 2. Dark Gradient Overlay
+                            Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.black.withValues(alpha: 0.45),
+                                    Colors.black.withValues(alpha: 0.25),
+                                    Colors.black.withValues(alpha: 0.75),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            // 3. Top-Left Badge (CCTV Status)
+                            Positioned(
+                              top: 12,
+                              left: 12,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.65),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.white24),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.fiber_manual_record_rounded,
+                                        color: Colors.redAccent, size: 10),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      'RECORDED MATCH',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            // 4. Center Glowing Play Icon
+                            Center(
+                              child: Container(
+                                width: 62,
+                                height: 62,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.primary
+                                          .withValues(alpha: 0.55),
+                                      blurRadius: 18,
+                                      spreadRadius: 2,
+                                    ),
+                                  ],
+                                ),
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.play_arrow_rounded,
+                                    color: Colors.white,
+                                    size: 38,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // 5. Bottom Overlay Info Bar
+                            Positioned(
+                              left: 12,
+                              right: 12,
+                              bottom: 10,
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.videocam_rounded,
+                                            color: Colors.white70, size: 15),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            activeCameraName,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary
+                                          .withValues(alpha: 0.3),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Text(
+                                      'FULL HD 1080P',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
+
+                  const SizedBox(height: 12),
+
+                  // 6. Primary Action Button
                   SizedBox(
                     width: double.infinity,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.primary),
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        elevation: 2,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       onPressed: () {
                         Get.toNamed('/videos/player', arguments: {
                           'videoUrl': playbackUrl,
                           'playbackUrl': playbackUrl,
-                          'title': '${game.title} - CCTV Footage',
+                          'title': '${game.title} - $activeCameraName',
+                          'cameras': videos.map((v) => v.toJson()).toList(),
+                          'initialIndex':
+                              videos.indexWhere((v) => v.id == selectedVid?.id),
                         });
                       },
-                      icon: const Icon(Icons.fullscreen_rounded,
-                          color: AppColors.primary),
-                      label: const Text('Watch Recorded Match Video',
-                          style: TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.bold)),
+                      icon: const Icon(
+                        Icons.play_circle_fill_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      label: Text(
+                        'Watch Recorded Match ($activeCameraName)',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                        ),
+                      ),
                     ),
                   ),
                 ],
+              );
+            }
+
+            final isCompleted = game.status.toUpperCase() == 'COMPLETED' ||
+                game.status.toUpperCase() == 'FINISHED';
+
+            if (isCompleted) {
+              return Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.hourglass_top_rounded,
+                        color: AppColors.primary, size: 22),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Match completed! CCTV footage is processing and will be available for replay shortly.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.3,
+                          color: isDark
+                              ? AppColors.textPrimaryDark
+                              : Colors.black87,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               );
             }
 
@@ -581,9 +906,9 @@ class PlayerHistoryDetailView extends StatelessWidget {
                     isDark ? const Color(0xFF182232) : const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                    color: isDark
-                        ? AppColors.darkBorder
-                        : const Color(0xFFE2E8F0)),
+                  color:
+                      isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
+                ),
               ),
               child: Column(
                 children: [
@@ -593,8 +918,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
                       color: Colors.grey.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.videocam_off_rounded,
-                        size: 40, color: Colors.grey),
+                    child: const Text('📹', style: TextStyle(fontSize: 28)),
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -637,33 +961,36 @@ class PlayerHistoryDetailView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.people_alt_rounded,
-                      color: AppColors.primary, size: 22),
-                  const SizedBox(width: 8),
-                  Text('Joined Players & Roster',
-                      style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: isDark
-                              ? AppColors.textPrimaryDark
-                              : Colors.black87)),
-                ],
+              const Text('👥', style: TextStyle(fontSize: 18)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Joined Players & Roster',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? AppColors.textPrimaryDark : Colors.black87,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
+              const SizedBox(width: 6),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12)),
-                child: Text('${roster.length} Players',
-                    style: const TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.bold)),
+                  color: AppColors.primary.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '${roster.length} Players',
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -703,11 +1030,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.shield_outlined,
-                              size: 15,
-                              color: activeTab == 'TEAM_A'
-                                  ? Colors.white
-                                  : Colors.green),
+                          const Text('🛡️', style: TextStyle(fontSize: 12)),
                           const SizedBox(width: 6),
                           Text('Team A ($teamACount)',
                               style: TextStyle(
@@ -747,11 +1070,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.shield_outlined,
-                              size: 15,
-                              color: activeTab == 'TEAM_B'
-                                  ? Colors.white
-                                  : Colors.blue.shade700),
+                          const Text('🛡️', style: TextStyle(fontSize: 12)),
                           const SizedBox(width: 6),
                           Text('Team B ($teamBCount)',
                               style: TextStyle(
@@ -992,8 +1311,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.payment_rounded,
-                  color: AppColors.primary, size: 22),
+              const Text('💳', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
               Text(
                 'Player Match Fee Details',

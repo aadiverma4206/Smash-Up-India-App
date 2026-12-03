@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import '../controllers/manager_dashboard_controller.dart';
 import '../../../data/models/court_model.dart';
 import '../../../app/theme/app_colors.dart';
-import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/skeleton_loader.dart';
 import '../../../core/errors/error_handler.dart';
 
@@ -18,7 +17,7 @@ class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
-          'Courts Management',
+          '⚙️ Courts Management',
           style: TextStyle(
             fontWeight: FontWeight.bold,
           ),
@@ -41,11 +40,21 @@ class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
         }
 
         if (controller.courts.isEmpty) {
-          return const EmptyStateWidget(
-            title: 'No Courts Found',
-            subtitle:
-                'No courts found for your assigned club. Tap refresh to try again.',
-            icon: Icons.stadium_outlined,
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!controller.isLoading.value && controller.courts.isEmpty) {
+              controller.loadManagerData();
+            }
+          });
+          return const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                SkeletonContainer(
+                    width: double.infinity, height: 70, borderRadius: 16),
+                SizedBox(height: 16),
+                Expanded(child: SkeletonListLoader(count: 3)),
+              ],
+            ),
           );
         }
 
@@ -67,11 +76,7 @@ class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
                           color: AppColors.primary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
-                          Icons.sports_soccer_rounded,
-                          size: 18,
-                          color: AppColors.primary,
-                        ),
+                        child: const Text('🏓', style: TextStyle(fontSize: 16)),
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -103,13 +108,7 @@ class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.schedule_rounded,
-                          size: 13,
-                          color: isDark
-                              ? Colors.grey.shade400
-                              : Colors.grey.shade700,
-                        ),
+                        const Text('⏱️', style: TextStyle(fontSize: 11)),
                         const SizedBox(width: 4),
                         Text(
                           'Rate: ₹ / 1 Hour',
@@ -219,10 +218,16 @@ class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
                                 width: 1,
                               ),
                             ),
-                            child: const Icon(
-                              Icons.stadium_rounded,
-                              color: AppColors.primary,
-                              size: 22,
+                            child: Center(
+                              child: Text(
+                                (court.id.toLowerCase().contains('padel') ||
+                                        court.name
+                                            .toLowerCase()
+                                            .contains('padel'))
+                                    ? '🎾'
+                                    : '🏓',
+                                style: const TextStyle(fontSize: 22),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -311,7 +316,7 @@ class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Hourly Rate (1 hr)',
+                                  '💵 Hourly Rate (1 hr)',
                                   style: TextStyle(
                                     fontSize: 10,
                                     color: isDark
@@ -354,7 +359,8 @@ class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
                             ElevatedButton.icon(
                               onPressed: () =>
                                   _showEditCourtSheet(context, court),
-                              icon: const Icon(Icons.tune_rounded, size: 15),
+                              icon: const Text('⚙️',
+                                  style: TextStyle(fontSize: 13)),
                               label: const Text(
                                 'Set Price & Status',
                                 style: TextStyle(

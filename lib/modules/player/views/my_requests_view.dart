@@ -152,8 +152,7 @@ class MyRequestsView extends StatelessWidget {
             const SizedBox(height: 6),
             Row(
               children: [
-                const Icon(Icons.calendar_today,
-                    size: 14, color: AppColors.primary),
+                const Text('📅', style: TextStyle(fontSize: 12)),
                 const SizedBox(width: 4),
                 Text(
                     '${AppDateUtils.formatDate(req.matchDate)}  ${AppDateUtils.formatTime(req.startTime)}',
@@ -176,8 +175,7 @@ class MyRequestsView extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded,
-                        color: Colors.redAccent, size: 18),
+                    const Text('⚠️', style: TextStyle(fontSize: 14)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(

@@ -159,7 +159,7 @@ export const verifyAndSettlePayment = async (
 
   sendWalletUpdate(userId, { walletBalance: newBalance, lastTxId: txId });
   sendUserNotification(userId, {
-    title: "⚽ Top-Up Successful",
+    title: "💰 Top-Up Successful",
     message: `₹${newBalance.toFixed(2)} added to your wallet!`,
     type: "SUCCESS",
   });
@@ -229,7 +229,7 @@ export const joinGameWithWallet = async (
 
   sendWalletUpdate(userId, { walletBalance: newBalance });
   sendUserNotification(userId, {
-    title: "⚽ Joined Match Successfully",
+    title: "🏓 Joined Match Successfully",
     message: `Position: ${position}. See you on the pitch!`,
     type: "SUCCESS",
   });

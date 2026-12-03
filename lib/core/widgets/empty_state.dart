@@ -48,13 +48,7 @@ class EmptyStateWidget extends StatelessWidget {
                 width: targetWidth,
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
-                  return Icon(
-                    icon ?? Icons.inbox_rounded,
-                    size: 64,
-                    color: isDark
-                        ? AppColors.textSecondaryDark
-                        : AppColors.textSecondaryLight,
-                  );
+                  return const Text('🏓', style: TextStyle(fontSize: 64));
                 },
               ),
             ),

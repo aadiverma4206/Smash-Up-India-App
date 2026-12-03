@@ -68,7 +68,7 @@ describe("Mandatory 16 Payment, Wallet & Refund Requirements Test Suite", () => 
     const gameId = `gm_${Date.now().toString(36)}_${testSlotCounter}`;
     await dbPool.query(
       `INSERT INTO public.games (id, title, club_id, court_id, creator_id, creator_role_name, created_by_player, format, entry_fee, per_player_fee, match_date, start_time, end_time, status, approval_status)
-       VALUES ($1, 'Payment Test Game', 'smash_up_india_club', 'court_1', $2, 'MANAGER', false, '5v5', $3, $3, (CURRENT_DATE + ($4 || ' days')::interval)::date, '18:00:00', '19:00:00', 'OPEN_FOR_JOINING', 'APPROVED');`,
+       VALUES ($1, 'Payment Test Game', 'smash_up_india_club', 'pickle_court_1', $2, 'MANAGER', false, '5v5', $3, $3, (CURRENT_DATE + ($4 || ' days')::interval)::date, '18:00:00', '19:00:00', 'OPEN_FOR_JOINING', 'APPROVED');`,
       [gameId, managerUserId, entryFee, `${testSlotCounter + 50}`],
     );
     return gameId;
@@ -442,7 +442,7 @@ describe("Mandatory 16 Payment, Wallet & Refund Requirements Test Suite", () => 
       .set("Authorization", `Bearer ${hostPlayer.token}`)
       .send({
         title: "Player Sunday Game",
-        courtId: "court_1",
+        courtId: "pickle_court_1",
         format: "5v5",
         entryFee,
         matchDate: "2026-10-30",
@@ -653,7 +653,7 @@ describe("Mandatory 16 Payment, Wallet & Refund Requirements Test Suite", () => 
       .set("Authorization", `Bearer ${hostPlayer.token}`)
       .send({
         title: "Cancel Test Match",
-        courtId: "court_1",
+        courtId: "pickle_court_1",
         format: "5v5",
         entryFee: 400,
         matchDate: "2026-11-05",
@@ -714,7 +714,7 @@ describe("Mandatory 16 Payment, Wallet & Refund Requirements Test Suite", () => 
       .set("Authorization", `Bearer ${hostPlayer.token}`)
       .send({
         title: "Manager Cancel Test Match",
-        courtId: "court_1",
+        courtId: "pickle_court_1",
         format: "5v5",
         entryFee: 300,
         matchDate: "2026-11-06",

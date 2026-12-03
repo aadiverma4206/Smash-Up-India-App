@@ -27,16 +27,19 @@ String _parseCourtName(dynamic rawName, dynamic rawCourtId) {
     return nameStr.isNotEmpty ? nameStr : 'Padel Court 1';
   }
   if (nameLower.contains('court 3') ||
+      idLower.contains('pickle_court_3') ||
       idLower.contains('court_3') ||
       idLower.endsWith('3')) {
     return 'Court 3';
   }
   if (nameLower.contains('court 2') ||
+      idLower.contains('pickle_court_2') ||
       idLower.contains('court_2') ||
       idLower.endsWith('2')) {
     return 'Court 2';
   }
   if (nameLower.contains('court 1') ||
+      idLower.contains('pickle_court_1') ||
       idLower.contains('court_1') ||
       idLower.endsWith('1')) {
     return 'Court 1';

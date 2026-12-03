@@ -186,12 +186,8 @@ class MyMatchesView extends StatelessWidget {
                   width: 2,
                 ),
               ),
-              child: Icon(
-                isUpcoming
-                    ? Icons.sports_soccer_rounded
-                    : Icons.stadium_rounded,
-                size: 38,
-                color: AppColors.primary,
+              child: const Center(
+                child: Text('🏓', style: TextStyle(fontSize: 38)),
               ),
             ),
             const SizedBox(height: 20),
@@ -222,7 +218,7 @@ class MyMatchesView extends StatelessWidget {
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: () => Get.toNamed('/games/find'),
-              icon: const Icon(Icons.explore_rounded, size: 18),
+              icon: const Text('🧭', style: TextStyle(fontSize: 16)),
               label: const Text(
                 'Explore Active Matches',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
@@ -369,8 +365,7 @@ class MyMatchesView extends StatelessWidget {
                 // Club & Court Location
                 Row(
                   children: [
-                    const Icon(Icons.stadium_outlined,
-                        size: 15, color: AppColors.primary),
+                    const Text('🏟️', style: TextStyle(fontSize: 14)),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -393,8 +388,7 @@ class MyMatchesView extends StatelessWidget {
                 // Match Date & Time
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today_rounded,
-                        size: 14, color: AppColors.primary),
+                    const Text('📅', style: TextStyle(fontSize: 12)),
                     const SizedBox(width: 6),
                     Text(
                       '${AppDateUtils.formatDate(game.matchDate)} • ${AppDateUtils.formatTimeRange(game.startTime, game.endTime)}',

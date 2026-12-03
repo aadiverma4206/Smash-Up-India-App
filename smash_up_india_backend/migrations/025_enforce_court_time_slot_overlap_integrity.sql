@@ -7,17 +7,23 @@
 --   - Both public.games and public.court_bookings are synchronized and mutually protected.
 -- =========================================================================
 
--- 1. Helper function to normalize court ID strictly to 'court_1' or 'court_2'
+-- 1. Helper function to normalize court ID to canonical court IDs
 CREATE OR REPLACE FUNCTION public.normalize_court_id(p_court VARCHAR)
 RETURNS VARCHAR AS $$
 BEGIN
     IF p_court IS NULL OR TRIM(p_court) = '' THEN
-        RETURN 'court_1';
+        RETURN 'pickle_court_1';
     END IF;
-    IF LOWER(p_court) ILIKE '%2%' THEN
-        RETURN 'court_2';
+    IF LOWER(p_court) ILIKE '%padel%' THEN
+        RETURN 'padel_court_1';
+    ELSIF LOWER(p_court) ILIKE '%3%' THEN
+        RETURN 'pickle_court_3';
+    ELSIF LOWER(p_court) ILIKE '%2%' THEN
+        RETURN 'pickle_court_2';
+    ELSIF LOWER(p_court) ILIKE '%1%' THEN
+        RETURN 'pickle_court_1';
     ELSE
-        RETURN 'court_1';
+        RETURN LOWER(TRIM(p_court));
     END IF;
 END;
 $$ LANGUAGE plpgsql IMMUTABLE;

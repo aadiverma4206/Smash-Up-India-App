@@ -19,7 +19,7 @@ class ManagerGamesView extends GetView<ManagerGamesController> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Club Matches & CCTV Control',
+        title: const Text('🏓 Club Matches & CCTV Control',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
         elevation: 0,
         actions: [
@@ -98,9 +98,9 @@ class ManagerGamesView extends GetView<ManagerGamesController> {
                     final selectedCourt = controller.selectedCourtFilter.value;
                     final courts = [
                       {'key': 'ALL', 'label': 'All Courts'},
-                      {'key': 'COURT_1', 'label': 'Court 1'},
-                      {'key': 'COURT_2', 'label': 'Court 2'},
-                      {'key': 'COURT_3', 'label': 'Court 3'},
+                      {'key': 'COURT_1', 'label': 'Pickle Court 1'},
+                      {'key': 'COURT_2', 'label': 'Pickle Court 2'},
+                      {'key': 'COURT_3', 'label': 'Pickle Court 3'},
                       {'key': 'PADEL_COURT_1', 'label': 'Padel Court 1'},
                     ];
 
@@ -266,7 +266,7 @@ class ManagerGamesView extends GetView<ManagerGamesController> {
                             controller.selectedFilter.value != 'ALL'
                         ? 'No matches match your active search or filter.'
                         : 'No matches scheduled for your assigned club.',
-                    icon: Icons.sports_soccer_rounded,
+                    icon: Icons.sports_tennis_rounded,
                   );
                 }
 
@@ -545,9 +545,10 @@ class ManagerGamesView extends GetView<ManagerGamesController> {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  onPressed: () {
+                  onPressed: () async {
                     controller.selectedGame.value = game;
-                    Get.toNamed('/manager/games/details');
+                    await Get.toNamed('/manager/games/details');
+                    controller.fetchClubGames();
                   },
                   icon: const Icon(Icons.visibility_outlined,
                       color: AppColors.primary, size: 14),
@@ -570,12 +571,13 @@ class ManagerGamesView extends GetView<ManagerGamesController> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    onPressed: () {
+                    onPressed: () async {
                       controller.selectedGame.value = game;
                       if (!isOngoing) {
-                        controller.startGame(game.id);
+                        await controller.startGame(game.id);
                       } else {
-                        Get.toNamed('/manager/games/details');
+                        await Get.toNamed('/manager/games/details');
+                        controller.fetchClubGames();
                       }
                     },
                     icon: Icon(
@@ -602,9 +604,10 @@ class ManagerGamesView extends GetView<ManagerGamesController> {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  onPressed: () {
+                  onPressed: () async {
                     controller.selectedGame.value = game;
-                    Get.toNamed('/manager/games/details');
+                    await Get.toNamed('/manager/games/details');
+                    controller.fetchClubGames();
                   },
                   icon: const Icon(Icons.edit_outlined,
                       color: AppColors.primary, size: 14),

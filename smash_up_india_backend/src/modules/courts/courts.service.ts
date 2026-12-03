@@ -25,9 +25,9 @@ export class CourtsService {
     }
     query += ` ORDER BY
       CASE
-        WHEN crt.id = 'court_1' THEN 1
-        WHEN crt.id = 'court_2' THEN 2
-        WHEN crt.id = 'court_3' THEN 3
+        WHEN crt.id = 'pickle_court_1' THEN 1
+        WHEN crt.id = 'pickle_court_2' THEN 2
+        WHEN crt.id = 'pickle_court_3' THEN 3
         WHEN crt.id = 'padel_court_1' THEN 4
         ELSE 5
       END,
@@ -55,7 +55,7 @@ export class CourtsService {
 
     return [
       {
-        id: "court_1",
+        id: "pickle_court_1",
         clubId: "smash_up_india_club",
         clubName: "Smash Up India",
         name: "Court 1",
@@ -67,7 +67,7 @@ export class CourtsService {
         images: [],
       },
       {
-        id: "court_2",
+        id: "pickle_court_2",
         clubId: "smash_up_india_club",
         clubName: "Smash Up India",
         name: "Court 2",
@@ -79,7 +79,7 @@ export class CourtsService {
         images: [],
       },
       {
-        id: "court_3",
+        id: "pickle_court_3",
         clubId: "smash_up_india_club",
         clubName: "Smash Up India",
         name: "Court 3",
@@ -119,18 +119,33 @@ export class CourtsService {
   }
 
   static normalizeCourtId(courtId?: string): string {
-    if (!courtId) return "court_1";
+    if (!courtId) return "pickle_court_1";
     const lower = courtId.toString().toLowerCase().trim();
-    if (!lower) return "court_1";
+    if (!lower) return "pickle_court_1";
     if (lower.includes("padel")) return "padel_court_1";
-    if (lower === "court_3" || lower === "court 3" || lower.includes("3")) {
-      return "court_3";
+    if (
+      lower === "pickle_court_3" ||
+      lower === "court_3" ||
+      lower === "court 3" ||
+      lower.includes("3")
+    ) {
+      return "pickle_court_3";
     }
-    if (lower === "court_2" || lower === "court 2" || lower.includes("2")) {
-      return "court_2";
+    if (
+      lower === "pickle_court_2" ||
+      lower === "court_2" ||
+      lower === "court 2" ||
+      lower.includes("2")
+    ) {
+      return "pickle_court_2";
     }
-    if (lower === "court_1" || lower === "court 1" || lower.includes("1")) {
-      return "court_1";
+    if (
+      lower === "pickle_court_1" ||
+      lower === "court_1" ||
+      lower === "court 1" ||
+      lower.includes("1")
+    ) {
+      return "pickle_court_1";
     }
     return lower;
   }
@@ -140,11 +155,11 @@ export class CourtsService {
     switch (normalized) {
       case "padel_court_1":
         return "Padel Court 1";
-      case "court_3":
+      case "pickle_court_3":
         return "Court 3";
-      case "court_2":
+      case "pickle_court_2":
         return "Court 2";
-      case "court_1":
+      case "pickle_court_1":
       default:
         return "Court 1";
     }

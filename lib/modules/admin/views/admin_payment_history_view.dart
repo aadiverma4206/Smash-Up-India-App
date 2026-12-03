@@ -56,7 +56,7 @@ class AdminPaymentHistoryView extends GetView<AdminController> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           title: Text(
-            'Player Payment History',
+            '💳 Player Payment History',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 18,
@@ -121,13 +121,8 @@ class AdminPaymentHistoryView extends GetView<AdminController> {
                                   : const Color(0xFFF1F5F9),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              Icons.receipt_long_outlined,
-                              size: 48,
-                              color: isDark
-                                  ? AppColors.textSecondaryDark
-                                  : Colors.grey.shade600,
-                            ),
+                            child: const Text('💳',
+                                style: TextStyle(fontSize: 48)),
                           ),
                           const SizedBox(height: 16),
                           Text(
@@ -148,7 +143,7 @@ class AdminPaymentHistoryView extends GetView<AdminController> {
                               fontSize: 13,
                               color: isDark
                                   ? AppColors.textSecondaryDark
-                                  : Colors.grey.shade600,
+                                  : const Color(0xFF64748B),
                             ),
                           ),
                         ],
@@ -306,16 +301,12 @@ class AdminPaymentHistoryView extends GetView<AdminController> {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: const Color(0xFF00E676).withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.account_balance_wallet_rounded,
-                    color: Color(0xFF00E676),
-                    size: 26,
-                  ),
+                  child: const Text('💳', style: TextStyle(fontSize: 24)),
                 ),
               ],
             ),
@@ -416,10 +407,10 @@ class AdminPaymentHistoryView extends GetView<AdminController> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final filters = [
-      {'label': 'All', 'value': 'ALL'},
-      {'label': 'Confirmed', 'value': 'CONFIRMED'},
-      {'label': 'Cancelled', 'value': 'CANCELLED'},
-      {'label': 'Refunded', 'value': 'REFUNDED'},
+      {'label': '📋 All', 'value': 'ALL'},
+      {'label': '✅ Confirmed', 'value': 'CONFIRMED'},
+      {'label': '❌ Cancelled', 'value': 'CANCELLED'},
+      {'label': '🔄 Refunded', 'value': 'REFUNDED'},
     ];
 
     if (searchController.text != controller.paymentSearchQuery.value) {
@@ -451,10 +442,10 @@ class AdminPaymentHistoryView extends GetView<AdminController> {
                     : const Color(0xFF94A3B8),
                 fontSize: 13,
               ),
-              prefixIcon: const Icon(
-                Icons.search_rounded,
-                size: 20,
-                color: AppColors.primary,
+              prefixIcon: const Center(
+                widthFactor: 1.0,
+                heightFactor: 1.0,
+                child: Text('🔍', style: TextStyle(fontSize: 18)),
               ),
               suffixIcon: Obx(() {
                 if (controller.paymentSearchQuery.value.isEmpty) {
@@ -509,8 +500,7 @@ class AdminPaymentHistoryView extends GetView<AdminController> {
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
                       selected: isSelected,
-                      showCheckmark: isSelected,
-                      checkmarkColor: Colors.white,
+                      showCheckmark: false,
                       label: Text(
                         f['label'] as String,
                         style: TextStyle(
@@ -558,9 +548,9 @@ class AdminPaymentHistoryView extends GetView<AdminController> {
     final isNegative = isCancelled || isRefunded;
 
     Color statusBgColor =
-        isDark ? const Color(0xFF132B1F) : const Color(0xFFE8F8F0);
+        isDark ? const Color(0xFF0C2742) : const Color(0xFFE0F2FE);
     Color statusTextColor =
-        isDark ? const Color(0xFF00E676) : const Color(0xFF00C853);
+        isDark ? const Color(0xFF38BDF8) : AppColors.primary;
 
     if (isCancelled) {
       statusBgColor =
@@ -710,13 +700,7 @@ class AdminPaymentHistoryView extends GetView<AdminController> {
                 // Match details & CCTV Video indicator
                 Row(
                   children: [
-                    Icon(
-                      Icons.sports_soccer_rounded,
-                      size: 16,
-                      color: isDark
-                          ? AppColors.textSecondaryDark
-                          : const Color(0xFF64748B),
-                    ),
+                    const Text('🏓', style: TextStyle(fontSize: 14)),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -744,19 +728,12 @@ class AdminPaymentHistoryView extends GetView<AdminController> {
                           border: Border.all(
                               color: Colors.red.withValues(alpha: 0.3)),
                         ),
-                        child: const Row(
-                          children: [
-                            Icon(Icons.videocam_rounded,
-                                size: 12, color: Colors.red),
-                            SizedBox(width: 3),
-                            Text(
-                              'CCTV Video',
-                              style: TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.red,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ],
+                        child: const Text(
+                          '📹 CCTV Video',
+                          style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.red,
+                              fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],

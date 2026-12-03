@@ -115,18 +115,20 @@ class AdminNotificationsView extends GetView<NotificationsController> {
     }
   }
 
-  IconData _getCategoryIcon(AdminNotificationCategory cat) {
+  String _getCategoryEmoji(AdminNotificationCategory cat, String title) {
+    final titleLower = title.toLowerCase();
+    if (titleLower.contains('padel')) return '🎾';
     switch (cat) {
       case AdminNotificationCategory.userCreated:
-        return Icons.person_add_rounded;
+        return '👤';
       case AdminNotificationCategory.matchCreated:
-        return Icons.add_circle_outline_rounded;
+        return '🏓';
       case AdminNotificationCategory.matchCancelled:
-        return Icons.cancel_outlined;
+        return '❌';
       case AdminNotificationCategory.matchCompleted:
-        return Icons.emoji_events_rounded;
-      case AdminNotificationCategory.unknown:
-        return Icons.notifications_active_outlined;
+        return '🏆';
+      default:
+        return '🔔';
     }
   }
 
@@ -155,7 +157,7 @@ class AdminNotificationsView extends GetView<NotificationsController> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: const [
-            Icon(Icons.delete_sweep_rounded, color: Colors.redAccent, size: 24),
+            Text('🗑️', style: TextStyle(fontSize: 20)),
             SizedBox(width: 8),
             Text('Delete Notifications?',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
@@ -227,17 +229,15 @@ class AdminNotificationsView extends GetView<NotificationsController> {
             ),
             actions: [
               IconButton(
-                icon: Icon(
-                  isAllSelected
-                      ? Icons.deselect_rounded
-                      : Icons.select_all_rounded,
-                  color: AppColors.primary,
+                icon: Text(
+                  isAllSelected ? '⬛' : '☑️',
+                  style: const TextStyle(fontSize: 18),
                 ),
                 onPressed: () => controller.selectAll(visibleIds),
                 tooltip: isAllSelected ? 'Deselect All' : 'Select All',
               ),
               IconButton(
-                icon: const Icon(Icons.delete_rounded, color: Colors.redAccent),
+                icon: const Text('🗑️', style: TextStyle(fontSize: 18)),
                 onPressed: () => _showDeleteConfirmation(context, visibleIds),
                 tooltip: 'Delete Selected',
               ),
@@ -267,12 +267,7 @@ class AdminNotificationsView extends GetView<NotificationsController> {
           ),
           actions: [
             IconButton(
-              icon: Icon(
-                Icons.done_all_rounded,
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : const Color(0xFF0F172A),
-              ),
+              icon: const Text('✅', style: TextStyle(fontSize: 18)),
               onPressed: () => controller.markAllRead(),
               tooltip: 'Mark All as Read',
             ),
@@ -342,8 +337,10 @@ class AdminNotificationsView extends GetView<NotificationsController> {
                         label: '',
                         hint: 'Search Notifications by title or details...',
                         controller: searchController,
-                        prefixIcon: const Icon(Icons.search_rounded,
-                            color: AppColors.primary, size: 20),
+                        prefixIcon: const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: Text('🔍', style: TextStyle(fontSize: 16)),
+                        ),
                         suffixIcon: Obx(() {
                           if (searchQuery.value.isEmpty) {
                             return const SizedBox.shrink();
@@ -583,7 +580,6 @@ class AdminNotificationsView extends GetView<NotificationsController> {
     final category = _getCategory(item);
     final bgColor = _getCategoryBgColor(category, isDark);
     final iconColor = _getCategoryIconColor(category);
-    final iconData = _getCategoryIcon(category);
     final badgeLabel = _getCategoryBadgeLabel(category);
     final timeAgo = _formatTimeAgo(item.createdAt);
 
@@ -650,7 +646,10 @@ class AdminNotificationsView extends GetView<NotificationsController> {
                             ),
                           ),
                           child: Center(
-                            child: Icon(iconData, color: iconColor, size: 20),
+                            child: Text(
+                              _getCategoryEmoji(category, item.title),
+                              style: const TextStyle(fontSize: 18),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),

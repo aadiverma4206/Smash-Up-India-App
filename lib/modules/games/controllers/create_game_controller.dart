@@ -81,6 +81,7 @@ class CreateGameController extends GetxController {
   final Rxn<TimeOfDay> endTime = Rxn<TimeOfDay>();
 
   final isLoading = false.obs;
+  final isLoadingCourts = false.obs;
   final isProcessing = false.obs;
   final paymentStatus = ''.obs;
   final errorMessage = ''.obs;
@@ -200,6 +201,25 @@ class CreateGameController extends GetxController {
     }
   }
 
+  Future<void> fetchFreshCourtsForBooking() async {
+    isLoadingCourts.value = true;
+    try {
+      if (isOnline) {
+        final fetchedCourts =
+            await repository.getCourts(clubId: selectedClub.value.id);
+        _populateCourts(fetchedCourts);
+      } else {
+        _populateCourts([]);
+      }
+    } catch (e) {
+      AppLogger.warning('Error fetching fresh courts: $e');
+      _populateCourts([]);
+    } finally {
+      await Future.delayed(const Duration(milliseconds: 600));
+      isLoadingCourts.value = false;
+    }
+  }
+
   Future<void> onClubChanged(ClubModel club) async {
     selectedClub.value = club;
     try {
@@ -223,7 +243,7 @@ class CreateGameController extends GetxController {
           : 'Smash Up India';
 
       final court1 = CourtModel(
-        id: 'court_1',
+        id: 'pickle_court_1',
         clubId: clubId,
         clubName: clubName,
         name: 'Court 1',
@@ -235,7 +255,7 @@ class CreateGameController extends GetxController {
       );
 
       final court2 = CourtModel(
-        id: 'court_2',
+        id: 'pickle_court_2',
         clubId: clubId,
         clubName: clubName,
         name: 'Court 2',
@@ -247,7 +267,7 @@ class CreateGameController extends GetxController {
       );
 
       final court3 = CourtModel(
-        id: 'court_3',
+        id: 'pickle_court_3',
         clubId: clubId,
         clubName: clubName,
         name: 'Court 3',
@@ -323,28 +343,31 @@ class CreateGameController extends GetxController {
   }
 
   String _resolveCourtId(CourtModel? court) {
-    if (court == null) return 'court_1';
+    if (court == null) return 'pickle_court_1';
     final idLower = court.id.toLowerCase().trim();
     final nameLower = court.name.toLowerCase().trim();
     if (idLower.contains('padel') || nameLower.contains('padel')) {
       return idLower.contains('padel') ? court.id : 'padel_court_1';
     }
-    if (idLower == 'court_3' ||
+    if (idLower == 'pickle_court_3' ||
+        idLower == 'court_3' ||
         idLower.contains('3') ||
         nameLower.contains('3')) {
-      return 'court_3';
+      return 'pickle_court_3';
     }
-    if (idLower == 'court_2' ||
+    if (idLower == 'pickle_court_2' ||
+        idLower == 'court_2' ||
         idLower.contains('2') ||
         nameLower.contains('2')) {
-      return 'court_2';
+      return 'pickle_court_2';
     }
-    if (idLower == 'court_1' ||
+    if (idLower == 'pickle_court_1' ||
+        idLower == 'court_1' ||
         idLower.contains('1') ||
         nameLower.contains('1')) {
-      return 'court_1';
+      return 'pickle_court_1';
     }
-    return court.id.isNotEmpty ? court.id : 'court_1';
+    return court.id.isNotEmpty ? court.id : 'pickle_court_1';
   }
 
   String _resolveCourtName(CourtModel? court, String resolvedCourtId) {
@@ -354,11 +377,11 @@ class CreateGameController extends GetxController {
     switch (resolvedCourtId) {
       case 'padel_court_1':
         return 'Padel Court 1';
-      case 'court_3':
+      case 'pickle_court_3':
         return 'Court 3';
-      case 'court_2':
+      case 'pickle_court_2':
         return 'Court 2';
-      case 'court_1':
+      case 'pickle_court_1':
       default:
         return 'Court 1';
     }

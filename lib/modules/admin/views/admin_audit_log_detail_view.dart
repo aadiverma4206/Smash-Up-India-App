@@ -87,19 +87,17 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
     return const Color(0xFF1E88E5);
   }
 
-  IconData _getCategoryIcon(AuditLogParsedData parsed) {
+  String _getCategoryEmoji(AuditLogParsedData parsed) {
     if (parsed.isMatchCancelled) {
-      return Icons.cancel_rounded;
+      return '❌';
     }
     if (parsed.isUserBlockUnblock) {
-      return parsed.isBlocked
-          ? Icons.block_rounded
-          : Icons.check_circle_rounded;
+      return parsed.isBlocked ? '🚫' : '✅';
     }
     if (parsed.isMatchCreated) {
-      return Icons.sports_soccer_rounded;
+      return '🏓';
     }
-    return Icons.security_rounded;
+    return '🛡️';
   }
 
   @override
@@ -107,7 +105,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final parsed = log.parsed;
     final badgeColor = _getBadgeColor(parsed);
-    final iconData = _getCategoryIcon(parsed);
+    final categoryEmoji = _getCategoryEmoji(parsed);
     final humanTitle = _getHumanTitle(log.action, parsed);
 
     final actorName = (log.adminName != null && log.adminName!.isNotEmpty)
@@ -120,7 +118,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          'Audit Log Details',
+          '🛡️ Audit Log Details',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
@@ -189,8 +187,10 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
                                 border: Border.all(color: badgeColor, width: 2),
                               ),
                               child: Center(
-                                child:
-                                    Icon(iconData, color: badgeColor, size: 30),
+                                child: Text(
+                                  categoryEmoji,
+                                  style: const TextStyle(fontSize: 28),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 14),
@@ -260,7 +260,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Event Notes & Details',
+                              '📝 Event Notes & Details',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
@@ -305,7 +305,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Actor & System Metadata',
+                              '⚙️ Actor & System Metadata',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
@@ -317,13 +317,13 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
                             const Divider(height: 20),
                             _buildMetaRow(
                               context,
-                              Icons.person_pin_rounded,
+                              '👤',
                               'Action Initiated By',
                               actorName,
                             ),
                             _buildMetaRow(
                               context,
-                              Icons.badge_outlined,
+                              '🎯',
                               'Target Entity',
                               parsed.isUserBlockUnblock
                                   ? parsed.playerName
@@ -334,13 +334,13 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
                             ),
                             _buildMetaRow(
                               context,
-                              Icons.receipt_long_outlined,
+                              '🆔',
                               'Log ID',
                               '#${log.id}',
                             ),
                             _buildMetaRow(
                               context,
-                              Icons.network_check_rounded,
+                              '🌐',
                               'IP Address',
                               log.ipAddress != null && log.ipAddress!.isNotEmpty
                                   ? log.ipAddress!
@@ -382,8 +382,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
         children: [
           Row(
             children: [
-              const Icon(Icons.cancel_outlined,
-                  color: Color(0xFFE53935), size: 20),
+              const Text('❌', style: TextStyle(fontSize: 16)),
               const SizedBox(width: 8),
               Text(
                 'Match Cancellation Breakdown',
@@ -398,21 +397,17 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
             ],
           ),
           const Divider(height: 20),
-          _buildMetaRow(context, Icons.sports_soccer_rounded, 'Match Name',
-              parsed.matchTitle),
-          _buildMetaRow(context, Icons.cancel_schedule_send_rounded,
-              'Cancelled By', parsed.cancelledBy),
+          _buildMetaRow(context, '🏓', 'Match Name', parsed.matchTitle),
           _buildMetaRow(
-              context, Icons.star_rounded, 'Match Host', parsed.hostName),
-          _buildMetaRow(context, Icons.access_time_rounded,
-              'Scheduled Match Time', parsed.scheduledTime),
-          _buildMetaRow(context, Icons.payments_outlined, 'Match Entry Fee',
-              parsed.matchAmount),
-          _buildMetaRow(context, Icons.replay_rounded, 'Total Refund Processed',
-              parsed.refundAmount,
+              context, '🚫', 'Cancelled By', parsed.cancelledBy),
+          _buildMetaRow(context, '⭐', 'Match Host', parsed.hostName),
+          _buildMetaRow(context, '⏰', 'Scheduled Match Time', parsed.scheduledTime),
+          _buildMetaRow(context, '💰', 'Match Entry Fee', parsed.matchAmount),
+          _buildMetaRow(
+              context, '🔄', 'Total Refund Processed', parsed.refundAmount,
               valueColor: const Color(0xFF00C853)),
-          _buildMetaRow(context, Icons.help_outline_rounded,
-              'Cancellation Reason', parsed.cancellationReason),
+          _buildMetaRow(
+              context, '📝', 'Cancellation Reason', parsed.cancellationReason),
         ],
       ),
     );
@@ -442,11 +437,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
         children: [
           Row(
             children: [
-              Icon(
-                isBlocked ? Icons.block_rounded : Icons.check_circle_rounded,
-                color: badgeColor,
-                size: 20,
-              ),
+              Text(isBlocked ? '🚫' : '✅', style: const TextStyle(fontSize: 16)),
               const SizedBox(width: 8),
               Text(
                 isBlocked
@@ -463,19 +454,14 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
             ],
           ),
           const Divider(height: 20),
-          _buildMetaRow(
-              context, Icons.person_rounded, 'Player Name', parsed.playerName),
-          _buildMetaRow(context, Icons.phone_android_rounded, 'Mobile Number',
-              parsed.playerPhone),
-          _buildMetaRow(context, Icons.email_outlined, 'Email Address',
-              parsed.playerEmail),
-          _buildMetaRow(context, Icons.security_rounded, 'Status',
+          _buildMetaRow(context, '👤', 'Player Name', parsed.playerName),
+          _buildMetaRow(context, '📞', 'Mobile Number', parsed.playerPhone),
+          _buildMetaRow(context, '✉️', 'Email Address', parsed.playerEmail),
+          _buildMetaRow(context, '🛡️', 'Status',
               isBlocked ? 'BLOCKED / SUSPENDED' : 'ACTIVE / UNBLOCKED',
               valueColor: badgeColor),
-          _buildMetaRow(context, Icons.admin_panel_settings_outlined,
-              'Action Performed By', parsed.actionBy),
-          _buildMetaRow(context, Icons.info_outline_rounded, 'Reason / Note',
-              parsed.userActionReason),
+          _buildMetaRow(context, '👮', 'Action Performed By', parsed.actionBy),
+          _buildMetaRow(context, '📝', 'Reason / Note', parsed.userActionReason),
         ],
       ),
     );
@@ -502,8 +488,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
         children: [
           Row(
             children: [
-              const Icon(Icons.sports_soccer_rounded,
-                  color: Color(0xFF00C853), size: 20),
+              const Text('🏓', style: TextStyle(fontSize: 16)),
               const SizedBox(width: 8),
               Text(
                 'Match Creation Setup',
@@ -518,20 +503,13 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
             ],
           ),
           const Divider(height: 20),
-          _buildMetaRow(context, Icons.sports_soccer_rounded, 'Match Title',
-              parsed.matchTitle),
-          _buildMetaRow(context, Icons.person_outline_rounded, 'Created By',
-              parsed.createdBy),
-          _buildMetaRow(
-              context, Icons.star_rounded, 'Host Player', parsed.hostName),
-          _buildMetaRow(
-              context, Icons.grass_rounded, 'Turf Court', parsed.courtName),
-          _buildMetaRow(
-              context, Icons.sports_rounded, 'Format', parsed.matchFormat),
-          _buildMetaRow(context, Icons.confirmation_number_outlined,
-              'Entry Fee', parsed.entryFee),
-          _buildMetaRow(context, Icons.access_time_rounded, 'Scheduled Time',
-              parsed.scheduledTime),
+          _buildMetaRow(context, '🏓', 'Match Title', parsed.matchTitle),
+          _buildMetaRow(context, '👤', 'Created By', parsed.createdBy),
+          _buildMetaRow(context, '⭐', 'Host Player', parsed.hostName),
+          _buildMetaRow(context, '🏟️', 'Turf Court', parsed.courtName),
+          _buildMetaRow(context, '🎾', 'Format', parsed.matchFormat),
+          _buildMetaRow(context, '💰', 'Entry Fee', parsed.entryFee),
+          _buildMetaRow(context, '⏰', 'Scheduled Time', parsed.scheduledTime),
         ],
       ),
     );
@@ -556,11 +534,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.info_outline_rounded,
-            color: AppColors.primary,
-            size: 22,
-          ),
+          const Text('💡', style: TextStyle(fontSize: 18)),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -581,7 +555,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
 
   Widget _buildMetaRow(
     BuildContext context,
-    IconData icon,
+    String emoji,
     String label,
     String value, {
     Color? valueColor,
@@ -593,7 +567,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: AppColors.primary),
+          Text(emoji, style: const TextStyle(fontSize: 16)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

@@ -443,6 +443,15 @@ class AppDateUtils {
 
     var result = text;
 
+    // Replace football emoji ⚽ with sport emoji 🏓 / 🎾
+    result = result.replaceAllMapped(RegExp(r'⚽️?|\u26BD|\u26BE'), (match) {
+      final textLower = result.toLowerCase();
+      if (textLower.contains('padel')) {
+        return '🎾';
+      }
+      return '🏓';
+    });
+
     // 1. Format ISO Date e.g. 2030-05-20 -> 20 May 2030
     final dateRegex = RegExp(r'\b(\d{4})-(\d{2})-(\d{2})\b');
     result = result.replaceAllMapped(dateRegex, (match) {

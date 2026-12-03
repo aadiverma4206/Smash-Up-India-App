@@ -806,11 +806,11 @@ export const initDbTables = async () => {
       VALUES ('smash_up_india_club', 'Smash Up India', 'VIP Road', 'Raipur', 'ACTIVE')
       ON CONFLICT (id) DO UPDATE SET name = 'Smash Up India', status = 'ACTIVE';
 
-      -- 2. Ensure canonical courts exist without overwriting or deleting user-configured courts (e.g. court_3, padel_court_1)
+      -- 2. Ensure canonical courts exist without overwriting or deleting user-configured courts (e.g. pickle_court_3, padel_court_1)
       INSERT INTO public.courts (id, club_id, name, environment, surface, base_price, status)
       VALUES
-        ('court_1', 'smash_up_india_club', 'Court 1', 'Outdoor', '3G Turf', 1200.00, 'AVAILABLE'),
-        ('court_2', 'smash_up_india_club', 'Court 2', 'Outdoor', '3G Turf', 1200.00, 'AVAILABLE')
+        ('pickle_court_1', 'smash_up_india_club', 'Court 1', 'Outdoor', '3G Turf', 1200.00, 'AVAILABLE'),
+        ('pickle_court_2', 'smash_up_india_club', 'Court 2', 'Outdoor', '3G Turf', 1200.00, 'AVAILABLE')
       ON CONFLICT (id) DO NOTHING;
 
       -- 3. Ensure games belong to smash_up_india_club
@@ -828,10 +828,10 @@ export const initDbTables = async () => {
       -- Court 2: Camera 3 and Camera 4
       INSERT INTO public.cctv_cameras (id, club_id, court_id, name, camera_type, connection_type, rtsp_url_encrypted, is_enabled, status, health_status)
       VALUES
-        ('cam_court_1_c1', 'smash_up_india_club', 'court_1', 'Camera 1 (Main Pitch)', 'RTSP_DOME', 'RTSP', 'a85be7a5d2c5ab215dc2c4fe5a4abdb0:090aef5f', true, 'ONLINE', 'ONLINE'),
-        ('cam_court_1_c2', 'smash_up_india_club', 'court_1', 'Camera 2 (Sideline View)', 'RTSP_DOME', 'RTSP', '7cd81c89947568ffe8fd52db19b6ee0a:741aa07c', true, 'ONLINE', 'ONLINE'),
-        ('cam_court_2_c1', 'smash_up_india_club', 'court_2', 'Camera 3 (Main Pitch)', 'RTSP_DOME', 'RTSP', '49f33db91e4007a53c608048539d974c:15158b0', true, 'ONLINE', 'ONLINE'),
-        ('cam_court_2_c2', 'smash_up_india_club', 'court_2', 'Camera 4 (Goalpost View)', 'RTSP_DOME', 'RTSP', '4e66febba6293e86a1c041d990cea66d:bb3018eb', true, 'ONLINE', 'ONLINE')
+        ('cam_court_1_c1', 'smash_up_india_club', 'pickle_court_1', 'Camera 1 (Main Pitch)', 'RTSP_DOME', 'RTSP', 'a85be7a5d2c5ab215dc2c4fe5a4abdb0:090aef5f', true, 'ONLINE', 'ONLINE'),
+        ('cam_court_1_c2', 'smash_up_india_club', 'pickle_court_1', 'Camera 2 (Sideline View)', 'RTSP_DOME', 'RTSP', '7cd81c89947568ffe8fd52db19b6ee0a:741aa07c', true, 'ONLINE', 'ONLINE'),
+        ('cam_court_2_c1', 'smash_up_india_club', 'pickle_court_2', 'Camera 3 (Main Pitch)', 'RTSP_DOME', 'RTSP', '49f33db91e4007a53c608048539d974c:15158b0', true, 'ONLINE', 'ONLINE'),
+        ('cam_court_2_c2', 'smash_up_india_club', 'pickle_court_2', 'Camera 4 (Goalpost View)', 'RTSP_DOME', 'RTSP', '4e66febba6293e86a1c041d990cea66d:bb3018eb', true, 'ONLINE', 'ONLINE')
       ON CONFLICT (id) DO UPDATE SET
         club_id = EXCLUDED.club_id,
         court_id = EXCLUDED.court_id,
@@ -894,16 +894,16 @@ export const initDbTables = async () => {
       RETURNS VARCHAR AS $$
       BEGIN
           IF p_court IS NULL OR TRIM(p_court) = '' THEN
-              RETURN 'court_1';
+              RETURN 'pickle_court_1';
           END IF;
           IF LOWER(p_court) ILIKE '%padel%' THEN
               RETURN 'padel_court_1';
           ELSIF LOWER(p_court) ILIKE '%3%' THEN
-              RETURN 'court_3';
+              RETURN 'pickle_court_3';
           ELSIF LOWER(p_court) ILIKE '%2%' THEN
-              RETURN 'court_2';
+              RETURN 'pickle_court_2';
           ELSIF LOWER(p_court) ILIKE '%1%' THEN
-              RETURN 'court_1';
+              RETURN 'pickle_court_1';
           ELSE
               RETURN LOWER(TRIM(p_court));
           END IF;

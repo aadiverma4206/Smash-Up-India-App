@@ -51,9 +51,9 @@ class PlayerPaymentDetailView extends StatelessWidget {
     final isTopup = typeUpper == 'TOPUP' || typeUpper == 'CREDIT';
 
     Color themeAccentColor = isRefund
-        ? const Color(0xFF00BFA5)
+        ? AppColors.primary
         : isTopup
-            ? const Color(0xFF00C853)
+            ? AppColors.primary
             : const Color(0xFFE53935);
 
     String amountPrefix = isRefund || isTopup ? '+ ' : '- ';
@@ -90,7 +90,7 @@ class PlayerPaymentDetailView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Transaction Receipt',
+              '🧾 Transaction Receipt',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: screenWidth < 360 ? 15 : 17,
@@ -120,8 +120,7 @@ class PlayerPaymentDetailView extends StatelessWidget {
                 color: Colors.redAccent.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.picture_as_pdf_rounded,
-                  color: Colors.redAccent, size: 18),
+              child: const Text('📄', style: TextStyle(fontSize: 14)),
             ),
             onPressed: () =>
                 PaymentReceiptPdfHelper.generateAndSharePdf(context, tx),
@@ -135,8 +134,7 @@ class PlayerPaymentDetailView extends StatelessWidget {
                 color: Colors.green.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.table_chart_rounded,
-                  color: Colors.green, size: 18),
+              child: const Text('📊', style: TextStyle(fontSize: 14)),
             ),
             onPressed: () =>
                 PaymentReceiptExcelHelper.generateAndExportExcel(context, tx),
@@ -282,12 +280,9 @@ class PlayerPaymentDetailView extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  isSuccess
-                      ? Icons.check_circle_rounded
-                      : Icons.error_outline_rounded,
-                  size: 13,
-                  color: isSuccess ? const Color(0xFF00C853) : Colors.redAccent,
+                Text(
+                  isSuccess ? '✅' : '❌',
+                  style: const TextStyle(fontSize: 12),
                 ),
                 const SizedBox(width: 5),
                 Text(
@@ -335,8 +330,7 @@ class PlayerPaymentDetailView extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.info_outline_rounded,
-                  color: AppColors.primary, size: 19),
+              const Text('💡', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -356,10 +350,10 @@ class PlayerPaymentDetailView extends StatelessWidget {
           ),
           const Divider(height: 20),
 
-          // 1. Kis liye pay kiya (Purpose)
+          // 1. Purpose
           _buildDetailTile(
             context,
-            icon: Icons.assignment_outlined,
+            emoji: '📋',
             iconColor: Colors.blueAccent,
             title: 'Payment For (Purpose)',
             subtitle: purpose,
@@ -368,12 +362,10 @@ class PlayerPaymentDetailView extends StatelessWidget {
 
           const SizedBox(height: 12),
 
-          // 2. Wallet vs Razorpay (Method)
+          // 2. Method
           _buildDetailTile(
             context,
-            icon: isWallet
-                ? Icons.account_balance_wallet_rounded
-                : Icons.credit_card_rounded,
+            emoji: isWallet ? '👛' : '💳',
             iconColor: isWallet ? const Color(0xFFE65100) : Colors.indigoAccent,
             title: 'Paid Via (Payment Method)',
             subtitle: isWallet
@@ -416,8 +408,7 @@ class PlayerPaymentDetailView extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.receipt_long_rounded,
-                  color: AppColors.primary, size: 19),
+              const Text('🧾', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -499,18 +490,8 @@ class PlayerPaymentDetailView extends StatelessWidget {
       BuildContext context, WalletTransactionModel tx, double maxWidth) {
     final isNarrow = maxWidth < 360;
 
-    final pdfButton = ElevatedButton.icon(
+    final pdfButton = ElevatedButton(
       onPressed: () => PaymentReceiptPdfHelper.generateAndSharePdf(context, tx),
-      icon: const Icon(Icons.picture_as_pdf_rounded,
-          color: Colors.white, size: 18),
-      label: const Text(
-        'PDF Receipt',
-        style: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-          fontSize: 13.5,
-        ),
-      ),
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.redAccent,
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
@@ -518,27 +499,47 @@ class PlayerPaymentDetailView extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
       ),
+      child: const Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text('📄', style: TextStyle(fontSize: 16)),
+          SizedBox(width: 6),
+          Text(
+            'PDF Receipt',
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 13.5,
+            ),
+          ),
+        ],
+      ),
     );
 
-    final excelButton = ElevatedButton.icon(
+    final excelButton = ElevatedButton(
       onPressed: () =>
           PaymentReceiptExcelHelper.generateAndExportExcel(context, tx),
-      icon:
-          const Icon(Icons.table_chart_rounded, color: Colors.white, size: 18),
-      label: const Text(
-        'Excel Export',
-        style: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-          fontSize: 13.5,
-        ),
-      ),
       style: ElevatedButton.styleFrom(
         backgroundColor: const Color(0xFF2E7D32),
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
+      ),
+      child: const Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text('📊', style: TextStyle(fontSize: 16)),
+          SizedBox(width: 6),
+          Text(
+            'Excel Export',
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 13.5,
+            ),
+          ),
+        ],
       ),
     );
 
@@ -563,7 +564,7 @@ class PlayerPaymentDetailView extends StatelessWidget {
 
   Widget _buildDetailTile(
     BuildContext context, {
-    required IconData icon,
+    required String emoji,
     required Color iconColor,
     required String title,
     required String subtitle,
@@ -582,7 +583,7 @@ class PlayerPaymentDetailView extends StatelessWidget {
             color: iconColor.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: iconColor, size: 18),
+          child: Text(emoji, style: const TextStyle(fontSize: 16)),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -685,8 +686,7 @@ class PlayerPaymentDetailView extends StatelessWidget {
         IconButton(
           constraints: const BoxConstraints(),
           padding: const EdgeInsets.all(6),
-          icon: const Icon(Icons.copy_rounded,
-              size: 17, color: AppColors.primary),
+          icon: const Text('📋', style: TextStyle(fontSize: 14)),
           onPressed: () {
             Clipboard.setData(ClipboardData(text: value));
             Get.snackbar(

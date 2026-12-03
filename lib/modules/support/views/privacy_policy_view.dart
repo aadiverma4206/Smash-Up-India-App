@@ -25,18 +25,33 @@ class PrivacyPolicyView extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.shield_outlined,
-                      color: AppColors.primary, size: 28),
+                  const Text('🛡️', style: TextStyle(fontSize: 24)),
                   const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text('Smash Up India Privacy Notice',
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Smash Up India Privacy Notice',
                           style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16)),
-                      Text('Your Privacy & Data Protection Commitment',
-                          style: TextStyle(fontSize: 11, color: Colors.grey)),
-                    ],
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: isDark
+                                ? AppColors.textPrimaryDark
+                                : const Color(0xFF0F172A),
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Your Privacy & Data Protection Commitment',
+                          style: TextStyle(fontSize: 11, color: Colors.grey),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

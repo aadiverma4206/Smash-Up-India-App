@@ -18,6 +18,7 @@ import '../../../core/widgets/app_shimmer.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/services/connectivity_service.dart';
 import '../../../core/errors/error_handler.dart';
+import '../../../core/config/env_config.dart';
 
 class PlayerHomeView extends StatefulWidget {
   const PlayerHomeView({super.key});
@@ -163,7 +164,7 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                                   : Colors.transparent,
                             ),
                             const SizedBox(height: 4),
-                            const Icon(Icons.apps_rounded, size: 22),
+                            const Text('🏟️', style: TextStyle(fontSize: 18)),
                           ],
                         ),
                       ),
@@ -182,7 +183,7 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                                   : Colors.transparent,
                             ),
                             const SizedBox(height: 4),
-                            const Icon(Icons.grid_view_rounded, size: 22),
+                            const Text('🏓', style: TextStyle(fontSize: 18)),
                           ],
                         ),
                       ),
@@ -201,7 +202,7 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                                   : Colors.transparent,
                             ),
                             const SizedBox(height: 4),
-                            const Icon(Icons.receipt_long_rounded, size: 22),
+                            const Text('💳', style: TextStyle(fontSize: 18)),
                           ],
                         ),
                       ),
@@ -220,7 +221,7 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                                   : Colors.transparent,
                             ),
                             const SizedBox(height: 4),
-                            const Icon(Icons.history_rounded, size: 22),
+                            const Text('📜', style: TextStyle(fontSize: 18)),
                           ],
                         ),
                       ),
@@ -273,6 +274,8 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                           _buildStatsSection(context),
                           const SizedBox(height: 16),
                           _buildWhatsAppCommunityBanner(context),
+                          const SizedBox(height: 18),
+                          _buildCourtLocationCard(context),
                           const SizedBox(height: 18),
                           _buildReferAdBanner(context),
                           const SizedBox(height: 24),
@@ -397,15 +400,17 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                   fontSize: 11),
               destinations: const [
                 NavigationRailDestination(
-                    icon: Icon(Icons.apps_rounded), label: Text('Arena')),
+                    icon: Text('🏟️', style: TextStyle(fontSize: 18)),
+                    label: Text('Arena')),
                 NavigationRailDestination(
-                    icon: Icon(Icons.grid_view_rounded),
+                    icon: Text('🏓', style: TextStyle(fontSize: 18)),
                     label: Text('My Matches')),
                 NavigationRailDestination(
-                    icon: Icon(Icons.receipt_long_rounded),
+                    icon: Text('💳', style: TextStyle(fontSize: 18)),
                     label: Text('Payments')),
                 NavigationRailDestination(
-                    icon: Icon(Icons.history_rounded), label: Text('History')),
+                    icon: Text('📜', style: TextStyle(fontSize: 18)),
+                    label: Text('History')),
               ],
             ),
           ),
@@ -786,8 +791,9 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) => Container(
             color: const Color(0xFF7E57C2),
-            child: const Icon(Icons.sports_soccer_rounded,
-                color: Colors.white, size: 20),
+            child: const Center(
+              child: Text('🏓', style: TextStyle(fontSize: 18)),
+            ),
           ),
         ),
       ),
@@ -837,10 +843,9 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                 ],
               ),
               child: const Center(
-                child: Icon(
-                  Icons.notifications_outlined,
-                  color: Colors.black87,
-                  size: 20,
+                child: Text(
+                  '🔔',
+                  style: TextStyle(fontSize: 18),
                 ),
               ),
             ),
@@ -912,19 +917,22 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
                       color: const Color(0xFFEDE7F6),
-                      child: const Icon(Icons.person_rounded,
-                          color: Color(0xFF7E57C2), size: 20),
+                      child: const Center(
+                        child: Text('👤', style: TextStyle(fontSize: 18)),
+                      ),
                     ),
                     errorWidget: (context, url, error) => Container(
                       color: const Color(0xFF7E57C2),
-                      child: const Icon(Icons.person_rounded,
-                          color: Colors.white, size: 20),
+                      child: const Center(
+                        child: Text('👤', style: TextStyle(fontSize: 18)),
+                      ),
                     ),
                   )
                 : Container(
                     color: const Color(0xFF7E57C2),
-                    child: const Icon(Icons.person_rounded,
-                        color: Colors.white, size: 20),
+                    child: const Center(
+                      child: Text('👤', style: TextStyle(fontSize: 18)),
+                    ),
                   ),
           ),
         ),
@@ -972,8 +980,7 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                     color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Icon(Icons.stadium_rounded,
-                      color: Colors.white, size: 22),
+                  child: const Text('🏟️', style: TextStyle(fontSize: 18)),
                 ),
                 const SizedBox(width: 10),
                 const Text(
@@ -995,17 +1002,17 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final actions = [
       {
-        'icon': Icons.stadium_rounded,
+        'emoji': '🏟️',
         'title': 'Book Pitch',
         'route': Routes.bookSlot,
       },
       {
-        'icon': Icons.stadium_outlined,
+        'emoji': '🏓',
         'title': 'Available Court',
         'route': Routes.courts,
       },
       {
-        'icon': Icons.account_balance_wallet_rounded,
+        'emoji': '💳',
         'title': 'Check Wallet',
         'route': '/wallet',
       },
@@ -1014,7 +1021,7 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: actions.map((item) {
-        final route = (item['route'] as String?) ?? '';
+        final route = (item['route'] as String) ?? '';
         return Expanded(
           child: Material(
             color: Colors.transparent,
@@ -1046,12 +1053,12 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                       decoration: BoxDecoration(
                         color: isDark
                             ? AppColors.darkInputBg
-                            : const Color(0xFFE8F8F0),
+                            : AppColors.lightBlueBg,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isDark
                               ? AppColors.darkBorder
-                              : const Color(0xFFA5D6A7),
+                              : AppColors.lightBlueBorder,
                           width: 1.2,
                         ),
                         boxShadow: [
@@ -1064,12 +1071,9 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                         ],
                       ),
                       child: Center(
-                        child: Icon(
-                          item['icon'] as IconData,
-                          color: isDark
-                              ? AppColors.primary
-                              : const Color(0xFF130722),
-                          size: 22,
+                        child: Text(
+                          item['emoji'] as String,
+                          style: const TextStyle(fontSize: 20),
                         ),
                       ),
                     ),
@@ -1146,7 +1150,7 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
           const SizedBox(height: 10),
         ],
         if (sum?.upcomingMatch != null) ...[
-          _buildHighlightCard(context, '⚽ UPCOMING MATCH', sum!.upcomingMatch!,
+          _buildHighlightCard(context, '🏓 UPCOMING MATCH', sum!.upcomingMatch!,
               AppColors.primary),
           const SizedBox(height: 10),
         ],
@@ -1257,11 +1261,7 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                   borderRadius: BorderRadius.circular(12),
                   child: const Padding(
                     padding: EdgeInsets.all(4.0),
-                    child: Icon(
-                      Icons.refresh_rounded,
-                      size: 16,
-                      color: AppColors.primary,
-                    ),
+                    child: Text('🔄', style: TextStyle(fontSize: 14)),
                   ),
                 ),
               ],
@@ -1357,7 +1357,7 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
               color: item.color.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(item.icon, size: 16, color: item.color),
+            child: const Text('📊', style: TextStyle(fontSize: 14)),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1411,8 +1411,7 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
   }
 
   Future<void> _openWhatsAppCommunity() async {
-    final Uri url =
-        Uri.parse('https://whatsapp.com/channel/0029Va9pWnD5Ejy6K369WH1C');
+    final Uri url = Uri.parse(EnvConfig.whatsAppCommunityUrl);
     try {
       final launched = await launchUrl(
         url,
@@ -1427,6 +1426,32 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
     } catch (e) {
       ErrorHandler.showErrorSnackBar(
           'Error', 'Could not open WhatsApp community link.');
+    }
+  }
+
+  Future<void> _openCourtLocationInMaps() async {
+    final Uri url = Uri.parse(EnvConfig.courtMapsDirectionUrl);
+    try {
+      final launched = await launchUrl(
+        url,
+        mode: LaunchMode.inAppBrowserView,
+      );
+      if (!launched) {
+        await launchUrl(
+          url,
+          mode: LaunchMode.externalApplication,
+        );
+      }
+    } catch (_) {
+      try {
+        await launchUrl(
+          url,
+          mode: LaunchMode.externalApplication,
+        );
+      } catch (e) {
+        ErrorHandler.showErrorSnackBar(
+            'Error', 'Could not open Google Maps navigation.');
+      }
     }
   }
 
@@ -1467,28 +1492,26 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
                     color: whatsappColor.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.groups_rounded,
-                    color: whatsappColor,
-                    size: 26,
-                  ),
+                  child: const Text('👥', style: TextStyle(fontSize: 22)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        runSpacing: 2,
                         children: [
                           Text(
                             'Join WhatsApp Community',
                             style: TextStyle(
                               color: context.textPrimary,
-                              fontSize: 14.5,
+                              fontSize: 14,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
@@ -1552,6 +1575,188 @@ class _PlayerHomeViewState extends State<PlayerHomeView> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildCourtLocationCard(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
+          width: 1.2,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.primary, width: 2),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 6,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: ClipOval(
+              child: Image.asset(
+                'assets/images/App_Logo/smash_up_india.png',
+                width: 56,
+                height: 56,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => const Center(
+                  child: Text('🏟️', style: TextStyle(fontSize: 28)),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Welcome to Smash Up India Turf',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
+              letterSpacing: 0.2,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Book courts, play matches & watch live CCTV replays at Raipur\'s premier sports venue.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.35,
+              color: isDark ? AppColors.textSecondaryDark : const Color(0xFF475569),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Address Card (loaded dynamically from .env)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color(0xFF1E293B)
+                  : const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isDark
+                    ? AppColors.darkBorder
+                    : const Color(0xFFE2E8F0),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                const Text('📍', style: TextStyle(fontSize: 18)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'VENUE LOCATION',
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        EnvConfig.courtAddress,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: isDark
+                              ? AppColors.textPrimaryDark
+                              : const Color(0xFF1E293B),
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.primary, Color(0xFF0284C7)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+                borderRadius: BorderRadius.circular(25),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.35),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                ),
+                onPressed: () => _openCourtLocationInMaps(),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('📍', style: TextStyle(fontSize: 18)),
+                    SizedBox(width: 8),
+                    Text(
+                      'Get Directions on Maps',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.3,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(width: 8),
+                    Icon(Icons.arrow_forward_rounded,
+                        size: 18, color: Colors.white),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

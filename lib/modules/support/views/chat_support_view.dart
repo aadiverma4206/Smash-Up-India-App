@@ -108,8 +108,7 @@ class _ChatSupportViewState extends State<ChatSupportView> {
             CircleAvatar(
               radius: 18,
               backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-              child: const Icon(Icons.support_agent_rounded,
-                  color: AppColors.primary, size: 20),
+              child: const Text('🎧', style: TextStyle(fontSize: 16)),
             ),
             const SizedBox(width: 10),
             Column(
@@ -278,8 +277,7 @@ class _ChatSupportViewState extends State<ChatSupportView> {
                     radius: 22,
                     backgroundColor: AppColors.primary,
                     child: IconButton(
-                      icon: const Icon(Icons.send_rounded,
-                          color: Colors.white, size: 18),
+                      icon: const Text('🚀', style: TextStyle(fontSize: 16)),
                       onPressed: () => _sendMessage(_messageController.text),
                     ),
                   ),

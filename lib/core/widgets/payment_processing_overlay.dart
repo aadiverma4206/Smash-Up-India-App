@@ -72,10 +72,8 @@ class PaymentProcessingOverlay extends StatelessWidget {
                           color: AppColors.primary.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
-                          Icons.shield_outlined,
-                          color: AppColors.primary,
-                          size: 28,
+                        child: const Center(
+                          child: Text('🛡️', style: TextStyle(fontSize: 24)),
                         ),
                       ),
                     ],

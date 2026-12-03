@@ -260,7 +260,8 @@ class PaymentReceiptPdfHelper {
                   isHighlight: true),
               _buildPdfRow('Transaction ID', _cleanText(tx.id)),
               if (tx.referenceId != null && tx.referenceId!.isNotEmpty)
-                _buildPdfRow('Reference / Order ID', _cleanText(tx.referenceId)),
+                _buildPdfRow(
+                    'Reference / Order ID', _cleanText(tx.referenceId)),
               if (tx.providerPaymentId != null &&
                   tx.providerPaymentId!.isNotEmpty)
                 _buildPdfRow(
@@ -414,14 +415,12 @@ class PaymentReceiptPdfHelper {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.darkCard
-                          : const Color(0xFFF8FAFC),
+                      color:
+                          isDark ? AppColors.darkCard : const Color(0xFFF8FAFC),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isDark
-                            ? Colors.white10
-                            : const Color(0xFFE2E8F0),
+                        color:
+                            isDark ? Colors.white10 : const Color(0xFFE2E8F0),
                       ),
                     ),
                     child: Row(
@@ -479,8 +478,7 @@ class PaymentReceiptPdfHelper {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary,
                             side: const BorderSide(color: AppColors.primary),
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 11),
+                            padding: const EdgeInsets.symmetric(vertical: 11),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -509,8 +507,7 @@ class PaymentReceiptPdfHelper {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             elevation: 0,
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 11),
+                            padding: const EdgeInsets.symmetric(vertical: 11),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),

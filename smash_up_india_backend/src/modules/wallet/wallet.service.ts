@@ -350,7 +350,7 @@ export class WalletService {
     ).toFixed(2);
     sendWalletUpdate(userId, { walletBalance: wallet.walletBalance, txId });
     sendUserNotification(userId, {
-      title: "⚽ Top-Up Successful",
+      title: "💰 Top-Up Successful",
       message: `₹${topupAmount} added to your wallet! New balance: ₹${wallet.walletBalance.toFixed(2)}`,
       type: "SUCCESS",
     });

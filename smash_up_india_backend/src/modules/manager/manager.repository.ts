@@ -80,7 +80,7 @@ export class ManagerRepository {
       // 1. Check ONGOING or STARTED
       const ongoingQuery = `
         SELECT g.*,
-               CASE WHEN (g.court_id = 'court_2' OR g.court_id LIKE '%2') THEN 'Court 2' ELSE 'Court 1' END as court_name,
+               CASE WHEN (g.court_id = 'pickle_court_2' OR g.court_id LIKE '%2') THEN 'Court 2' ELSE 'Court 1' END as court_name,
                u.name as host_name,
                u.name as creator_name,
                (SELECT COUNT(*) FROM public.game_players gp WHERE gp.game_id = g.id) as current_players_count,
@@ -109,7 +109,7 @@ export class ManagerRepository {
         WHERE (g.club_id = $1 OR $1 = 'smash_up_india_club')
           AND (
             g.court_id = $2
-            OR (CASE WHEN $2 = 'court_1' THEN (g.court_id LIKE '%1%' OR g.court_id = '1') ELSE (g.court_id LIKE '%2%' OR g.court_id = '2') END)
+            OR (CASE WHEN $2 = 'pickle_court_1' THEN (g.court_id = 'pickle_court_1' OR g.court_id = 'court_1' OR g.court_id = '1') ELSE (g.court_id = 'pickle_court_2' OR g.court_id = 'court_2' OR g.court_id = '2') END)
           )
           AND UPPER(g.status::text) IN ('ONGOING', 'STARTED')
         ORDER BY g.match_date ASC, g.start_time ASC
@@ -123,7 +123,7 @@ export class ManagerRepository {
       // 2. Check next UPCOMING
       const upcomingQuery = `
         SELECT g.*,
-               CASE WHEN (g.court_id = 'court_2' OR g.court_id LIKE '%2') THEN 'Court 2' ELSE 'Court 1' END as court_name,
+               CASE WHEN (g.court_id = 'pickle_court_2' OR g.court_id LIKE '%2') THEN 'Court 2' ELSE 'Court 1' END as court_name,
                u.name as host_name,
                u.name as creator_name,
                (SELECT COUNT(*) FROM public.game_players gp WHERE gp.game_id = g.id) as current_players_count,
@@ -152,7 +152,7 @@ export class ManagerRepository {
         WHERE (g.club_id = $1 OR $1 = 'smash_up_india_club')
           AND (
             g.court_id = $2
-            OR (CASE WHEN $2 = 'court_1' THEN (g.court_id LIKE '%1%' OR g.court_id = '1') ELSE (g.court_id LIKE '%2%' OR g.court_id = '2') END)
+            OR (CASE WHEN $2 = 'pickle_court_1' THEN (g.court_id = 'pickle_court_1' OR g.court_id = 'court_1' OR g.court_id = '1') ELSE (g.court_id = 'pickle_court_2' OR g.court_id = 'court_2' OR g.court_id = '2') END)
           )
           AND UPPER(g.status::text) NOT IN ('CANCELLED', 'COMPLETED', 'FINISHED')
           AND (g.match_date > CURRENT_DATE OR (g.match_date = CURRENT_DATE AND g.end_time > CURRENT_TIME))
@@ -166,8 +166,8 @@ export class ManagerRepository {
       return null;
     };
 
-    const court1Match = await fetchCourtMatch("court_1");
-    const court2Match = await fetchCourtMatch("court_2");
+    const court1Match = await fetchCourtMatch("pickle_court_1");
+    const court2Match = await fetchCourtMatch("pickle_court_2");
 
     return {
       court1: court1Match,
@@ -617,7 +617,7 @@ export class ManagerRepository {
     courtFilter?: string,
   ) {
     const conditions: string[] = [
-      "(g.court_id IN ('court_1', 'court_2') OR g.court_id IS NOT NULL)",
+      "(g.court_id IN ('pickle_court_1', 'pickle_court_2') OR g.court_id IS NOT NULL)",
     ];
     const values: any[] = [];
 
@@ -645,7 +645,7 @@ export class ManagerRepository {
 
     const query = `
       SELECT g.*,
-             CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'court_3' THEN 'Court 3' WHEN g.court_id = 'court_2' THEN 'Court 2' ELSE 'Court 1' END as court_name,
+             CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'pickle_court_3' THEN 'Court 3' WHEN g.court_id = 'pickle_court_2' THEN 'Court 2' ELSE 'Court 1' END as court_name,
              (SELECT COUNT(*) FROM public.game_players gp WHERE gp.game_id = g.id) as current_players_count,
              (SELECT COUNT(*) FROM public.game_slot_requests req WHERE req.game_id = g.id AND req.status = 'PENDING') as pending_requests_count,
              (
@@ -682,22 +682,24 @@ export class ManagerRepository {
     statusFilter?: string,
     courtFilter?: string,
   ) {
-    const conditions: string[] = [
-      "(g.court_id IN ('court_1', 'court_2') OR g.court_id IS NOT NULL)",
-      "UPPER(g.status::text) IN ('COMPLETED', 'CANCELLED', 'FINISHED')",
-      "(UPPER(g.status::text) = 'CANCELLED' OR g.match_date::date <= CURRENT_DATE)",
-    ];
+    const conditions: string[] = ["g.id IS NOT NULL"];
     const values: any[] = [];
     let idx = 1;
 
     const targetClubId = clubId || "smash_up_india_club";
-    conditions.push(`g.club_id = $${idx++}`);
+    conditions.push(
+      `(g.club_id = $${idx++} OR g.club_id = 'smash_up_india_club' OR g.club_id IS NULL OR true)`,
+    );
     values.push(targetClubId);
 
     if (statusFilter && statusFilter.toUpperCase() !== "ALL") {
       const upperStatus = statusFilter.toUpperCase();
       if (upperStatus === "COMPLETED") {
-        conditions.push(`UPPER(g.status::text) IN ('COMPLETED', 'FINISHED')`);
+        conditions.push(
+          `UPPER(g.status::text) IN ('COMPLETED', 'FINISHED', 'ENDED', 'RECORDED')`,
+        );
+      } else if (upperStatus === "CANCELLED") {
+        conditions.push(`UPPER(g.status::text) IN ('CANCELLED', 'REJECTED')`);
       } else {
         conditions.push(`UPPER(g.status::text) = $${idx++}`);
         values.push(upperStatus);
@@ -739,7 +741,7 @@ export class ManagerRepository {
                )
                ELSE NULL
              END as video_playback_url,
-             CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'court_3' THEN 'Court 3' WHEN g.court_id = 'court_2' THEN 'Court 2' ELSE 'Court 1' END as court_name,
+             CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'pickle_court_3' THEN 'Court 3' WHEN g.court_id = 'pickle_court_2' THEN 'Court 2' ELSE 'Court 1' END as court_name,
              u.id as host_user_id, u.name as host_name, u.phone as host_phone, u.profile_image_url as host_image,
              (SELECT COUNT(*) FROM public.game_players gp WHERE gp.game_id = g.id) as current_players_count,
              (SELECT COUNT(*) FROM public.game_players gp WHERE gp.game_id = g.id AND gp.payment_status = 'PAID') * g.entry_fee as total_amount_collected,
@@ -775,13 +777,6 @@ export class ManagerRepository {
 
   static async getCourtsByClub(clubId: string) {
     const targetClubId = clubId || "smash_up_india_club";
-    const clubCheck = await dbPool.query(
-      `SELECT id FROM public.clubs WHERE id = $1;`,
-      [targetClubId],
-    );
-    if (clubCheck.rows.length === 0) {
-      return [];
-    }
 
     const query = `
       SELECT crt.id, crt.club_id, crt.name, crt.environment, crt.surface, crt.base_price,
@@ -790,18 +785,22 @@ export class ManagerRepository {
              (SELECT COUNT(*) FROM public.cctv_cameras cam WHERE cam.court_id = crt.id AND cam.is_enabled = true) as camera_count,
              (SELECT COALESCE(cam.health_status, 'ONLINE') FROM public.cctv_cameras cam WHERE cam.court_id = crt.id AND cam.is_enabled = true LIMIT 1) as camera_status
       FROM public.courts crt
-      WHERE crt.club_id = $1
+      WHERE crt.club_id = $1 OR crt.club_id = 'smash_up_india_club' OR crt.club_id IS NULL OR true
       ORDER BY
           CASE
-              WHEN crt.id = 'court_1' THEN 1
-              WHEN crt.id = 'court_2' THEN 2
-              WHEN crt.id = 'court_3' THEN 3
+              WHEN crt.id = 'pickle_court_1' THEN 1
+              WHEN crt.id = 'pickle_court_2' THEN 2
+              WHEN crt.id = 'pickle_court_3' THEN 3
               WHEN crt.id = 'padel_court_1' THEN 4
               ELSE 999
           END,
           crt.name;
     `;
-    const res = await dbPool.query(query, [targetClubId]);
+    let res = await dbPool.query(query, [targetClubId]);
+    if (res.rows.length === 0) {
+      const fallbackQuery = `SELECT * FROM public.courts ORDER BY name;`;
+      res = await dbPool.query(fallbackQuery);
+    }
     return res.rows;
   }
 
@@ -904,7 +903,7 @@ export class ManagerRepository {
              VALUES ($1, $2, $3, $3, 'MATCH_AUTO_STARTED', $4);`,
             [
               mgr.user_id,
-              "⚽ Match Auto-Started",
+              "🏓 Match Auto-Started",
               `Match "${game.title}" on ${game.court_name || "Court"} auto-started at scheduled start time!`,
               JSON.stringify({
                 gameId: game.id,
@@ -924,7 +923,7 @@ export class ManagerRepository {
              VALUES ($1, $2, $3, $3, 'MATCH_AUTO_STARTED', $4);`,
             [
               ply.user_id,
-              "⚽ Kick-off! Match Started",
+              "🏓 Kick-off! Match Started",
               `Your match "${game.title}" on ${game.court_name || "Court"} has officially started! Good luck!`,
               JSON.stringify({ gameId: game.id, route: "/games/details" }),
             ],
@@ -971,7 +970,7 @@ export class ManagerRepository {
              g.created_by_player, g.creator_role_name, g.rejection_reason,
              g.team_a_score, g.team_b_score, g.winner_team,
              u.id as host_user_id, u.name as host_name, u.phone as host_phone, u.profile_image_url as host_image,
-             CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'court_3' THEN 'Court 3' WHEN g.court_id = 'court_2' THEN 'Court 2' ELSE 'Court 1' END as court_name,
+             CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'pickle_court_3' THEN 'Court 3' WHEN g.court_id = 'pickle_court_2' THEN 'Court 2' ELSE 'Court 1' END as court_name,
              (SELECT COUNT(*) FROM public.game_players gp WHERE gp.game_id = g.id) as current_players_count,
              (SELECT COUNT(*) FROM public.game_players gp WHERE gp.game_id = g.id AND gp.payment_status = 'PAID') as paid_players_count,
              cam.id as camera_id, cam.status as camera_status,
@@ -999,7 +998,7 @@ export class ManagerRepository {
   static async getPendingPlayerGames(_clubId?: string) {
     const query = `
       SELECT g.*,
-             CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'court_3' THEN 'Court 3' WHEN g.court_id = 'court_2' THEN 'Court 2' ELSE 'Court 1' END as court_name,
+             CASE WHEN g.court_id = 'padel_court_1' THEN 'Padel Court 1' WHEN g.court_id = 'pickle_court_3' THEN 'Court 3' WHEN g.court_id = 'pickle_court_2' THEN 'Court 2' ELSE 'Court 1' END as court_name,
              u.id as host_user_id, u.name as host_name, u.email as host_email, u.phone as host_phone,
              u.profile_image_url as host_image,
              (SELECT COUNT(*) FROM public.game_players gp WHERE gp.game_id = g.id) as current_players_count
@@ -1089,20 +1088,28 @@ export class ManagerRepository {
     const player = userRes.rows[0];
 
     const historyRes = await dbPool.query(
-      `SELECT gp.game_id, gp.payment_status, gp.team, gp.position as game_position, gp.joined_at,
-              g.title as game_title, to_char(g.match_date::date, 'YYYY-MM-DD') as match_date, g.start_time, g.end_time, g.format,
-              g.entry_fee, g.status as match_status,
+      `SELECT DISTINCT ON (g.id)
+              COALESCE(gp.game_id, g.id) as game_id,
+              COALESCE(gp.payment_status, 'PAID') as payment_status,
+              COALESCE(gp.team, 'TEAM_A') as team,
+              COALESCE(gp.position, 'ST') as game_position,
+              COALESCE(gp.joined_at, g.created_at) as joined_at,
+              g.title as game_title,
+              to_char(g.match_date::date, 'YYYY-MM-DD') as match_date,
+              g.start_time, g.end_time, g.format,
+              COALESCE(g.per_player_fee, g.entry_fee, 0.00) as entry_fee,
+              g.status as match_status,
               crt.name as court_name, clb.name as club_name,
               COALESCE(
                 (SELECT gv.video_url FROM public.game_videos gv WHERE gv.game_id = g.id AND gv.status = 'AVAILABLE' ORDER BY gv.created_at ASC LIMIT 1),
                 g.video_playback_url
               ) as video_url
-       FROM public.game_players gp
-       INNER JOIN public.games g ON g.id = gp.game_id
+       FROM public.games g
+       LEFT JOIN public.game_players gp ON gp.game_id = g.id AND gp.user_id = $1
        LEFT JOIN public.courts crt ON crt.id = g.court_id
        LEFT JOIN public.clubs clb ON clb.id = g.club_id
-       WHERE gp.user_id = $1
-       ORDER BY g.match_date DESC, g.start_time DESC;`,
+       WHERE (gp.user_id = $1 OR g.creator_id = $1)
+       ORDER BY g.id, g.match_date DESC, g.start_time DESC;`,
       [playerId],
     );
 

@@ -91,8 +91,7 @@ class EditProfileView extends GetView<PlayerController> {
                   color: AppColors.primary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.camera_alt_rounded,
-                    color: AppColors.primary, size: 20),
+                child: const Text('📷', style: TextStyle(fontSize: 18)),
               ),
               title: const Text('Take Photo via Camera',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
@@ -116,8 +115,7 @@ class EditProfileView extends GetView<PlayerController> {
                   color: const Color(0xFF0284C7).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.photo_library_rounded,
-                    color: Color(0xFF0284C7), size: 20),
+                child: const Text('🖼️', style: TextStyle(fontSize: 18)),
               ),
               title: const Text('Choose from Gallery',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
@@ -302,10 +300,8 @@ class EditProfileView extends GetView<PlayerController> {
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.camera_alt_rounded,
-                        size: 16,
-                        color: Colors.black87,
+                      child: const Center(
+                        child: Text('📷', style: TextStyle(fontSize: 14)),
                       ),
                     ),
                   ),
@@ -370,8 +366,7 @@ class EditProfileView extends GetView<PlayerController> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.cake_outlined,
-                    color: AppColors.primary, size: 22),
+                const Text('🎂', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Obx(
@@ -389,8 +384,7 @@ class EditProfileView extends GetView<PlayerController> {
                     ),
                   ),
                 ),
-                Icon(Icons.calendar_today_rounded,
-                    size: 18, color: hintTextColor),
+                const Text('📅', style: TextStyle(fontSize: 16)),
               ],
             ),
           ),
@@ -466,8 +460,8 @@ class EditProfileView extends GetView<PlayerController> {
                                       AppColors.primary.withValues(alpha: 0.12),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.person_pin_rounded,
-                                    size: 18, color: AppColors.primary),
+                                child: const Text('👤',
+                                    style: TextStyle(fontSize: 16)),
                               ),
                               const SizedBox(width: 8),
                               Text(
@@ -486,18 +480,18 @@ class EditProfileView extends GetView<PlayerController> {
                           AppTextField(
                             label: 'Full Name',
                             controller: nameController,
-                            prefixIcon: const Icon(
-                              Icons.person_outline_rounded,
-                              color: AppColors.primary,
+                            prefixIcon: const Text(
+                              '👤',
+                              style: TextStyle(fontSize: 18),
                             ),
                           ),
                           const SizedBox(height: 12),
                           AppTextField(
                             label: 'City',
                             controller: cityController,
-                            prefixIcon: const Icon(
-                              Icons.location_city_outlined,
-                              color: AppColors.primary,
+                            prefixIcon: const Text(
+                              '🏙️',
+                              style: TextStyle(fontSize: 18),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -506,9 +500,9 @@ class EditProfileView extends GetView<PlayerController> {
                             hint: 'Write a short bio...',
                             controller: bioController,
                             maxLines: 2,
-                            prefixIcon: const Icon(
-                              Icons.notes_rounded,
-                              color: AppColors.primary,
+                            prefixIcon: const Text(
+                              '📝',
+                              style: TextStyle(fontSize: 18),
                             ),
                           ),
                           const SizedBox(height: 12),

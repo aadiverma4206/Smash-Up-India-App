@@ -232,7 +232,7 @@ export const broadcastLiveMatchScore = (gameId: string, scoreData: any) => {
     io.to(`game:${gameId}`).emit(SOCKET_EVENTS.MATCH_SCORE_UPDATE, payload);
     io.emit(SOCKET_EVENTS.MATCH_LIVE_FEED, payload);
 
-    logger.info(`⚽ [Real-Time Score Broadcast] Game ${gameId}`);
+    logger.info(`🏓 [Real-Time Score Broadcast] Game ${gameId}`);
   } catch (err: any) {
     logger.error(
       `Failed to broadcast live match score for game ${gameId}:`,

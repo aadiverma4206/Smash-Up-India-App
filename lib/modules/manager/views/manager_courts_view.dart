@@ -4,7 +4,6 @@ import '../controllers/manager_dashboard_controller.dart';
 import '../controllers/manager_games_controller.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/skeleton_loader.dart';
-import '../../../core/widgets/empty_state.dart';
 import '../../../data/models/game_model.dart';
 import '../../../core/utils/app_date_utils.dart';
 
@@ -26,12 +25,12 @@ class ManagerCourtsView extends GetView<ManagerDashboardController> {
         ),
         title: Obx(() {
           if (controller.courts.isEmpty) {
-            return const Text('Court Matches');
+            return const Text('🏟️ Court Matches');
           }
           final selectedIndex = controller.selectedCourtIndex.value
               .clamp(0, controller.courts.length - 1);
           final courtName = controller.courts[selectedIndex].name;
-          return Text('$courtName Matches',
+          return Text('🏟️ $courtName Matches',
               style: const TextStyle(fontWeight: FontWeight.bold));
         }),
         actions: [
@@ -76,10 +75,31 @@ class ManagerCourtsView extends GetView<ManagerDashboardController> {
         }
 
         if (controller.courts.isEmpty) {
-          return const EmptyStateWidget(
-            title: 'No Courts Found',
-            subtitle: 'No court pitches are registered for this assigned club.',
-            icon: Icons.stadium_outlined,
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!controller.isLoading.value && controller.courts.isEmpty) {
+              controller.loadManagerData();
+            }
+          });
+          return const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                SkeletonContainer(
+                    width: double.infinity, height: 48, borderRadius: 12),
+                SizedBox(height: 16),
+                Row(
+                  children: [
+                    SkeletonContainer(width: 80, height: 32, borderRadius: 8),
+                    SizedBox(width: 8),
+                    SkeletonContainer(width: 80, height: 32, borderRadius: 8),
+                    SizedBox(width: 8),
+                    SkeletonContainer(width: 80, height: 32, borderRadius: 8),
+                  ],
+                ),
+                SizedBox(height: 20),
+                Expanded(child: SkeletonListLoader(count: 4)),
+              ],
+            ),
           );
         }
 
@@ -160,6 +180,74 @@ class ManagerCourtsView extends GetView<ManagerDashboardController> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    Obx(() {
+                      if (controller.courts.isEmpty)
+                        return const SizedBox.shrink();
+                      final currentIdx = controller.selectedCourtIndex.value;
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            child: Row(
+                              children: controller.courts
+                                  .asMap()
+                                  .entries
+                                  .map((entry) {
+                                final idx = entry.key;
+                                final court = entry.value;
+                                final isSelected = currentIdx == idx;
+                                final isPadel = court.id
+                                        .toLowerCase()
+                                        .contains('padel') ||
+                                    court.name.toLowerCase().contains('padel');
+                                final emoji = isPadel ? '🎾' : '🏓';
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8.0),
+                                  child: ChoiceChip(
+                                    avatar: Text(emoji,
+                                        style: const TextStyle(fontSize: 13)),
+                                    label: Text(
+                                      court.name,
+                                      style: TextStyle(
+                                        color: isSelected
+                                            ? Colors.white
+                                            : (isDark
+                                                ? AppColors.textPrimaryDark
+                                                : Colors.black87),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    selected: isSelected,
+                                    selectedColor: AppColors.primary,
+                                    backgroundColor:
+                                        Theme.of(context).cardColor,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                      side: BorderSide(
+                                        color: isSelected
+                                            ? AppColors.primary
+                                            : (isDark
+                                                ? AppColors.darkBorder
+                                                : const Color(0xFFE2E8F0)),
+                                      ),
+                                    ),
+                                    onSelected: (_) {
+                                      controller.selectCourt(idx);
+                                    },
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                      );
+                    }),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -582,7 +670,7 @@ class ManagerCourtsView extends GetView<ManagerDashboardController> {
           title: gameTitle,
           clubId: 'smash_up_india_club',
           clubName: 'Smash Up India Turf',
-          courtId: slot['court_id'] ?? slot['courtId'] ?? 'court_1',
+          courtId: slot['court_id'] ?? slot['courtId'] ?? 'pickle_court_1',
           courtName: courtName,
           matchDate: slot['match_date'] ?? DateTime.now().toIso8601String(),
           startTime: slot['startTime'] ?? slot['start_time'] ?? '18:30',

@@ -123,11 +123,7 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.calendar_month_rounded,
-                size: 16,
-                color: isDark ? Colors.white70 : const Color(0xFF1E293B),
-              ),
+              const Text('📅', style: TextStyle(fontSize: 14)),
               const SizedBox(width: 8),
               Text(
                 displayTitle,
@@ -188,13 +184,10 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
                     isDark ? AppColors.textSecondaryDark : Colors.grey.shade400,
                 fontSize: 13,
               ),
-              prefixIcon:
-                  const Icon(Icons.history_rounded, color: AppColors.primary),
+              prefixIcon: const Text('📜', style: TextStyle(fontSize: 18)),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
-                      icon: Icon(Icons.clear_rounded,
-                          size: 18,
-                          color: isDark ? Colors.white70 : Colors.black54),
+                      icon: const Text('❌', style: TextStyle(fontSize: 14)),
                       onPressed: () {
                         _searchController.clear();
                         controller.searchController.clear();
@@ -290,7 +283,7 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.wifi_off_rounded, size: 14, color: Colors.amber),
+                  Text('📡', style: TextStyle(fontSize: 12)),
                   SizedBox(width: 6),
                   Text(
                     'Offline Mode • Showing 3-day SQLite local history',
@@ -328,7 +321,7 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
           elevation: 0,
           actions: [
             IconButton(
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Text('🔄', style: TextStyle(fontSize: 18)),
               onPressed: () => controller.fetchHistory(isRefresh: true),
             ),
           ],
@@ -449,7 +442,7 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isCompleted
-              ? Colors.green.withValues(alpha: 0.4)
+              ? AppColors.primary.withValues(alpha: 0.4)
               : Colors.redAccent.withValues(alpha: 0.4),
           width: 1.2,
         ),
@@ -483,11 +476,7 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.access_time_rounded,
-                              size: 14,
-                              color: isCompleted
-                                  ? Colors.green
-                                  : Colors.redAccent),
+                          const Text('⏰', style: TextStyle(fontSize: 12)),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -588,7 +577,7 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: (isCompleted
-                                      ? Colors.green
+                                      ? AppColors.primary
                                       : Colors.redAccent)
                                   .withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
@@ -599,7 +588,7 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
                                     : game.status.toUpperCase(),
                                 style: TextStyle(
                                     color: isCompleted
-                                        ? Colors.green
+                                        ? AppColors.primary
                                         : Colors.redAccent,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 10)),
@@ -613,7 +602,7 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
                           CircleAvatar(
                             radius: 11,
                             backgroundColor:
-                                (isCompleted ? Colors.green : Colors.redAccent)
+                                (isCompleted ? AppColors.primary : Colors.redAccent)
                                     .withValues(alpha: 0.2),
                             child: Text(
                               game.title.isNotEmpty
@@ -621,7 +610,7 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
                                   : 'M',
                               style: TextStyle(
                                   color: isCompleted
-                                      ? Colors.green
+                                      ? AppColors.primary
                                       : Colors.redAccent,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 11),
@@ -652,7 +641,7 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: Colors.green.withValues(alpha: 0.12),
+                                color: AppColors.primary.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -660,7 +649,7 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
                                 style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.green),
+                                    color: AppColors.primary),
                               ),
                             )
                           else
@@ -710,13 +699,13 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
                           Row(
                             children: [
                               const Icon(Icons.currency_rupee_rounded,
-                                  size: 13, color: Colors.green),
+                                  size: 13, color: AppColors.primary),
                               Text(
                                 fee.toStringAsFixed(0),
                                 style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.green),
+                                    color: AppColors.primary),
                               ),
                               const SizedBox(width: 2),
                               const Text('Fee',

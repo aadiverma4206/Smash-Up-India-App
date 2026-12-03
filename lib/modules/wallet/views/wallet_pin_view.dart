@@ -53,8 +53,7 @@ class WalletPinView extends GetView<WalletController> {
               controller: pinController,
               obscureText: true,
               keyboardType: TextInputType.number,
-              prefixIcon: const Icon(Icons.lock_outline_rounded,
-                  color: AppColors.primary),
+              prefixIcon: const Text('🔒', style: TextStyle(fontSize: 18)),
             ),
             const SizedBox(height: 16),
             AppTextField(
@@ -63,8 +62,7 @@ class WalletPinView extends GetView<WalletController> {
               controller: confirmPinController,
               obscureText: true,
               keyboardType: TextInputType.number,
-              prefixIcon: const Icon(Icons.lock_outline_rounded,
-                  color: AppColors.primary),
+              prefixIcon: const Text('🔒', style: TextStyle(fontSize: 18)),
             ),
             const SizedBox(height: 28),
             Obx(

@@ -90,8 +90,7 @@ class _AddRosterPlayerViewState extends State<AddRosterPlayerView> {
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   ),
                   onPressed: () => Get.back(),
-                  icon: const Icon(Icons.check_rounded,
-                      size: 16, color: AppColors.primary),
+                  icon: const Text('✅', style: TextStyle(fontSize: 14)),
                   label: Text(
                     'Done (${addedUserIds.length})',
                     style: const TextStyle(
@@ -198,10 +197,9 @@ class _AddRosterPlayerViewState extends State<AddRosterPlayerView> {
                                 ? AppColors.textSecondaryDark
                                 : Colors.grey.shade500,
                           ),
-                          prefixIcon: const Icon(
-                            Icons.search_rounded,
-                            color: AppColors.primary,
-                            size: 22,
+                          prefixIcon: const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: Text('🔍', style: TextStyle(fontSize: 18)),
                           ),
                           suffixIcon: ValueListenableBuilder<TextEditingValue>(
                             valueListenable: searchController,
@@ -210,7 +208,8 @@ class _AddRosterPlayerViewState extends State<AddRosterPlayerView> {
                                 return const SizedBox.shrink();
                               }
                               return IconButton(
-                                icon: const Icon(Icons.clear_rounded, size: 20),
+                                icon: const Text('❌',
+                                    style: TextStyle(fontSize: 16)),
                                 onPressed: () {
                                   searchController.clear();
                                   controller.searchPlayersForHost('');
@@ -309,16 +308,9 @@ class _AddRosterPlayerViewState extends State<AddRosterPlayerView> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(
-                                hasAddedAny
-                                    ? Icons.check_circle_outline_rounded
-                                    : Icons.person_search_rounded,
-                                size: 60,
-                                color: hasAddedAny
-                                    ? AppColors.primary
-                                    : (isDark
-                                        ? Colors.grey.shade700
-                                        : Colors.grey.shade400),
+                              Text(
+                                hasAddedAny ? '✅' : '🔍',
+                                style: const TextStyle(fontSize: 48),
                               ),
                               const SizedBox(height: 16),
                               Text(
@@ -364,8 +356,8 @@ class _AddRosterPlayerViewState extends State<AddRosterPlayerView> {
                                         horizontal: 20, vertical: 11),
                                   ),
                                   onPressed: () => Get.back(),
-                                  icon:
-                                      const Icon(Icons.check_rounded, size: 18),
+                                  icon: const Text('✅',
+                                      style: TextStyle(fontSize: 16)),
                                   label: Text(
                                     'Done (${addedUserIds.length} Added)',
                                     style: const TextStyle(
@@ -635,8 +627,7 @@ class _AddRosterPlayerViewState extends State<AddRosterPlayerView> {
                         key: const ValueKey('add_button'),
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.add_rounded,
-                              size: 16, color: Colors.white),
+                          const Text('➕', style: TextStyle(fontSize: 14)),
                           const SizedBox(width: 4),
                           Text(
                             'Add to $teamTitle',

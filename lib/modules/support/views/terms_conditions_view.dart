@@ -25,18 +25,33 @@ class TermsConditionsView extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.article_outlined,
-                      color: AppColors.primary, size: 28),
+                  const Text('📜', style: TextStyle(fontSize: 24)),
                   const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text('Smash Up India Terms of Service',
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Smash Up India Terms of Service',
                           style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16)),
-                      Text('Last updated: May 2024 • Version 1.2',
-                          style: TextStyle(fontSize: 11, color: Colors.grey)),
-                    ],
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: isDark
+                                ? AppColors.textPrimaryDark
+                                : const Color(0xFF0F172A),
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Last updated: May 2024 • Version 1.2',
+                          style: TextStyle(fontSize: 11, color: Colors.grey),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

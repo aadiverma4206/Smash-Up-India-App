@@ -123,11 +123,14 @@ class _FaqViewState extends State<FaqView> {
                     onChanged: (val) => setState(() => _searchQuery = val),
                     decoration: InputDecoration(
                       hintText: 'Search questions, rules, payments...',
-                      prefixIcon: const Icon(Icons.search_rounded,
-                          color: AppColors.primary),
+                      prefixIcon: const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Text('🔍', style: TextStyle(fontSize: 16)),
+                      ),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.clear_rounded),
+                              icon: const Text('❌',
+                                  style: TextStyle(fontSize: 14)),
                               onPressed: () {
                                 _searchController.clear();
                                 setState(() => _searchQuery = '');
@@ -189,8 +192,7 @@ class _FaqViewState extends State<FaqView> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.search_off_rounded,
-                                size: 54, color: Colors.grey),
+                            const Text('🔍', style: TextStyle(fontSize: 48)),
                             const SizedBox(height: 12),
                             Text(
                               'No matching questions found',
@@ -239,8 +241,8 @@ class _FaqViewState extends State<FaqView> {
                                 color: AppColors.primary.withValues(alpha: 0.1),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.help_outline_rounded,
-                                  color: AppColors.primary, size: 20),
+                              child: const Text('❓',
+                                  style: TextStyle(fontSize: 16)),
                             ),
                             title: Text(
                               item['question']!,
@@ -286,8 +288,7 @@ class _FaqViewState extends State<FaqView> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.headset_mic_rounded,
-                      color: AppColors.primary),
+                  const Text('🎧', style: TextStyle(fontSize: 18)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

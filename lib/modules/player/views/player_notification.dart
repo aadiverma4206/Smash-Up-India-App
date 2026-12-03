@@ -426,7 +426,7 @@ class _PlayerNotificationViewState extends State<PlayerNotificationView> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: const [
-            Icon(Icons.delete_sweep_rounded, color: Colors.redAccent, size: 24),
+            Text('🗑️', style: TextStyle(fontSize: 20)),
             SizedBox(width: 8),
             Text('Delete Notifications?',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
@@ -482,7 +482,7 @@ class _PlayerNotificationViewState extends State<PlayerNotificationView> {
                 isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
             elevation: 2,
             leading: IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: const Text('❌', style: TextStyle(fontSize: 18)),
               onPressed: () => _controller.clearSelection(),
               tooltip: 'Cancel Selection',
             ),
@@ -498,17 +498,15 @@ class _PlayerNotificationViewState extends State<PlayerNotificationView> {
             ),
             actions: [
               IconButton(
-                icon: Icon(
-                  isAllSelected
-                      ? Icons.deselect_rounded
-                      : Icons.select_all_rounded,
-                  color: AppColors.primary,
+                icon: Text(
+                  isAllSelected ? '⬛' : '☑️',
+                  style: const TextStyle(fontSize: 18),
                 ),
                 onPressed: () => _controller.selectAll(visibleIds),
                 tooltip: isAllSelected ? 'Deselect All' : 'Select All',
               ),
               IconButton(
-                icon: const Icon(Icons.delete_rounded, color: Colors.redAccent),
+                icon: const Text('🗑️', style: TextStyle(fontSize: 18)),
                 onPressed: () => _showDeleteConfirmation(context, visibleIds),
                 tooltip: 'Delete Selected',
               ),
@@ -545,13 +543,7 @@ class _PlayerNotificationViewState extends State<PlayerNotificationView> {
                 alignment: Alignment.center,
                 children: [
                   IconButton(
-                    icon: Icon(
-                      Icons.notifications_none_rounded,
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : const Color(0xFF0F172A),
-                      size: 24,
-                    ),
+                    icon: const Text('🔔', style: TextStyle(fontSize: 18)),
                     tooltip: 'Notification Options',
                     onPressed: _showNotificationOptionsMenu,
                   ),
@@ -623,19 +615,17 @@ class _PlayerNotificationViewState extends State<PlayerNotificationView> {
                                 ? AppColors.textMutedDark
                                 : const Color(0xFF94A3B8),
                           ),
-                          prefixIcon: Icon(
-                            Icons.search_rounded,
-                            size: 20,
-                            color: isDark
-                                ? AppColors.textMutedDark
-                                : const Color(0xFF94A3B8),
+                          prefixIcon: const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: Text('🔍', style: TextStyle(fontSize: 16)),
                           ),
                           suffixIcon: Obx(() {
                             if (_searchQuery.value.isEmpty) {
                               return const SizedBox.shrink();
                             }
                             return IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 18),
+                              icon: const Text('❌',
+                                  style: TextStyle(fontSize: 14)),
                               onPressed: () {
                                 _searchController.clear();
                                 _searchQuery.value = '';
@@ -667,12 +657,8 @@ class _PlayerNotificationViewState extends State<PlayerNotificationView> {
                               : const Color(0xFFE2E8F0),
                         ),
                       ),
-                      child: Icon(
-                        Icons.tune_rounded,
-                        color: isDark
-                            ? AppColors.textPrimaryDark
-                            : const Color(0xFF0F172A),
-                        size: 20,
+                      child: const Center(
+                        child: Text('🎛️', style: TextStyle(fontSize: 18)),
                       ),
                     ),
                   ),
@@ -886,10 +872,18 @@ class _PlayerNotificationViewState extends State<PlayerNotificationView> {
                         color: isDark ? item.iconBgDark : item.iconBgLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
-                        item.icon,
-                        color: item.iconColor,
-                        size: 22,
+                      child: Center(
+                        child: Text(
+                          (item.title.toLowerCase().contains('padel') ||
+                                  item.subtitle.toLowerCase().contains('padel'))
+                              ? '🎾'
+                              : ((item.category == 'MATCH' ||
+                                      item.category == 'BOOKING' ||
+                                      item.category == 'PITCH')
+                                  ? '🏓'
+                                  : '🔔'),
+                          style: const TextStyle(fontSize: 18),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -1217,8 +1211,7 @@ class _PlayerNotificationViewState extends State<PlayerNotificationView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading:
-                  const Icon(Icons.done_all_rounded, color: AppColors.primary),
+              leading: const Text('✅', style: TextStyle(fontSize: 18)),
               title: const Text('Mark all as read'),
               onTap: () {
                 Get.back();
@@ -1226,7 +1219,7 @@ class _PlayerNotificationViewState extends State<PlayerNotificationView> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.refresh_rounded),
+              leading: const Text('🔄', style: TextStyle(fontSize: 18)),
               title: const Text('Refresh notifications'),
               onTap: () {
                 Get.back();
@@ -1235,8 +1228,7 @@ class _PlayerNotificationViewState extends State<PlayerNotificationView> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.notifications_active_rounded,
-                  color: AppColors.primary),
+              leading: const Text('🔔', style: TextStyle(fontSize: 18)),
               title: const Text('Test Notification Bar Alert'),
               subtitle: const Text('Send a test alert to phone status bar'),
               onTap: () async {

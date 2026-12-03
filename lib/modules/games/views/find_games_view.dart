@@ -252,20 +252,16 @@ class _FindGamesViewState extends State<FindGamesView> {
 
                             // Refresh Button
                             IconButton(
-                              icon: const Icon(Icons.refresh_rounded),
-                              color: progress > 0.5
-                                  ? (isDark
-                                      ? AppColors.textPrimaryDark
-                                      : Colors.black87)
-                                  : Colors.white,
+                              icon: const Text('🔄',
+                                  style: TextStyle(fontSize: 18)),
                               tooltip: 'Refresh Matches',
                               onPressed: controller.fetchGames,
                             ),
 
                             // Host / Create Game Button
                             IconButton(
-                              icon: const Icon(Icons.add_circle_rounded,
-                                  color: AppColors.primary, size: 28),
+                              icon: const Text('➕',
+                                  style: TextStyle(fontSize: 22)),
                               tooltip: 'Create Game',
                               onPressed: () async {
                                 final result =
@@ -409,8 +405,9 @@ class _FindGamesViewState extends State<FindGamesView> {
               errorBuilder: (context, error, stackTrace) => Container(
                 color:
                     isDark ? const Color(0xFF07120E) : const Color(0xFF1E1035),
-                child: const Icon(Icons.sports_soccer_rounded,
-                    color: Colors.white54, size: 40),
+                child: const Center(
+                  child: Text('🏓', style: TextStyle(fontSize: 32)),
+                ),
               ),
             ),
           ),
@@ -464,12 +461,14 @@ class _FindGamesViewState extends State<FindGamesView> {
             decoration: InputDecoration(
               hintText: 'Search by title, club or pitch...',
               hintStyle: TextStyle(color: context.textSecondary, fontSize: 13),
-              prefixIcon:
-                  const Icon(Icons.search_rounded, color: AppColors.primary),
+              prefixIcon: const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text('🔍', style: TextStyle(fontSize: 16)),
+              ),
               suffixIcon: Obx(
                 () => controller.searchQuery.value.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, size: 18),
+                        icon: const Text('❌', style: TextStyle(fontSize: 14)),
                         onPressed: () => controller.searchQuery.value = '',
                       )
                     : const SizedBox.shrink(),
@@ -505,7 +504,7 @@ class _FindGamesViewState extends State<FindGamesView> {
                   final currentSkill = controller.selectedSkill.value;
                   return _buildFilterChipDropdown<String>(
                     context: context,
-                    icon: Icons.star_rounded,
+                    emoji: '⭐',
                     label: currentSkill.isEmpty ? 'Skill Level' : currentSkill,
                     isSelected: currentSkill.isNotEmpty,
                     items: controller.skills.map((s) {
@@ -532,14 +531,11 @@ class _FindGamesViewState extends State<FindGamesView> {
                   final isSelected = privacy.isNotEmpty;
 
                   return FilterChip(
-                    avatar: Icon(
+                    avatar: Text(
                       privacy == 'PUBLIC'
-                          ? Icons.public_rounded
-                          : (privacy == 'PRIVATE'
-                              ? Icons.lock_rounded
-                              : Icons.tune_rounded),
-                      size: 16,
-                      color: isSelected ? Colors.white : AppColors.primary,
+                          ? '🌐'
+                          : (privacy == 'PRIVATE' ? '🔒' : '🎛️'),
+                      style: const TextStyle(fontSize: 14),
                     ),
                     label: Text(
                       privacy.isEmpty ? 'Privacy' : privacy,
@@ -585,8 +581,7 @@ class _FindGamesViewState extends State<FindGamesView> {
                   return Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: ActionChip(
-                      avatar: const Icon(Icons.clear_all_rounded,
-                          size: 16, color: AppColors.error),
+                      avatar: const Text('🧹', style: TextStyle(fontSize: 14)),
                       label: const Text(
                         'Reset',
                         style: TextStyle(
@@ -614,7 +609,7 @@ class _FindGamesViewState extends State<FindGamesView> {
 
   Widget _buildFilterChipDropdown<T>({
     required BuildContext context,
-    required IconData icon,
+    required String emoji,
     required String label,
     required bool isSelected,
     required List<DropdownMenuItem<T>> items,
@@ -632,8 +627,7 @@ class _FindGamesViewState extends State<FindGamesView> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon,
-              size: 16, color: isSelected ? Colors.white : AppColors.primary),
+          Text(emoji, style: const TextStyle(fontSize: 14)),
           const SizedBox(width: 6),
           DropdownButtonHideUnderline(
             child: DropdownButton<T>(
@@ -693,7 +687,7 @@ class _FindGamesViewState extends State<FindGamesView> {
                         borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: controller.resetFilters,
-                  icon: const Icon(Icons.restart_alt_rounded),
+                  icon: const Text('🔄', style: TextStyle(fontSize: 16)),
                   label: const Text('Reset Filters'),
                 ),
                 const SizedBox(width: 12),
@@ -705,7 +699,7 @@ class _FindGamesViewState extends State<FindGamesView> {
                         borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: () => Get.toNamed('/games/create'),
-                  icon: const Icon(Icons.add, color: Colors.white),
+                  icon: const Text('➕', style: TextStyle(fontSize: 16)),
                   label: const Text('Host 11v11 Match',
                       style: TextStyle(
                           color: Colors.white, fontWeight: FontWeight.bold)),
@@ -826,14 +820,9 @@ class _FindGamesViewState extends State<FindGamesView> {
                       ),
                       child: Row(
                         children: [
-                          Icon(
-                            game.createdByPlayer
-                                ? Icons.person_rounded
-                                : Icons.business_rounded,
-                            size: 12,
-                            color: game.createdByPlayer
-                                ? AppColors.primary
-                                : Colors.blue,
+                          Text(
+                            game.createdByPlayer ? '👤' : '🏟️',
+                            style: const TextStyle(fontSize: 12),
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -868,8 +857,7 @@ class _FindGamesViewState extends State<FindGamesView> {
                 // Pitch & Venue Row
                 Row(
                   children: [
-                    const Icon(Icons.location_on_rounded,
-                        size: 15, color: AppColors.primary),
+                    const Text('📍', style: TextStyle(fontSize: 12)),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
@@ -898,8 +886,7 @@ class _FindGamesViewState extends State<FindGamesView> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_month_rounded,
-                          size: 15, color: AppColors.primary),
+                      const Text('📅', style: TextStyle(fontSize: 12)),
                       const SizedBox(width: 6),
                       Text(
                         formattedDate,
@@ -915,8 +902,7 @@ class _FindGamesViewState extends State<FindGamesView> {
                         style: TextStyle(color: context.textSecondary),
                       ),
                       const SizedBox(width: 10),
-                      const Icon(Icons.access_time_rounded,
-                          size: 15, color: AppColors.primary),
+                      const Text('⏰', style: TextStyle(fontSize: 12)),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(

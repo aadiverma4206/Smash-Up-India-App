@@ -80,7 +80,8 @@ class CourtsController extends GetxController {
   // Chart & Hourly Availability State
   final Rx<DateTime> chartSelectedDate = DateTime.now().obs;
   final RxString chartDateFilter = 'TODAY'.obs; // 'TODAY', 'TOMORROW', 'CUSTOM'
-  final RxString chartCourtId = 'court_1'.obs; // 'court_1', 'court_2'
+  final RxString chartCourtId =
+      'pickle_court_1'.obs; // 'pickle_court_1', 'pickle_court_2'
   final RxList<Map<String, dynamic>> availabilityData =
       <Map<String, dynamic>>[].obs;
   final RxBool isScheduleLoading = false.obs;
@@ -111,33 +112,33 @@ class CourtsController extends GetxController {
       if (courts.isEmpty) {
         courts.assignAll([
           CourtModel(
-            id: 'court_1',
+            id: 'pickle_court_1',
             clubId: 'smash_up_india_club',
             clubName: 'Smash Up India',
-            name: 'Court 1',
-            surfaceType: '3G Turf',
+            name: 'Pickle Court 1',
+            surfaceType: 'Turf',
             basePricePerHour: 1200.0,
             status: 'AVAILABLE',
             city: 'Raipur',
             address: 'VIP Road, Raipur',
           ),
           CourtModel(
-            id: 'court_2',
+            id: 'pickle_court_2',
             clubId: 'smash_up_india_club',
             clubName: 'Smash Up India',
-            name: 'Court 2',
-            surfaceType: '3G Turf',
+            name: 'Pickle Court 2',
+            surfaceType: 'Turf',
             basePricePerHour: 1200.0,
             status: 'AVAILABLE',
             city: 'Raipur',
             address: 'VIP Road, Raipur',
           ),
           CourtModel(
-            id: 'court_3',
+            id: 'pickle_court_3',
             clubId: 'smash_up_india_club',
             clubName: 'Smash Up India',
-            name: 'Court 3',
-            surfaceType: '3G Turf',
+            name: 'Pickle Court 3',
+            surfaceType: 'Turf',
             basePricePerHour: 1200.0,
             status: 'AVAILABLE',
             city: 'Raipur',
@@ -148,7 +149,7 @@ class CourtsController extends GetxController {
             clubId: 'smash_up_india_club',
             clubName: 'Smash Up India',
             name: 'Padel Court 1',
-            surfaceType: '3G Turf',
+            surfaceType: 'Turf',
             basePricePerHour: 1200.0,
             status: 'AVAILABLE',
             city: 'Raipur',
