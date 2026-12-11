@@ -11,7 +11,6 @@ import '../../../data/models/login_request_model.dart';
 import '../../../data/models/register_model.dart';
 import '../../../data/models/user_model.dart';
 import '../../../app/routes/app_routes.dart';
-import '../../../core/config/env_config.dart';
 import '../../../core/utils/app_logger.dart';
 
 class AuthController extends GetxController {
@@ -178,9 +177,7 @@ class AuthController extends GetxController {
           response.user, response.accessToken, response.refreshToken);
       routeUserByRole(response.user.roleId);
     } on TimeoutException {
-      final host = Uri.tryParse(EnvConfig.baseUrl)?.host ?? EnvConfig.baseUrl;
-      final timeoutMsg =
-          'Server at $host did not respond. Check your connection or verify that the backend is running.';
+      const timeoutMsg = 'Something went wrong. Please try again later.';
       errorMessage.value = timeoutMsg;
       ErrorHandler.showErrorSnackBar('Connection Timeout', timeoutMsg);
     } catch (e) {
@@ -216,8 +213,7 @@ class AuthController extends GetxController {
       startOtpTimer();
       registrationStep.value = 2;
     } on TimeoutException {
-      const timeoutMsg =
-          'Registration Timed Out: Server took too long to respond (20s limit).';
+      const timeoutMsg = 'Something went wrong. Please try again later.';
       errorMessage.value = timeoutMsg;
       ErrorHandler.showErrorSnackBar('Timeout Error', timeoutMsg);
     } catch (e) {
@@ -247,8 +243,7 @@ class AuthController extends GetxController {
       regVerificationToken.value = token;
       registrationStep.value = 3;
     } on TimeoutException {
-      const timeoutMsg =
-          'OTP Verification Timed Out: Server took too long to respond (20s limit).';
+      const timeoutMsg = 'Something went wrong. Please try again later.';
       errorMessage.value = timeoutMsg;
       ErrorHandler.showErrorSnackBar('Timeout Error', timeoutMsg);
     } catch (e) {
@@ -283,8 +278,7 @@ class AuthController extends GetxController {
       registrationStep.value = 4;
       routeUserByRole(response.user.roleId);
     } on TimeoutException {
-      const timeoutMsg =
-          'Registration Timed Out: Server took too long to respond (20s limit).';
+      const timeoutMsg = 'Something went wrong. Please try again later.';
       errorMessage.value = timeoutMsg;
       ErrorHandler.showErrorSnackBar('Timeout Error', timeoutMsg);
     } catch (e) {
@@ -307,7 +301,7 @@ class AuthController extends GetxController {
       Get.toNamed('/forgot-verify');
     } on TimeoutException {
       ErrorHandler.showErrorSnackBar(
-          'Timeout Error', 'Request timed out after 20s.');
+          'Timeout Error', 'Something went wrong. Please try again later.');
     } catch (e) {
       ErrorHandler.showErrorSnackBar('Error', e);
     } finally {
@@ -325,7 +319,7 @@ class AuthController extends GetxController {
       Get.toNamed('/reset-password');
     } on TimeoutException {
       ErrorHandler.showErrorSnackBar(
-          'Timeout Error', 'Verification timed out after 20s.');
+          'Timeout Error', 'Something went wrong. Please try again later.');
     } catch (e) {
       ErrorHandler.showErrorSnackBar('OTP Verification Error', e);
     } finally {
@@ -344,7 +338,7 @@ class AuthController extends GetxController {
           'Password reset successfully. Please log in with your new password.');
     } on TimeoutException {
       ErrorHandler.showErrorSnackBar(
-          'Timeout Error', 'Reset password timed out after 20s.');
+          'Timeout Error', 'Something went wrong. Please try again later.');
     } catch (e) {
       ErrorHandler.showErrorSnackBar('Reset Error', e);
     } finally {

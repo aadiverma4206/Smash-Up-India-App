@@ -11,7 +11,7 @@ class ErrorHandler {
   /// Converts technical exceptions, HTTP codes, stack dumps & network logs
   /// into short, user-friendly, production-ready messages.
   static String getErrorMessage(dynamic error) {
-    if (error == null) return 'Something went wrong. Please try again.';
+    if (error == null) return 'Something went wrong. Please try again later.';
 
     String message;
 
@@ -27,11 +27,11 @@ class ErrorHandler {
       }
     } else if (error is SocketException ||
         error.toString().contains('SocketException')) {
-      return 'No internet connection.';
+      return 'Something went wrong. Please try again later.';
     } else if (error is TimeoutException) {
-      return 'No internet connection.';
+      return 'Something went wrong. Please try again later.';
     } else if (error is FormatException || error is TypeError) {
-      return 'Something went wrong. Please try again.';
+      return 'Something went wrong. Please try again later.';
     } else {
       final String raw = error.toString().trim();
       if (raw.startsWith('Exception: ')) {
@@ -47,7 +47,7 @@ class ErrorHandler {
     }
 
     if (message.isEmpty) {
-      return 'Something went wrong. Please try again.';
+      return 'Something went wrong. Please try again later.';
     }
 
     // Sanitize technical error strings, internal IP addresses, URLs, or network timeout logs
@@ -63,8 +63,11 @@ class ErrorHandler {
         lower.contains('check server connectivity') ||
         lower.contains('server took too long') ||
         lower.contains('timed out after') ||
-        lower.contains('no_internet')) {
-      return 'No internet connection.';
+        lower.contains('server at') ||
+        lower.contains('did not respond') ||
+        lower.contains('no_internet') ||
+        RegExp(r'\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b').hasMatch(message)) {
+      return 'Something went wrong. Please try again later.';
     }
 
     if (lower.contains('500') ||
@@ -76,7 +79,7 @@ class ErrorHandler {
         lower.contains('database error') ||
         lower.contains('pgerror') ||
         lower.contains('sqlstate')) {
-      return 'Server is busy. Please try again.';
+      return 'Something went wrong. Please try again later.';
     }
 
     // If message is too long (over 65 chars) or contains technical JSON / stack trace patterns, shorten it cleanly!
@@ -86,7 +89,7 @@ class ErrorHandler {
             message.contains('::') ||
             message.contains('at ') ||
             message.contains('null'))) {
-      return 'Something went wrong. Please try again.';
+      return 'Something went wrong. Please try again later.';
     }
 
     return message;

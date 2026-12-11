@@ -8,7 +8,7 @@ class ErrorMapper {
         err.type == DioExceptionType.sendTimeout ||
         err.type == DioExceptionType.receiveTimeout) {
       return NetworkException(
-        'No internet connection. Please check your network connection.',
+        'Something went wrong. Please try again later.',
         code: 'TIMEOUT',
       );
     }
@@ -16,7 +16,7 @@ class ErrorMapper {
     if (err.type == DioExceptionType.connectionError ||
         err.type == DioExceptionType.badCertificate) {
       return NetworkException(
-        'Unable to connect to server. Please check your internet connection.',
+        'Something went wrong. Please try again later.',
         code: 'NO_INTERNET',
       );
     }
@@ -31,7 +31,7 @@ class ErrorMapper {
     if (err.error is SocketException ||
         err.error.toString().contains('SocketException')) {
       return NetworkException(
-        'No internet connection. Please check your network connection.',
+        'Something went wrong. Please try again later.',
         code: 'NO_INTERNET',
       );
     }
