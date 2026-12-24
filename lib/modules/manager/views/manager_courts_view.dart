@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/manager_dashboard_controller.dart';
 import '../controllers/manager_games_controller.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/skeleton_loader.dart';
 import '../../../data/models/game_model.dart';
 import '../../../core/utils/app_date_utils.dart';
@@ -18,20 +19,22 @@ class ManagerCourtsView extends GetView<ManagerDashboardController> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Get.back(),
-        ),
-        title: Obx(() {
+      appBar: AppAppBar(
+        centerTitle: false,
+        titleWidget: Obx(() {
           if (controller.courts.isEmpty) {
-            return const Text('🏟️ Court Matches');
+            return const Text(
+              'Court Matches',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            );
           }
           final selectedIndex = controller.selectedCourtIndex.value
               .clamp(0, controller.courts.length - 1);
           final courtName = controller.courts[selectedIndex].name;
-          return Text('🏟️ $courtName Matches',
-              style: const TextStyle(fontWeight: FontWeight.bold));
+          return Text(
+            '$courtName Matches',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          );
         }),
         actions: [
           IconButton(
@@ -181,8 +184,9 @@ class ManagerCourtsView extends GetView<ManagerDashboardController> {
                     ),
                     const SizedBox(height: 16),
                     Obx(() {
-                      if (controller.courts.isEmpty)
+                      if (controller.courts.isEmpty) {
                         return const SizedBox.shrink();
+                      }
                       final currentIdx = controller.selectedCourtIndex.value;
 
                       return Column(
@@ -561,7 +565,7 @@ class ManagerCourtsView extends GetView<ManagerDashboardController> {
                             ),
                             children: [
                               TextSpan(
-                                text: ' • Smash Up India Turf',
+                                text: ' • Smash Up India Court',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.normal,
@@ -669,7 +673,7 @@ class ManagerCourtsView extends GetView<ManagerDashboardController> {
           id: gameId,
           title: gameTitle,
           clubId: 'smash_up_india_club',
-          clubName: 'Smash Up India Turf',
+          clubName: 'Smash Up India Court',
           courtId: slot['court_id'] ?? slot['courtId'] ?? 'pickle_court_1',
           courtName: courtName,
           matchDate: slot['match_date'] ?? DateTime.now().toIso8601String(),

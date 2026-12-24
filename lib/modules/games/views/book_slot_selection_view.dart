@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hugeicons/hugeicons.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
-import '../../../core/responsive/responsive_builder.dart';
+import '../../../core/config/env_config.dart';
 import '../../../core/widgets/app_shimmer.dart';
 import '../../../data/models/court_model.dart';
 import '../controllers/create_game_controller.dart';
@@ -16,6 +18,7 @@ class BookSlotSelectionView extends StatefulWidget {
 
 class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
   late final CreateGameController controller;
+  bool _isDescriptionExpanded = false;
 
   @override
   void initState() {
@@ -28,450 +31,585 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
     controller.fetchFreshCourtsForBooking();
   }
 
+  Future<void> _openMaps() async {
+    final Uri url = Uri.parse(EnvConfig.courtMapsDirectionUrl);
+    try {
+      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+        await launchUrl(url, mode: LaunchMode.platformDefault);
+      }
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final homeHeaderImagePath = isDark
-        ? 'assets/images/Home_page/dark.png'
-        : 'assets/images/Home_page/light.png';
+    const tealColor = Color(0xFF00A88F);
+
+    final heroCoverImage = isDark
+        ? 'assets/images/Home_page/dark.webp'
+        : 'assets/images/Home_page/light.webp';
+
+    final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            // Top Hero Banner Header with Home Page Image & Back Button
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius:
-                      const BorderRadius.vertical(bottom: Radius.circular(24)),
-                  child: SizedBox(
-                    height: 160,
-                    width: double.infinity,
-                    child: Image.asset(
-                      homeHeaderImagePath,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          slivers: [
+            // 1. COLLAPSIBLE TOP HERO SLIVER APP BAR
+            SliverAppBar(
+              expandedHeight: 220,
+              pinned: true,
+              elevation: 0,
+              backgroundColor: isDark
+                  ? const Color(0xFF0F172A)
+                  : Theme.of(context).scaffoldBackgroundColor,
+              leading: IconButton(
+                icon: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.arrow_back,
+                      color: Colors.white, size: 20),
+                ),
+                onPressed: () => Get.back(),
+              ),
+              actions: [
+                IconButton(
+                  icon: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.35),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.share_outlined,
+                        color: Colors.white, size: 18),
+                  ),
+                  onPressed: () {
+                    Get.snackbar(
+                        'Share Venue', 'Venue details copied to clipboard!',
+                        snackPosition: SnackPosition.BOTTOM,
+                        backgroundColor: tealColor,
+                        colorText: Colors.white);
+                  },
+                ),
+                const SizedBox(width: 8),
+              ],
+              flexibleSpace: FlexibleSpaceBar(
+                titlePadding: const EdgeInsets.only(left: 56, bottom: 14),
+                title: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isCollapsed = constraints.maxHeight <=
+                        kToolbarHeight +
+                            MediaQuery.of(context).padding.top +
+                            10;
+                    return isCollapsed
+                        ? Text(
+                            'Smash Up India | Raipur',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFF0F172A),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          )
+                        : const SizedBox.shrink();
+                  },
+                ),
+                background: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      heroCoverImage,
                       width: double.infinity,
-                      height: 160,
+                      height: 220,
                       fit: BoxFit.cover,
                       alignment: Alignment.center,
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: isDark
-                            ? const Color(0xFF07120E)
-                            : const Color(0xFF1E1035),
+                            ? const Color(0xFF0F172A)
+                            : const Color(0xFF02473D),
                       ),
                     ),
-                  ),
-                ),
-                ClipRRect(
-                  borderRadius:
-                      const BorderRadius.vertical(bottom: Radius.circular(24)),
-                  child: Container(
-                    height: 160,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.black.withValues(alpha: 0.60),
-                          Colors.black.withValues(alpha: 0.25),
-                          Colors.transparent,
-                        ],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.black.withValues(alpha: 0.60),
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.40),
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                Positioned(
-                  top: MediaQuery.of(context).padding.top + 8,
-                  left: 12,
-                  right: 16,
-                  child: Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_back_rounded,
-                            color: Colors.white, size: 24),
-                        onPressed: () => Get.back(),
-                      ),
-                      const SizedBox(width: 4),
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                              color: const Color(0xFF7E57C2), width: 1.2),
-                        ),
-                        child: ClipOval(
-                          child: Image.asset(
-                            'assets/images/App_Logo/smash_up_india.png',
-                            width: 34,
-                            height: 34,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(
-                              color: AppColors.primary,
-                              child: const Center(
-                                child:
-                                    Text('🏓', style: TextStyle(fontSize: 16)),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      const Text(
-                        'Smash Up India',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            // Scrollable Content
-            Expanded(
-              child: ResponsiveBuilder(
-                builder: (context, deviceType) {
-                  final isTabletOrDesktop = deviceType == DeviceType.desktop ||
-                      deviceType == DeviceType.tablet;
-                  final isLandscape = MediaQuery.of(context).orientation ==
-                      Orientation.landscape;
-                  final maxContainerWidth = (isTabletOrDesktop || isLandscape)
-                      ? 680.0
-                      : double.infinity;
-
-                  return Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: maxContainerWidth),
-                      child: SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
+                    // Bottom Left: "H Exclusive" Yellow Tag
+                    Positioned(
+                      bottom: 12,
+                      left: 14,
+                      child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEAB308),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            Text('H',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 12,
+                                    color: Color(0xFF0F172A))),
+                            SizedBox(width: 4),
                             Text(
-                              'Book a Slot',
+                              'Exclusive',
                               style: TextStyle(
-                                fontSize: 18,
+                                fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: context.textPrimary,
+                                color: Color(0xFF0F172A),
                               ),
                             ),
-                            const SizedBox(height: 16),
-
-                            // Separate Sections for Pickleball & Padel Courts
-                            _buildCourtSections(context, controller),
-
-                            const SizedBox(height: 30),
                           ],
                         ),
                       ),
                     ),
-                  );
-                },
+                    // Bottom Right: Image Counter Badge ("1/7")
+                    Positioned(
+                      bottom: 12,
+                      right: 14,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.65),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Text(
+                          '1/7',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // 2. MAIN SCROLLABLE CONTENT SLIVER
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 2. VENUE TITLE & RATING & OFFER BAR
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Smash Up India | Raipur',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: context.textPrimary,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF1E293B)
+                                    : const Color(0xFF0F172A),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: const [
+                                  Text('4.8',
+                                      style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12)),
+                                  SizedBox(width: 3),
+                                  Icon(Icons.star_rounded,
+                                      color: Color(0xFFEAB308), size: 14),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: const [
+                                HugeIcon(
+                                  icon: HugeIcons.strokeRoundedTrophy,
+                                  color: AppColors.primary,
+                                  size: 18,
+                                ),
+                                SizedBox(width: 8),
+                                HugeIcon(
+                                  icon: HugeIcons.strokeRoundedTrophy,
+                                  color: AppColors.primary,
+                                  size: 18,
+                                ),
+                                SizedBox(width: 8),
+                                Text(
+                                  '+ 1',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: tealColor.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                        color: tealColor.withValues(alpha: 0.5),
+                                        style: BorderStyle.solid,
+                                        width: 1),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: const [
+                                      Text('%',
+                                          style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.bold,
+                                              color: tealColor)),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        '10% OFF',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: tealColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                const Text(
+                                  'Equipment Rental',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: tealColor,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const Divider(height: 24, thickness: 1),
+
+                  // 3. "BOOK A SLOT" SECTION WITH 3D SKELETON LOADING
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Book a Slot',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: context.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        _buildBookSlotGrid(context, controller, tealColor),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // 4. "DESCRIPTION" SECTION
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Description',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: context.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        RichText(
+                          text: TextSpan(
+                            style: TextStyle(
+                              fontSize: 13,
+                              height: 1.45,
+                              color: context.textSecondary,
+                            ),
+                            children: [
+                              TextSpan(
+                                text: _isDescriptionExpanded
+                                    ? 'Smash Up India, Raipur\'s premier Smash Up India venue for players of all skill levels. Designed for players who value performance and comfort with professional lighting, FIFA standard turf quality, and dedicated spectator areas.'
+                                    : 'Smash Up India, Raipur\'s premier Smash Up India venue for players of all skill levels. Designed for players who value performance and comfort..',
+                              ),
+                              WidgetSpan(
+                                child: GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      _isDescriptionExpanded =
+                                          !_isDescriptionExpanded;
+                                    });
+                                  },
+                                  child: Text(
+                                    _isDescriptionExpanded
+                                        ? ' Show Less'
+                                        : ' See All',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: tealColor,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // 5. "AMENITIES" SECTION
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Amenities',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: context.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 16,
+                          runSpacing: 12,
+                          children: [
+                            _buildAmenityItem(
+                                context,
+                                HugeIcons.strokeRoundedLocation01,
+                                'Artificial Court'),
+                            _buildAmenityItem(
+                                context,
+                                HugeIcons.strokeRoundedDroplet,
+                                'Drinking Water'),
+                            _buildAmenityItem(context,
+                                HugeIcons.strokeRoundedCar01, 'Parking'),
+                            _buildAmenityItem(context,
+                                HugeIcons.strokeRoundedBath, 'Washroom'),
+                            _buildAmenityItem(
+                                context,
+                                HugeIcons.strokeRoundedCalendar01,
+                                'Corporate Events'),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // 6. "ADDRESS" SECTION WITH MAP PREVIEW
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Address',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: context.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'MSB Educational Institute Raipur, Moudhapara, Raipur, Chhattisgarh',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  height: 1.4,
+                                  color: context.textSecondary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            _MapThumbnailWidget(onTap: _openMaps),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  // 7. FOOTER POLICY & CONTACT US SECTION
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 20),
+                    color: isDark
+                        ? const Color(0xFF0F172A)
+                        : const Color(0xFFF8FAFC),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            GestureDetector(
+                              onTap: () => Get.toNamed(Routes.termsConditions),
+                              child: const Text(
+                                'Cancellation Policy',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: tealColor,
+                                ),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () => Get.toNamed(Routes.termsConditions),
+                              child: const Text(
+                                'Reschedule Policy',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: tealColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: () => Get.toNamed(Routes.callSupport),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(
+                                  color: tealColor, width: 1.2),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: const Text(
+                              'Have a Question? Contact Us',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: tealColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: bottomInset + 20),
+                ],
               ),
             ),
           ],
         ),
+      );
+  }
+
+  Widget _buildAmenityItem(
+      BuildContext context, dynamic iconData, String label) {
+    return SizedBox(
+      width: (MediaQuery.of(context).size.width - 48) / 2,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: const Color(0xFF00A88F).withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: HugeIcon(
+              icon: iconData,
+              color: const Color(0xFF00A88F),
+              size: 16,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: context.textPrimary,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildCourtSections(
-      BuildContext context, CreateGameController controller) {
-    return Obx(() {
-      if (controller.isLoadingCourts.value) {
-        return _build3DSkeletonLoader(context);
-      }
-
-      final pickleCourtsFromApi = controller.availableCourts
-          .where((c) =>
-              !c.name.toLowerCase().contains('padel') &&
-              !c.id.toLowerCase().contains('padel'))
-          .toList();
-
-      final padelCourtsFromApi = controller.availableCourts
-          .where((c) =>
-              c.name.toLowerCase().contains('padel') ||
-              c.id.toLowerCase().contains('padel'))
-          .toList();
-
-      final defaultPickle = [
-        CourtModel(
-          id: 'pickle_court_1',
-          clubId: 'smash_up_india_club',
-          clubName: 'Smash Up India',
-          name: 'Pickle Court 1',
-          surfaceType: 'Turf',
-          basePricePerHour: 1200.0,
-          status: 'AVAILABLE',
-          city: 'Raipur',
-          address: 'VIP Road, Raipur',
-        ),
-        CourtModel(
-          id: 'pickle_court_2',
-          clubId: 'smash_up_india_club',
-          clubName: 'Smash Up India',
-          name: 'Pickle Court 2',
-          surfaceType: 'Turf',
-          basePricePerHour: 1200.0,
-          status: 'AVAILABLE',
-          city: 'Raipur',
-          address: 'VIP Road, Raipur',
-        ),
-        CourtModel(
-          id: 'pickle_court_3',
-          clubId: 'smash_up_india_club',
-          clubName: 'Smash Up India',
-          name: 'Pickle Court 3',
-          surfaceType: 'Turf',
-          basePricePerHour: 1200.0,
-          status: 'AVAILABLE',
-          city: 'Raipur',
-          address: 'VIP Road, Raipur',
-        ),
-      ];
-
-      final defaultPadel = [
-        CourtModel(
-          id: 'padel_court_1',
-          clubId: 'smash_up_india_club',
-          clubName: 'Smash Up India',
-          name: 'Padel Court 1',
-          surfaceType: 'Turf',
-          basePricePerHour: 1200.0,
-          status: 'AVAILABLE',
-          city: 'Raipur',
-          address: 'VIP Road, Raipur',
-        ),
-      ];
-
-      final activePickle = pickleCourtsFromApi.isNotEmpty
-          ? pickleCourtsFromApi
-          : defaultPickle;
-      final activePadel =
-          padelCourtsFromApi.isNotEmpty ? padelCourtsFromApi : defaultPadel;
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 1. PICKLEBALL COURTS SECTION
-          _buildSectionHeader(
-            context,
-            emoji: '🏓',
-            title: 'Pickleball Courts',
-            badgeText: '${activePickle.length} Courts',
-          ),
-          const SizedBox(height: 12),
-          _buildCourtGrid(context, controller, sport: 'Pickle', courts: activePickle),
-
-          const SizedBox(height: 24),
-
-          // 2. PADEL COURTS SECTION
-          _buildSectionHeader(
-            context,
-            emoji: '🎾',
-            title: 'Padel Courts',
-            badgeText: '${activePadel.length} Courts',
-          ),
-          const SizedBox(height: 12),
-          _buildCourtGrid(context, controller, sport: 'Padel', courts: activePadel),
-        ],
-      );
-    });
-  }
-
-  Widget _build3DSkeletonLoader(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Section Header Skeleton 1
-        const Row(
-          children: [
-            AppShimmer(width: 24, height: 24, shape: BoxShape.circle),
-            SizedBox(width: 8),
-            AppShimmer(width: 140, height: 20, borderRadius: 6),
-            SizedBox(width: 8),
-            AppShimmer(width: 60, height: 18, borderRadius: 10),
-          ],
-        ),
-        const SizedBox(height: 12),
-        // Grid 3D Court Cards Skeleton 1
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final double cardWidth = (constraints.maxWidth - 12) / 2;
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: List.generate(
-                3,
-                (index) => SizedBox(
-                  width: cardWidth,
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? AppColors.darkBorder
-                            : const Color(0xFFE2E8F0),
-                        width: 1.2,
-                      ),
-                    ),
-                    child: const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppShimmer(
-                            width: 110,
-                            height: 16,
-                            borderRadius: 6,
-                            enable3D: true),
-                        SizedBox(height: 8),
-                        AppShimmer(
-                            width: 70,
-                            height: 12,
-                            borderRadius: 4,
-                            enable3D: true),
-                        SizedBox(height: 14),
-                        AppShimmer(
-                            width: double.infinity,
-                            height: 32,
-                            borderRadius: 10,
-                            enable3D: true),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-
-        const SizedBox(height: 24),
-
-        // Section Header Skeleton 2
-        const Row(
-          children: [
-            AppShimmer(width: 24, height: 24, shape: BoxShape.circle),
-            SizedBox(width: 8),
-            AppShimmer(width: 120, height: 20, borderRadius: 6),
-            SizedBox(width: 8),
-            AppShimmer(width: 60, height: 18, borderRadius: 10),
-          ],
-        ),
-        const SizedBox(height: 12),
-        // Grid 3D Court Cards Skeleton 2
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final double cardWidth = (constraints.maxWidth - 12) / 2;
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: List.generate(
-                1,
-                (index) => SizedBox(
-                  width: cardWidth,
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? AppColors.darkBorder
-                            : const Color(0xFFE2E8F0),
-                        width: 1.2,
-                      ),
-                    ),
-                    child: const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppShimmer(
-                            width: 110,
-                            height: 16,
-                            borderRadius: 6,
-                            enable3D: true),
-                        SizedBox(height: 8),
-                        AppShimmer(
-                            width: 70,
-                            height: 12,
-                            borderRadius: 4,
-                            enable3D: true),
-                        SizedBox(height: 14),
-                        AppShimmer(
-                            width: double.infinity,
-                            height: 32,
-                            borderRadius: 10,
-                            enable3D: true),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSectionHeader(
-    BuildContext context, {
-    required String emoji,
-    required String title,
-    required String badgeText,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Row(
-      children: [
-        Text(emoji, style: const TextStyle(fontSize: 20)),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            badgeText,
-            style: const TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primary,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCourtGrid(
-    BuildContext context,
-    CreateGameController controller, {
-    required String sport,
-    required List<CourtModel> courts,
-  }) {
+  Widget _buildBookSlot3DSkeleton(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final double cardWidth = (constraints.maxWidth - 12) / 2;
@@ -479,45 +617,156 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
         return Wrap(
           spacing: 12,
           runSpacing: 12,
-          children: courts.map((court) {
+          children: List.generate(4, (index) {
             return SizedBox(
               width: cardWidth,
-              child: _buildCourtGridCard(
-                context,
-                controller,
-                sport: sport,
-                court: court,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFE2E8F0),
+                    width: 1.2,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppShimmer(
+                            width: cardWidth * 0.8,
+                            height: 16,
+                            borderRadius: 6,
+                            enable3D: true,
+                          ),
+                          const SizedBox(height: 8),
+                          AppShimmer(
+                            width: cardWidth * 0.5,
+                            height: 12,
+                            borderRadius: 4,
+                            enable3D: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                    AppShimmer(
+                      width: double.infinity,
+                      height: 38,
+                      borderRadius: 10,
+                      enable3D: true,
+                    ),
+                  ],
+                ),
               ),
             );
-          }).toList(),
+          }),
         );
       },
     );
   }
 
-  Widget _buildCourtGridCard(
+  Widget _buildBookSlotGrid(
+    BuildContext context,
+    CreateGameController controller,
+    Color tealColor,
+  ) {
+    return Obx(() {
+      if (controller.isLoadingCourts.value) {
+        return _buildBookSlot3DSkeleton(context);
+      }
+
+      final List<Map<String, dynamic>> defaultSlots = [
+        {
+          'name': 'Pickle Court 1',
+          'price': '₹ 1200 onwards',
+          'sport': 'Pickleball',
+        },
+        {
+          'name': 'Pickle Court 2',
+          'price': '₹ 1200 onwards',
+          'sport': 'Pickleball',
+        },
+        {
+          'name': 'Pickle Court 3',
+          'price': '₹ 1200 onwards',
+          'sport': 'Pickleball',
+        },
+        {
+          'name': 'Padel Court 1',
+          'price': '₹ 1200 onwards',
+          'sport': 'Padel',
+        },
+      ];
+
+      final apiCourts = controller.availableCourts;
+      final List<Map<String, dynamic>> slotsToRender = [];
+
+      if (apiCourts.isNotEmpty) {
+        for (final court in apiCourts) {
+          slotsToRender.add({
+            'name': court.displayName,
+            'price': '₹ ${court.basePricePerHour.toStringAsFixed(0)} onwards',
+            'sport': court.name.contains('Padel') ? 'Padel' : 'Pickleball',
+            'court': court,
+          });
+        }
+      } else {
+        slotsToRender.addAll(defaultSlots);
+      }
+
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final double cardWidth = (constraints.maxWidth - 12) / 2;
+
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: slotsToRender.map((item) {
+              final CourtModel? boundCourt = item['court'] as CourtModel?;
+              final String name = item['name'].toString();
+              final String price = item['price'].toString();
+              final String sport = item['sport'].toString();
+
+              return SizedBox(
+                width: cardWidth,
+                child: _buildSlotCard(
+                  context,
+                  controller,
+                  name: name,
+                  price: price,
+                  sport: sport,
+                  court: boundCourt,
+                  tealColor: tealColor,
+                ),
+              );
+            }).toList(),
+          );
+        },
+      );
+    });
+  }
+
+  Widget _buildSlotCard(
     BuildContext context,
     CreateGameController controller, {
+    required String name,
+    required String price,
     required String sport,
-    required CourtModel court,
+    CourtModel? court,
+    required Color tealColor,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cStatus = court.status.toUpperCase();
-    final isAvailable = cStatus == 'AVAILABLE';
-    final priceStr = '₹ ${court.basePricePerHour.toStringAsFixed(0)} onwards';
-
-    final surfaceLabel = court.surfaceType.contains('Turf')
-        ? 'Turf'
-        : (court.surfaceType.contains('Standard')
-            ? 'Standard'
-            : court.surfaceType);
-
-    final title = '${court.name} ($surfaceLabel)';
 
     return Container(
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
           width: 1.2,
@@ -525,8 +774,8 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -534,28 +783,27 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Top White / Dark Card Portion
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  name,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.bold,
                     color: context.textPrimary,
-                    height: 1.25,
+                    height: 1.2,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  priceStr,
+                  price,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w500,
                     color: context.textSecondary,
                   ),
@@ -563,38 +811,35 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
               ],
             ),
           ),
-
-          // Bottom Teal / Primary Green Button Portion
           InkWell(
-            onTap: isAvailable
-                ? () {
-                    controller.selectedGameTitle.value = sport;
-                    controller.selectCourt(court);
-                    Get.toNamed(
-                      Routes.createGame,
-                      arguments: {
-                        'sport': sport,
-                        'courtId': court.id,
-                        'courtName': court.name,
-                      },
-                    );
-                  }
-                : null,
+            onTap: () {
+              controller.selectedGameTitle.value = sport;
+              if (court != null) {
+                controller.selectCourt(court);
+              }
+              Get.toNamed(
+                Routes.createGame,
+                arguments: {
+                  'sport': sport,
+                  'courtId': court?.id ?? 'default_court',
+                  'courtName': name,
+                },
+              );
+            },
             borderRadius:
-                const BorderRadius.vertical(bottom: Radius.circular(14)),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
+                const BorderRadius.vertical(bottom: Radius.circular(10)),
+            child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                color: isAvailable ? AppColors.primary : Colors.grey.shade600,
+                color: tealColor,
                 borderRadius:
-                    const BorderRadius.vertical(bottom: Radius.circular(14)),
+                    const BorderRadius.vertical(bottom: Radius.circular(10)),
               ),
-              child: Center(
+              child: const Center(
                 child: Text(
-                  isAvailable ? 'BOOK' : 'UNAVAILABLE',
-                  style: const TextStyle(
+                  'BOOK',
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -608,4 +853,197 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
       ),
     );
   }
+}
+
+class _MapThumbnailWidget extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _MapThumbnailWidget({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 110,
+        height: 86,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
+            width: 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // 1. Realistic Vector Map Road Grid
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _MapGridPainter(isDark: isDark),
+              ),
+            ),
+
+            // 2. Center Location Marker Pin with Pulse Shadow
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    color: Colors.redAccent.withValues(alpha: 0.25),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Colors.redAccent,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 4,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.location_on_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+
+            // 3. Translucent Bottom Glassmorphic Label
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.70),
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'View Map',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    SizedBox(width: 3),
+                    Icon(
+                      Icons.arrow_outward_rounded,
+                      color: Colors.white,
+                      size: 10,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MapGridPainter extends CustomPainter {
+  final bool isDark;
+
+  _MapGridPainter({required this.isDark});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Background Map Terrain Color
+    final bgPaint = Paint()
+      ..color = isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
+
+    // Green Park Accent Block
+    final parkPaint = Paint()
+      ..color = isDark ? const Color(0xFF0F382C) : const Color(0xFFC6F6D5);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(8, 8, 30, 24),
+        const Radius.circular(6),
+      ),
+      parkPaint,
+    );
+
+    // Water Body Accent Block
+    final waterPaint = Paint()
+      ..color = isDark ? const Color(0xFF0F2B48) : const Color(0xFFBFDBFE);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(size.width - 34, size.height - 30, 28, 20),
+        const Radius.circular(6),
+      ),
+      waterPaint,
+    );
+
+    // Road Lines
+    final mainRoadPaint = Paint()
+      ..color = isDark ? const Color(0xFF475569) : Colors.white
+      ..strokeWidth = 4.0
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    final secondaryRoadPaint = Paint()
+      ..color = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9)
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    // Horizontal Main Road
+    canvas.drawLine(
+      Offset(0, size.height * 0.45),
+      Offset(size.width, size.height * 0.45),
+      mainRoadPaint,
+    );
+
+    // Vertical Main Road
+    canvas.drawLine(
+      Offset(size.width * 0.55, 0),
+      Offset(size.width * 0.55, size.height),
+      mainRoadPaint,
+    );
+
+    // Diagonal Secondary Road
+    canvas.drawLine(
+      Offset(0, size.height * 0.8),
+      Offset(size.width * 0.8, 0),
+      secondaryRoadPaint,
+    );
+
+    // Secondary Branch
+    canvas.drawLine(
+      Offset(size.width * 0.2, 0),
+      Offset(size.width * 0.2, size.height * 0.45),
+      secondaryRoadPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _MapGridPainter oldDelegate) =>
+      oldDelegate.isDark != isDark;
 }

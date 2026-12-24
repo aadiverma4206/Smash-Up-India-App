@@ -38,8 +38,8 @@ class AppTheme {
           color: AppColors.darkCard,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.darkBorder, width: 1),
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: AppColors.darkBorder, width: 1.2),
           ),
         ),
         dividerTheme: const DividerThemeData(
@@ -64,30 +64,30 @@ class AppTheme {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
-            elevation: 2,
-            shadowColor: AppColors.primary.withAlpha(80),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            elevation: 1,
+            shadowColor: AppColors.primary.withAlpha(60),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(10),
             ),
             textStyle: const TextStyle(
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.bold,
-              letterSpacing: 0.3,
+              letterSpacing: 0.5,
             ),
           ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.textPrimaryDark,
-            side: const BorderSide(color: AppColors.darkBorder, width: 1.5),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            foregroundColor: AppColors.primary,
+            side: const BorderSide(color: AppColors.primary, width: 1.2),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(10),
             ),
             textStyle: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ),
@@ -95,8 +95,8 @@ class AppTheme {
           style: TextButton.styleFrom(
             foregroundColor: AppColors.primary,
             textStyle: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ),
@@ -104,7 +104,7 @@ class AppTheme {
           filled: true,
           fillColor: AppColors.darkInputBg,
           contentPadding:
-              const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           hintStyle:
               const TextStyle(color: AppColors.textSecondaryDark, fontSize: 14),
           labelStyle: const TextStyle(
@@ -114,25 +114,25 @@ class AppTheme {
           prefixIconColor: AppColors.textSecondaryDark,
           suffixIconColor: AppColors.textSecondaryDark,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             borderSide:
                 const BorderSide(color: AppColors.darkBorder, width: 1.2),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             borderSide:
                 const BorderSide(color: AppColors.darkBorder, width: 1.2),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
           ),
           errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             borderSide: const BorderSide(color: AppColors.error, width: 1.2),
           ),
           focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             borderSide: const BorderSide(color: AppColors.error, width: 1.8),
           ),
           errorMaxLines: 3,
@@ -140,7 +140,7 @@ class AppTheme {
         dialogTheme: DialogThemeData(
           backgroundColor: AppColors.darkCard,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         timePickerTheme: TimePickerThemeData(
           backgroundColor: AppColors.darkCard,
@@ -153,7 +153,7 @@ class AppTheme {
           dialTextColor: AppColors.textPrimaryDark,
           entryModeIconColor: AppColors.primary,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(16),
             side: const BorderSide(color: AppColors.darkBorder, width: 1),
           ),
         ),
@@ -167,15 +167,21 @@ class AppTheme {
               color: AppColors.primary, fontWeight: FontWeight.bold),
           yearStyle: const TextStyle(color: AppColors.textPrimaryDark),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(16),
             side: const BorderSide(color: AppColors.darkBorder, width: 1),
           ),
         ),
         bottomSheetTheme: const BottomSheetThemeData(
           backgroundColor: AppColors.darkCard,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
+        ),
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: ZoomPageTransitionsBuilder(),
+            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          },
         ),
         useMaterial3: true,
       );
@@ -215,8 +221,8 @@ class AppTheme {
           color: AppColors.lightCard,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.lightBorder, width: 1),
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: AppColors.lightBorder, width: 1.2),
           ),
         ),
         dividerTheme: const DividerThemeData(
@@ -241,30 +247,30 @@ class AppTheme {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
-            elevation: 2,
-            shadowColor: AppColors.primary.withAlpha(80),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            elevation: 1,
+            shadowColor: AppColors.primary.withAlpha(60),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(10),
             ),
             textStyle: const TextStyle(
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.bold,
-              letterSpacing: 0.3,
+              letterSpacing: 0.5,
             ),
           ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.textPrimaryLight,
-            side: const BorderSide(color: AppColors.lightBorder, width: 1.5),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            foregroundColor: AppColors.primary,
+            side: const BorderSide(color: AppColors.primary, width: 1.2),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(10),
             ),
             textStyle: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ),
@@ -272,8 +278,8 @@ class AppTheme {
           style: TextButton.styleFrom(
             foregroundColor: AppColors.primary,
             textStyle: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ),
@@ -281,7 +287,7 @@ class AppTheme {
           filled: true,
           fillColor: AppColors.lightInputBg,
           contentPadding:
-              const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           hintStyle: const TextStyle(
               color: AppColors.textSecondaryLight, fontSize: 14),
           labelStyle: const TextStyle(
@@ -291,25 +297,25 @@ class AppTheme {
           prefixIconColor: AppColors.textSecondaryLight,
           suffixIconColor: AppColors.textSecondaryLight,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             borderSide:
                 const BorderSide(color: AppColors.lightBorder, width: 1.2),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             borderSide:
                 const BorderSide(color: AppColors.lightBorder, width: 1.2),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
           ),
           errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             borderSide: const BorderSide(color: AppColors.error, width: 1.2),
           ),
           focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
             borderSide: const BorderSide(color: AppColors.error, width: 1.8),
           ),
           errorMaxLines: 3,
@@ -317,7 +323,7 @@ class AppTheme {
         dialogTheme: DialogThemeData(
           backgroundColor: AppColors.lightCard,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         timePickerTheme: TimePickerThemeData(
           backgroundColor: AppColors.lightCard,
@@ -330,7 +336,7 @@ class AppTheme {
           dialTextColor: AppColors.textPrimaryLight,
           entryModeIconColor: AppColors.primary,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(16),
             side: const BorderSide(color: AppColors.lightBorder, width: 1),
           ),
         ),
@@ -344,15 +350,21 @@ class AppTheme {
               color: AppColors.primary, fontWeight: FontWeight.bold),
           yearStyle: const TextStyle(color: AppColors.textPrimaryLight),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(16),
             side: const BorderSide(color: AppColors.lightBorder, width: 1),
           ),
         ),
         bottomSheetTheme: const BottomSheetThemeData(
           backgroundColor: AppColors.lightCard,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
+        ),
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: ZoomPageTransitionsBuilder(),
+            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          },
         ),
         useMaterial3: true,
       );

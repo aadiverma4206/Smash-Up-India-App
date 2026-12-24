@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../controllers/admin_controller.dart';
 import '../../../data/models/admin_models.dart';
 import '../../../core/responsive/responsive_builder.dart';
 import '../../../core/utils/image_utils.dart';
 import '../../../core/widgets/app_shimmer.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../app/theme/app_colors.dart';
 import 'admin_user_detail_view.dart';
@@ -34,16 +36,24 @@ class AdminManagersView extends GetView<AdminController> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: showAppBar
-          ? AppBar(
-              title: const Text('🏟️ Manager Management'),
+          ? AppAppBar(
+              title: 'Manager Management',
               actions: [
                 IconButton(
-                  icon: const Text('➕', style: TextStyle(fontSize: 18)),
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedAdd01,
+                    color: isDark ? AppColors.textPrimaryDark : Colors.white,
+                    size: 20,
+                  ),
                   onPressed: () => Get.toNamed('/admin/managers/create'),
                   tooltip: 'Add New Manager',
                 ),
                 IconButton(
-                  icon: const Text('🔄', style: TextStyle(fontSize: 18)),
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedRefresh,
+                    color: isDark ? AppColors.textPrimaryDark : Colors.white,
+                    size: 20,
+                  ),
                   onPressed: () => controller.fetchManagers(),
                   tooltip: 'Refresh Managers',
                 ),
@@ -103,7 +113,7 @@ class AdminManagersView extends GetView<AdminController> {
                               const Text('🏟️', style: TextStyle(fontSize: 48)),
                               const SizedBox(height: 12),
                               Text(
-                                'No turf managers found.',
+                                'No Court managers found.',
                                 style: TextStyle(
                                   color: isDark
                                       ? AppColors.textSecondaryDark
@@ -123,8 +133,8 @@ class AdminManagersView extends GetView<AdminController> {
                                   ),
                                 ),
                                 child: const Text('➕ Create Manager',
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.bold)),
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.bold)),
                               ),
                             ],
                           ),

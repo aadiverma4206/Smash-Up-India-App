@@ -7,6 +7,7 @@ import '../repositories/manager_repository.dart';
 import '../../games/repositories/games_repository.dart';
 import '../../../data/models/game_model.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/skeleton_loader.dart';
 import '../../../core/utils/app_date_utils.dart';
@@ -92,7 +93,9 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
         AppLogger.warning('getClubHistory primary fetch failed: $e');
       }
 
-      if (list.isEmpty && isRefresh && Get.isRegistered<ManagerDashboardController>()) {
+      if (list.isEmpty &&
+          isRefresh &&
+          Get.isRegistered<ManagerDashboardController>()) {
         final dashCtrl = Get.find<ManagerDashboardController>();
         final allGames = dashCtrl.allClubGames.isNotEmpty
             ? dashCtrl.allClubGames
@@ -444,10 +447,8 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
       behavior: HitTestBehavior.opaque,
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          title: const Text('📜 Match History & Records',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-          elevation: 0,
+        appBar: AppAppBar(
+          title: 'Match History & Records',
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh_rounded),
@@ -737,9 +738,10 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                         children: [
                           CircleAvatar(
                             radius: 11,
-                            backgroundColor:
-                                (isCompleted ? AppColors.primary : Colors.redAccent)
-                                    .withValues(alpha: 0.2),
+                            backgroundColor: (isCompleted
+                                    ? AppColors.primary
+                                    : Colors.redAccent)
+                                .withValues(alpha: 0.2),
                             child: Text(
                               (game.title.toLowerCase().contains('padel') ||
                                       game.courtName
@@ -775,7 +777,8 @@ class _ManagerHistoryViewState extends State<ManagerHistoryView> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.12),
+                                color:
+                                    AppColors.primary.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(

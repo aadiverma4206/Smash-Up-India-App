@@ -9,6 +9,7 @@ import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/image_utils.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/errors/error_handler.dart';
 
 class ManagerPlayerDetailView extends StatefulWidget {
@@ -80,13 +81,7 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
     return Scaffold(
       backgroundColor:
           isDark ? AppColors.darkBackground : const Color(0xFFF4F6F9),
-      appBar: AppBar(
-        title: const Text(
-          '👤 Player Profile',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Player Profile'),
       body: SafeArea(
         child: Obx(() {
           if (controller.isActionLoading.value &&
@@ -612,11 +607,13 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
     final textPrimary =
         isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A);
 
-    final totalMatches = (statsMap['totalMatches'] != null && (statsMap['totalMatches'] as num) > 0)
+    final totalMatches = (statsMap['totalMatches'] != null &&
+            (statsMap['totalMatches'] as num) > 0)
         ? statsMap['totalMatches']
         : historyList.length;
 
-    final cancelledMatches = (statsMap['cancelledMatches'] != null && (statsMap['cancelledMatches'] as num) > 0)
+    final cancelledMatches = (statsMap['cancelledMatches'] != null &&
+            (statsMap['cancelledMatches'] as num) > 0)
         ? statsMap['cancelledMatches']
         : historyList
             .where((m) =>
@@ -658,11 +655,15 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
       }
     }
 
-    final num statPaid = (statsMap['totalPaid'] is num) ? statsMap['totalPaid'] : 0;
-    final num statRefunded = (statsMap['totalRefunded'] is num) ? statsMap['totalRefunded'] : 0;
+    final num statPaid =
+        (statsMap['totalPaid'] is num) ? statsMap['totalPaid'] : 0;
+    final num statRefunded =
+        (statsMap['totalRefunded'] is num) ? statsMap['totalRefunded'] : 0;
 
-    final double displayPaid = statPaid > 0 ? statPaid.toDouble() : calculatedPaid;
-    final double displayRefunded = statRefunded > 0 ? statRefunded.toDouble() : calculatedRefunded;
+    final double displayPaid =
+        statPaid > 0 ? statPaid.toDouble() : calculatedPaid;
+    final double displayRefunded =
+        statRefunded > 0 ? statRefunded.toDouble() : calculatedRefunded;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -971,7 +972,7 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
 
     final String gameId = (match['game_id'] ?? match['id'] ?? '').toString();
     final String title =
-        (match['game_title'] ?? match['title'] ?? 'Turf Match').toString();
+        (match['game_title'] ?? match['title'] ?? 'Court Match').toString();
     final String format = (match['format'] ?? '5v5').toString();
     final String courtName = (match['court_name'] ?? 'Main Pitch').toString();
     final String clubName = (match['club_name'] ?? '').toString();
@@ -1484,7 +1485,7 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Restricting access will prevent $name from joining matches and booking slots at this turf.',
+              'Restricting access will prevent $name from joining matches and booking slots at this Court.',
               style: TextStyle(
                 fontSize: 12.5,
                 color: isDark
@@ -1632,7 +1633,7 @@ class _ManagerPlayerDetailViewState extends State<ManagerPlayerDetailView> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Are you sure you want to restore match and turf booking access for $name?',
+              'Are you sure you want to restore match and Court booking access for $name?',
               style: TextStyle(
                 fontSize: 13,
                 color: isDark

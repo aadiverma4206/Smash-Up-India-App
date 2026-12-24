@@ -103,7 +103,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 emoji: '💳',
                 title: '2. Payment & Financial Data Security',
                 content:
-                    'All wallet top-ups and turf booking payments are processed securely through end-to-end encrypted Razorpay payment gateways. Smash Up India never stores raw credit card details, UPI PINs, or banking passwords.',
+                    'All wallet top-ups and Court booking payments are processed securely through end-to-end encrypted Razorpay payment gateways. Smash Up India never stores raw credit card details, UPI PINs, or banking passwords.',
               ),
               _buildPolicyCard(
                 context,

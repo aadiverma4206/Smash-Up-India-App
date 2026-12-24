@@ -23,7 +23,7 @@ class SupportAndLegalSection extends StatelessWidget {
           width: double.infinity,
           decoration: BoxDecoration(
             color: cardBg,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: borderColor),
             boxShadow: const [
               BoxShadow(
@@ -49,21 +49,21 @@ class SupportAndLegalSection extends StatelessWidget {
               ),
               _buildSupportTile(
                 context,
-                emoji: '❓',
+                iconData: Icons.help_outline_rounded,
                 title: 'FAQ',
                 onTap: () => Get.toNamed(Routes.faq),
                 dividerColor: dividerColor,
               ),
               _buildSupportTile(
                 context,
-                emoji: '💬',
+                iconData: Icons.chat_bubble_outline_rounded,
                 title: 'Chat Support',
                 onTap: () => Get.toNamed(Routes.chatSupport),
                 dividerColor: dividerColor,
               ),
               _buildSupportTile(
                 context,
-                emoji: '📞',
+                iconData: Icons.phone_outlined,
                 title: 'Call Support',
                 trailingText: '1800-XXX-XXXX',
                 onTap: () => Get.toNamed(Routes.callSupport),
@@ -77,7 +77,7 @@ class SupportAndLegalSection extends StatelessWidget {
           width: double.infinity,
           decoration: BoxDecoration(
             color: cardBg,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: borderColor),
             boxShadow: const [
               BoxShadow(
@@ -103,21 +103,21 @@ class SupportAndLegalSection extends StatelessWidget {
               ),
               _buildSupportTile(
                 context,
-                emoji: '📄',
+                iconData: Icons.description_outlined,
                 title: 'Terms & Conditions',
                 onTap: () => Get.toNamed(Routes.termsConditions),
                 dividerColor: dividerColor,
               ),
               _buildSupportTile(
                 context,
-                emoji: '🛡️',
+                iconData: Icons.shield_outlined,
                 title: 'Privacy Policy',
                 onTap: () => Get.toNamed(Routes.privacyPolicy),
                 dividerColor: dividerColor,
               ),
               _buildSupportTile(
                 context,
-                emoji: '⚠️',
+                iconData: Icons.warning_amber_rounded,
                 title: 'Risk Disclosure',
                 onTap: () => Get.toNamed(Routes.riskDisclosure),
                 dividerColor: Colors.transparent,
@@ -131,7 +131,7 @@ class SupportAndLegalSection extends StatelessWidget {
 
   Widget _buildSupportTile(
     BuildContext context, {
-    required String emoji,
+    required IconData iconData,
     required String title,
     String? trailingText,
     required VoidCallback onTap,
@@ -147,7 +147,11 @@ class SupportAndLegalSection extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
-                Text(emoji, style: const TextStyle(fontSize: 16)),
+                Icon(
+                  iconData,
+                  size: 20,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -175,7 +179,7 @@ class SupportAndLegalSection extends StatelessWidget {
                 ],
                 Icon(
                   Icons.chevron_right_rounded,
-                  size: 20,
+                  size: 16,
                   color:
                       isDark ? Colors.grey.shade500 : const Color(0xFF94A3B8),
                 ),

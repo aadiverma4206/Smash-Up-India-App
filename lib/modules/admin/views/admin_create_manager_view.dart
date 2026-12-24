@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/admin_controller.dart';
 import '../../../core/responsive/responsive_builder.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../app/theme/app_colors.dart';
 
@@ -43,13 +44,7 @@ class AdminCreateManagerView extends GetView<AdminController> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          '👤 Create Manager',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        centerTitle: true,
-      ),
+      appBar: const AppAppBar(title: 'Create Manager'),
       body: ResponsiveBuilder(
         builder: (context, deviceType) {
           final isTabletOrDesktop = deviceType == DeviceType.tablet ||
@@ -233,7 +228,8 @@ class AdminCreateManagerView extends GetView<AdminController> {
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            icon: const Text('🔑', style: TextStyle(fontSize: 14)),
+                            icon: const Text('🔑',
+                                style: TextStyle(fontSize: 14)),
                             label: const Text(
                               'Auto Generate',
                               style: TextStyle(

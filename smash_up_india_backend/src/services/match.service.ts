@@ -113,7 +113,8 @@ export const updateLiveMatchScore = async (payload: ScoreUpdatePayload) => {
     winnerTeam,
     isFinal,
     matchStatus: updatedGame.status,
-    eventText: eventText || (isFinal ? "🏁 MATCH COMPLETED" : "🏓 POINT SCORED!"),
+    eventText:
+      eventText || (isFinal ? "🏁 MATCH COMPLETED" : "🏓 POINT SCORED!"),
     timestamp: new Date().toISOString(),
   };
 

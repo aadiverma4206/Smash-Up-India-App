@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 
 class RiskDisclosureView extends StatelessWidget {
   const RiskDisclosureView({super.key});
@@ -10,13 +11,7 @@ class RiskDisclosureView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          'Risk Disclosure',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Risk Disclosure'),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(18),
@@ -62,7 +57,7 @@ class RiskDisclosureView extends StatelessWidget {
                 context,
                 title: '1. Assumption of Athletic Risk',
                 content:
-                    'Participating in pickle, cricket, padel, or other turf sports involves inherent physical risks, including but not limited to sprains, fractures, muscle tears, or accidental collisions with other players or pitch netting.',
+                    'Participating in pickle, cricket, padel, or other Court sports involves inherent physical risks, including but not limited to sprains, fractures, muscle tears, or accidental collisions with other players or pitch netting.',
               ),
               _buildSection(
                 context,
@@ -74,7 +69,7 @@ class RiskDisclosureView extends StatelessWidget {
                 context,
                 title: '3. Mandatory Equipment & Footwear',
                 content:
-                    'To reduce injury risk and protect turf grass fibers, players must wear proper turf shoes or sports sneakers. Shin guards are strongly encouraged during competitive tournament games.',
+                    'To reduce injury risk and protect Court grass fibers, players must wear proper Court shoes or sports sneakers. Shin guards are strongly encouraged during competitive tournament games.',
               ),
               _buildSection(
                 context,
@@ -86,7 +81,7 @@ class RiskDisclosureView extends StatelessWidget {
                 context,
                 title: '5. Limitation of Liability',
                 content:
-                    'Smash Up India and affiliated turf club managers shall not be held liable for personal injuries, physical accidents, or loss of personal belongings occurring on ground premises beyond gross negligence.',
+                    'Smash Up India and affiliated Court club managers shall not be held liable for personal injuries, physical accidents, or loss of personal belongings occurring on ground premises beyond gross negligence.',
               ),
               const SizedBox(height: 20),
               Center(

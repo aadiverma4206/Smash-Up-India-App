@@ -57,7 +57,12 @@ class _LoginViewState extends State<LoginView> {
             child: Padding(
               padding:
                   const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
-              child: _buildLoginForm(context, controller),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 650),
+                  child: _buildLoginForm(context, controller),
+                ),
+              ),
             ),
           ),
         ],
@@ -151,8 +156,8 @@ class _LoginViewState extends State<LoginView> {
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final String heroImagePath = isDark
-        ? 'assets/images/Login/dark.png'
-        : 'assets/images/Login/light.png';
+        ? 'assets/images/Login/dark.webp'
+        : 'assets/images/Login/light.webp';
 
     return Stack(
       children: [

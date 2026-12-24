@@ -7,6 +7,7 @@ import '../../../data/models/game_model.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/image_utils.dart';
+import '../../../core/widgets/app_app_bar.dart';
 
 class AdminPaymentDetailView extends GetView<AdminController> {
   const AdminPaymentDetailView({super.key});
@@ -16,9 +17,9 @@ class AdminPaymentDetailView extends GetView<AdminController> {
     final payment = Get.arguments as AdminPaymentModel?;
 
     if (payment == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('💳 Payment Details')),
-        body: const Center(child: Text('Payment details not available.')),
+      return const Scaffold(
+        appBar: AppAppBar(title: 'Payment Details'),
+        body: Center(child: Text('Payment details not available.')),
       );
     }
 
@@ -29,25 +30,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text(
-          '💳 Payment & Match Details',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-        ),
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: isDark
-            ? Theme.of(context).scaffoldBackgroundColor
-            : AppColors.lightBlueAppBar,
-        iconTheme: IconThemeData(
-          color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-        ),
-      ),
+      appBar: const AppAppBar(title: 'Payment & Match Details'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -144,9 +127,7 @@ class AdminPaymentDetailView extends GetView<AdminController> {
             style: TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.bold,
-              color: isNegative
-                  ? const Color(0xFFFF5252)
-                  : AppColors.primary,
+              color: isNegative ? const Color(0xFFFF5252) : AppColors.primary,
             ),
           ),
           const SizedBox(height: 10),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 
 class LeaderboardView extends StatelessWidget {
   const LeaderboardView({super.key});
@@ -9,9 +10,9 @@ class LeaderboardView extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Leaderboard Rankings'),
-          bottom: const TabBar(
+        appBar: const AppAppBar(
+          title: 'Leaderboard Rankings',
+          bottom: TabBar(
             tabs: [
               Tab(text: 'Raipur Ranking'),
               Tab(text: 'India Ranking'),

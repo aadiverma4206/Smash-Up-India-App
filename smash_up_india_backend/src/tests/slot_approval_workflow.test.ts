@@ -184,7 +184,7 @@ describe("Slot Approval & Match Workflow Unit Tests", () => {
     const res = await request(app)
       .post(`/api/v1/manager/games/${testGameId}/cancel`)
       .set("Authorization", `Bearer ${managerToken}`)
-      .send({ cancellationReason: "Heavy rainfall alert on turf" });
+      .send({ cancellationReason: "Heavy rainfall alert on court" });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);

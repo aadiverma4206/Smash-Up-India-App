@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 
 class TermsConditionsView extends StatelessWidget {
   const TermsConditionsView({super.key});
@@ -10,13 +11,7 @@ class TermsConditionsView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          'Terms & Conditions',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Terms & Conditions'),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(18),
@@ -66,7 +61,7 @@ class TermsConditionsView extends StatelessWidget {
               ),
               _buildSection(
                 context,
-                title: '2. Turf Booking & Slot Confirmation',
+                title: '2. Court Booking & Slot Confirmation',
                 content:
                     'All court bookings made via the app are subject to slot availability and instant payment verification. A booking is considered final only when a booking confirmation pass is generated and displayed under "My Requests".',
               ),
@@ -74,13 +69,13 @@ class TermsConditionsView extends StatelessWidget {
                 context,
                 title: '3. Cancellation & Refund Policy',
                 content:
-                    'Bookings canceled at least 4 hours prior to the slot time are eligible for a full refund into your Arena Wallet. Cancellations within 4 hours of the reserved slot time may incur a partial retention fee as mandated by individual turf club policies.',
+                    'Bookings canceled at least 4 hours prior to the slot time are eligible for a full refund into your Arena Wallet. Cancellations within 4 hours of the reserved slot time may incur a partial retention fee as mandated by individual Court club policies.',
               ),
               _buildSection(
                 context,
                 title: '4. On-Field Conduct & Safety Protocol',
                 content:
-                    'Players and spectators must strictly abide by pitch rules. Appropriate turf footwear (TF studs or sports shoes) is mandatory. Damaging turf netting, floodlights, or ground equipment will result in financial liability and account suspension.',
+                    'Players and spectators must strictly abide by pitch rules. Appropriate Court footwear (TF studs or sports shoes) is mandatory. Damaging Court netting, floodlights, or ground equipment will result in financial liability and account suspension.',
               ),
               _buildSection(
                 context,

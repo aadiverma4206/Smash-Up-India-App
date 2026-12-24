@@ -470,6 +470,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.5.0"
+  flutter_cupertino_symbols:
+    dependency: "direct main"
+    description:
+      name: flutter_cupertino_symbols
+      sha256: "6f88f907bbf7046140e6fd4b8b743efea98302337efd4442246e889e6d0346a6"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.0"
   flutter_dotenv:
     dependency: "direct main"
     description:
@@ -688,6 +696,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.1.2"
+  hugeicons:
+    dependency: "direct main"
+    description:
+      name: hugeicons
+      sha256: cbbc4c6ab916736a73e06d9372d43fda1e0fa37a80193bf30a7e1321a4ea6d81
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.5.0"
   image:
     dependency: transitive
     description:
@@ -1790,5 +1806,5 @@ packages:
     source: hosted
     version: "3.1.4"
 sdks:
-  dart: ">=3.9.0 <4.0.0"
+  dart: ">=3.9.2 <4.0.0"
   flutter: ">=3.35.6"

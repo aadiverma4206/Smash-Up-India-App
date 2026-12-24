@@ -265,6 +265,8 @@ export class ManagerRepository {
     peakMultiplier: number;
     weekendMultiplier: number;
   }) {
+    const dbSurface = data.surface === "3G Court" ? "3G Turf" : data.surface;
+
     const query = `
       INSERT INTO public.courts
       (club_id, name, environment, surface, base_price, peak_multiplier, weekend_multiplier, status)
@@ -275,12 +277,17 @@ export class ManagerRepository {
       data.clubId,
       data.name,
       data.environment,
-      data.surface,
+      dbSurface,
       data.basePrice,
       data.peakMultiplier,
       data.weekendMultiplier,
     ]);
-    return res.rows[0];
+    const row = res.rows[0];
+    if (row && row.surface) {
+      row.surface = row.surface.replace(/Turf/gi, "Court");
+      row.surfaceType = row.surface;
+    }
+    return row;
   }
 
   static async updateCourtPricing(
@@ -801,7 +808,14 @@ export class ManagerRepository {
       const fallbackQuery = `SELECT * FROM public.courts ORDER BY name;`;
       res = await dbPool.query(fallbackQuery);
     }
-    return res.rows;
+    return res.rows.map((row) => ({
+      ...row,
+      surface: (row.surface || "").replace(/Turf/gi, "Court"),
+      surfaceType: (row.surface_type || row.surface || "3G Court").replace(
+        /Turf/gi,
+        "Court",
+      ),
+    }));
   }
 
   static async getCourtById(courtId: string) {
@@ -812,7 +826,15 @@ export class ManagerRepository {
        WHERE crt.id = $1;`,
       [normalizedId],
     );
-    return res.rows[0] || null;
+    const row = res.rows[0] || null;
+    if (row) {
+      row.surface = (row.surface || "").replace(/Turf/gi, "Court");
+      row.surfaceType = (row.surface_type || row.surface || "3G Court").replace(
+        /Turf/gi,
+        "Court",
+      );
+    }
+    return row;
   }
 
   static async getCourtSlots(courtId: string, date?: string | null) {
@@ -1270,7 +1292,7 @@ export class ManagerRepository {
   static async getManagerProfile(userId: string) {
     const query = `
       SELECT u.id, u.name, u.email, u.phone, u.role_id, u.profile_image_url,
-             'Smash Up India Turf' as club_name, 'VIP Road, Raipur' as club_address, 'Raipur' as club_city
+             'Smash Up India Court' as club_name, 'VIP Road, Raipur' as club_address, 'Raipur' as club_city
       FROM public.users u
       WHERE u.id = $1;
     `;

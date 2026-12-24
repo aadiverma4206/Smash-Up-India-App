@@ -182,7 +182,7 @@ class CreateGameController extends GetxController {
 
   Future<void> loadVenues() async {
     if (!isOnline) {
-      AppLogger.info('Offline mode: Using default turf courts');
+      AppLogger.info('Offline mode: Using default Court courts');
       _populateCourts([]);
       return;
     }
@@ -247,7 +247,7 @@ class CreateGameController extends GetxController {
         clubId: clubId,
         clubName: clubName,
         name: 'Court 1',
-        surfaceType: '3G Turf',
+        surfaceType: 'Court',
         basePricePerHour: 1200.0,
         status: 'AVAILABLE',
         city: 'Raipur',
@@ -259,7 +259,7 @@ class CreateGameController extends GetxController {
         clubId: clubId,
         clubName: clubName,
         name: 'Court 2',
-        surfaceType: '3G Turf',
+        surfaceType: 'Court',
         basePricePerHour: 1200.0,
         status: 'AVAILABLE',
         city: 'Raipur',
@@ -271,7 +271,7 @@ class CreateGameController extends GetxController {
         clubId: clubId,
         clubName: clubName,
         name: 'Court 3',
-        surfaceType: '3G Turf',
+        surfaceType: 'Court',
         basePricePerHour: 1200.0,
         status: 'AVAILABLE',
         city: 'Raipur',
@@ -283,7 +283,7 @@ class CreateGameController extends GetxController {
         clubId: clubId,
         clubName: clubName,
         name: 'Padel Court 1',
-        surfaceType: '3G Turf',
+        surfaceType: 'Court',
         basePricePerHour: 1200.0,
         status: 'AVAILABLE',
         city: 'Raipur',
@@ -587,7 +587,7 @@ class CreateGameController extends GetxController {
     if (startM > 0 && startM < 6 * 60) {
       ErrorHandler.showErrorSnackBar(
         'Closed Hours',
-        'Bookings are not allowed between 12:01 AM and 5:59 AM. Turf open hours are 6:00 AM to 12:00 AM (midnight).',
+        'Bookings are not allowed between 12:01 AM and 5:59 AM. Court open hours are 6:00 AM to 12:00 AM (midnight).',
       );
       return;
     }
@@ -625,7 +625,7 @@ class CreateGameController extends GetxController {
     if (endMinutes > 0 && endMinutes < 6 * 60 && endMinutes != 24 * 60) {
       ErrorHandler.showErrorSnackBar(
         'Closed Hours',
-        'Bookings are not allowed between 12:01 AM and 5:59 AM. Turf open hours are 6:00 AM to 12:00 AM (midnight).',
+        'Bookings are not allowed between 12:01 AM and 5:59 AM. Court open hours are 6:00 AM to 12:00 AM (midnight).',
       );
       return;
     }

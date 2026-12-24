@@ -4,6 +4,7 @@ import '../controllers/my_matches_controller.dart';
 import '../../../data/models/game_model.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/skeleton_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/utils/app_date_utils.dart';
 
 class MyMatchesView extends StatelessWidget {
@@ -20,14 +21,7 @@ class MyMatchesView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          'My Matches',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        centerTitle: false,
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'My Matches'),
       body: Column(
         children: [
           const SizedBox(height: 8),

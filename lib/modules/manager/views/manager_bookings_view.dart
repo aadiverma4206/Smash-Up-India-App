@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/manager_dashboard_controller.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/utils/app_date_utils.dart';
 
@@ -11,7 +12,7 @@ class ManagerBookingsView extends GetView<ManagerDashboardController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('📅 Club Bookings')),
+      appBar: const AppAppBar(title: 'Club Bookings'),
       body: Obx(() {
         if (controller.bookings.isEmpty) {
           return const EmptyStateWidget(

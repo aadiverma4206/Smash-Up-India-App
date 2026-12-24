@@ -64,7 +64,10 @@ class CourtModel {
   });
 
   static String formatCourtName(String rawName, String id) {
-    final nameStr = rawName.trim();
+    String nameStr = rawName
+        .replaceAll(
+            RegExp(r'\s*\(?3G\s*Turf\)?|\s*Turf', caseSensitive: false), '')
+        .trim();
     final nameLower = nameStr.toLowerCase();
     final idLower = id.toLowerCase().trim();
 
@@ -104,14 +107,23 @@ class CourtModel {
         (json['name'] ?? json['court_name'] ?? 'Court 1').toString();
     final parsedName = formatCourtName(rawName, rawId);
 
+    final rawSurface =
+        (json['surfaceType'] ?? json['surface'] ?? 'Court').toString();
+    final cleanSurface = rawSurface
+        .replaceAll(
+            RegExp(r'\s*\(?3G\s*Turf\)?|\s*3G\s*Court|\s*Turf',
+                caseSensitive: false),
+            '')
+        .trim();
+    final finalSurface = cleanSurface.isEmpty ? 'Court' : cleanSurface;
+
     return CourtModel(
       id: rawId,
       clubId: (json['clubId'] ?? json['club_id'] ?? '').toString(),
       clubName:
-          (json['clubName'] ?? json['club_name'] ?? 'Arena Turf').toString(),
+          (json['clubName'] ?? json['club_name'] ?? 'Arena Court').toString(),
       name: parsedName,
-      surfaceType:
-          (json['surfaceType'] ?? json['surface'] ?? '3G Turf').toString(),
+      surfaceType: finalSurface,
       basePricePerHour: _parseDouble(
           json['basePricePerHour'] ??
               json['base_price'] ??
@@ -150,6 +162,128 @@ class CourtModel {
   Map<String, dynamic> toJson() => _$CourtModelToJson(this);
 }
 
+class BookedMatchModel {
+  final String id;
+  final String title;
+  final String hostId;
+  final String hostName;
+  final String hostAvatarUrl;
+  final String courtId;
+  final String courtName;
+  final String sport;
+  final String format;
+  final String matchDate;
+  final String startTime;
+  final String endTime;
+  final String formattedTime;
+  final int totalMaxSlots;
+  final int totalJoinedSlots;
+  final int availableSlots;
+  final int teamAMax;
+  final int teamAJoined;
+  final int teamASlotsLeft;
+  final int teamBMax;
+  final int teamBJoined;
+  final int teamBSlotsLeft;
+  final String status;
+  final double entryFee;
+
+  BookedMatchModel({
+    required this.id,
+    required this.title,
+    required this.hostId,
+    required this.hostName,
+    required this.hostAvatarUrl,
+    required this.courtId,
+    required this.courtName,
+    required this.sport,
+    required this.format,
+    required this.matchDate,
+    required this.startTime,
+    required this.endTime,
+    required this.formattedTime,
+    required this.totalMaxSlots,
+    required this.totalJoinedSlots,
+    required this.availableSlots,
+    required this.teamAMax,
+    required this.teamAJoined,
+    required this.teamASlotsLeft,
+    required this.teamBMax,
+    required this.teamBJoined,
+    required this.teamBSlotsLeft,
+    required this.status,
+    required this.entryFee,
+  });
+
+  factory BookedMatchModel.fromJson(Map<String, dynamic> json) {
+    return BookedMatchModel(
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? 'Match').toString(),
+      hostId: (json['hostId'] ?? json['host_id'] ?? json['creator_id'] ?? '')
+          .toString(),
+      hostName: (json['hostName'] ??
+              json['host_name'] ??
+              json['creator_name'] ??
+              'Host')
+          .toString(),
+      hostAvatarUrl: (json['hostAvatarUrl'] ??
+              json['host_avatar_url'] ??
+              json['avatar_url'] ??
+              '')
+          .toString(),
+      courtId: (json['courtId'] ?? json['court_id'] ?? '').toString(),
+      courtName: (json['courtName'] ?? json['court_name'] ?? 'Pickle Court')
+          .toString(),
+      sport: (json['sport'] ?? 'PICKLEBALL').toString(),
+      format: (json['format'] ?? 'Doubles').toString(),
+      matchDate: (json['matchDate'] ?? json['match_date'] ?? '').toString(),
+      startTime: (json['startTime'] ?? json['start_time'] ?? '').toString(),
+      endTime: (json['endTime'] ?? json['end_time'] ?? '').toString(),
+      formattedTime:
+          (json['formattedTime'] ?? json['formatted_time'] ?? '').toString(),
+      totalMaxSlots: json['totalMaxSlots'] ?? json['total_max_slots'] ?? 4,
+      totalJoinedSlots:
+          json['totalJoinedSlots'] ?? json['total_joined_slots'] ?? 0,
+      availableSlots: json['availableSlots'] ?? json['available_slots'] ?? 4,
+      teamAMax: json['teamAMax'] ?? json['team_a_max'] ?? 2,
+      teamAJoined: json['teamAJoined'] ?? json['team_a_joined'] ?? 0,
+      teamASlotsLeft: json['teamASlotsLeft'] ?? json['team_a_slots_left'] ?? 2,
+      teamBMax: json['teamBMax'] ?? json['team_b_max'] ?? 2,
+      teamBJoined: json['teamBJoined'] ?? json['team_b_joined'] ?? 0,
+      teamBSlotsLeft: json['teamBSlotsLeft'] ?? json['team_b_slots_left'] ?? 2,
+      status: (json['status'] ?? 'OPEN_FOR_JOINING').toString(),
+      entryFee: _parseDouble(json['entryFee'] ?? json['entry_fee'], 0.0),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'hostId': hostId,
+        'hostName': hostName,
+        'hostAvatarUrl': hostAvatarUrl,
+        'courtId': courtId,
+        'courtName': courtName,
+        'sport': sport,
+        'format': format,
+        'matchDate': matchDate,
+        'startTime': startTime,
+        'endTime': endTime,
+        'formattedTime': formattedTime,
+        'totalMaxSlots': totalMaxSlots,
+        'totalJoinedSlots': totalJoinedSlots,
+        'availableSlots': availableSlots,
+        'teamAMax': teamAMax,
+        'teamAJoined': teamAJoined,
+        'teamASlotsLeft': teamASlotsLeft,
+        'teamBMax': teamBMax,
+        'teamBJoined': teamBJoined,
+        'teamBSlotsLeft': teamBSlotsLeft,
+        'status': status,
+        'entryFee': entryFee,
+      };
+}
+
 class CourtSlotModel {
   final String id;
   final String courtId;
@@ -180,7 +314,7 @@ class CourtSlotModel {
       startTime: (json['startTime'] ?? json['start_time'] ?? '').toString(),
       endTime: (json['endTime'] ?? json['end_time'] ?? '').toString(),
       status: (json['status'] ?? 'CONFIRMED').toString(),
-      title: (json['title'] ?? 'Turf Booking').toString(),
+      title: (json['title'] ?? 'Court Booking').toString(),
       source: (json['source'] ?? 'BOOKING').toString(),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/wallet_controller.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/app_shimmer.dart';
 import '../../../core/errors/error_handler.dart';
@@ -340,19 +341,15 @@ class WalletView extends GetView<WalletController> {
         },
         child: Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          appBar: AppBar(
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_rounded),
-              onPressed: () {
-                if (Navigator.canPop(context)) {
-                  Get.back();
-                } else {
-                  Get.offAllNamed(Routes.home);
-                }
-              },
-            ),
-            title: const Text('Player Wallet',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+          appBar: AppAppBar(
+            onBackPressed: () {
+              if (Navigator.canPop(context)) {
+                Get.back();
+              } else {
+                Get.offAllNamed(Routes.home);
+              }
+            },
+            title: 'Player Wallet',
           ),
           body: ResponsiveBuilder(
             builder: (context, deviceType) {

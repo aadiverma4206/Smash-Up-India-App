@@ -358,7 +358,7 @@ describe("Mandatory 16 Payment, Wallet & Refund Requirements Test Suite", () => 
     const cancelRes = await request(app)
       .post(`/api/v1/manager/games/${gameId}/cancel`)
       .set("Authorization", `Bearer ${managerToken}`)
-      .send({ cancellationReason: "Turf maintenance" });
+      .send({ cancellationReason: "Court maintenance" });
     expect(cancelRes.status).toBe(200);
 
     // Wallet refunded back to balanceBefore
@@ -743,7 +743,7 @@ describe("Mandatory 16 Payment, Wallet & Refund Requirements Test Suite", () => 
     const cancelRes = await request(app)
       .post(`/api/v1/manager/games/${gameId}/cancel`)
       .set("Authorization", `Bearer ${managerToken}`)
-      .send({ cancellationReason: "Turf waterlogged" });
+      .send({ cancellationReason: "Court waterlogged" });
     expect(cancelRes.status).toBe(200);
 
     // Host wallet balance MUST be refunded back to 800

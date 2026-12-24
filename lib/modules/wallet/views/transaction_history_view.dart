@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/wallet_controller.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../app/routes/app_routes.dart';
 
@@ -12,19 +13,16 @@ class TransactionHistoryView extends GetView<WalletController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (Navigator.canPop(context)) {
-              Get.back();
-            } else {
-              Get.offAllNamed(Routes.home);
-              Get.toNamed(Routes.wallet);
-            }
-          },
-        ),
-        title: const Text('Transaction History'),
+      appBar: AppAppBar(
+        onBackPressed: () {
+          if (Navigator.canPop(context)) {
+            Get.back();
+          } else {
+            Get.offAllNamed(Routes.home);
+            Get.toNamed(Routes.wallet);
+          }
+        },
+        title: 'Transaction History',
       ),
       body: Obx(() {
         if (controller.transactions.isEmpty) {

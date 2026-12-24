@@ -50,9 +50,9 @@ void main() {
       final jsonCourt = {
         'id': 'crt_101',
         'clubId': 'clb_001',
-        'clubName': 'Raipur Turf Club',
+        'clubName': 'Raipur Court Club',
         'name': 'Pitch A',
-        'surfaceType': 'TURF_GRASS',
+        'surfaceType': 'SYNTHETIC_COURT',
         'basePricePerHour': 1200.0,
         'status': 'AVAILABLE',
         'city': 'Raipur',
@@ -61,13 +61,13 @@ void main() {
 
       final court = CourtModel.fromJson(jsonCourt);
       expect(court.basePricePerHour, 1200.0);
-      expect(court.surfaceType, 'TURF_GRASS');
+      expect(court.surfaceType, 'SYNTHETIC_COURT');
 
       final jsonBooking = {
         'id': 'bkg_201',
         'courtId': 'crt_101',
         'courtName': 'Pitch A',
-        'clubName': 'Raipur Turf Club',
+        'clubName': 'Raipur Court Club',
         'bookingDate': '2026-09-28',
         'startTime': '20:00:00',
         'endTime': '21:00:00',

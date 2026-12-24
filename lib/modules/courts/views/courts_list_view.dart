@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../controllers/courts_controller.dart';
 import '../../../data/models/court_model.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/errors/error_handler.dart';
-import '../../../core/services/connectivity_service.dart';
-import '../../../core/utils/app_date_utils.dart';
+import '../../../core/services/auth_service.dart';
+import '../../../core/utils/image_utils.dart';
 
 class CourtsListView extends GetView<CourtsController> {
   const CourtsListView({super.key});
@@ -18,151 +20,71 @@ class CourtsListView extends GetView<CourtsController> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Available Courts',
+        title: const Text('Available Slots',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-        centerTitle: true,
+        centerTitle: false,
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Filter Bar Section
-            _buildFilterBarSection(context),
+        child: Obx(() {
+          if (controller.isLoading.value && controller.courts.isEmpty) {
+            return const Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: AppColors.primary,
+              ),
+            );
+          }
 
-            // Main List & Chart Body
-            Expanded(
-              child: Obx(() {
-                if (controller.isLoading.value && controller.courts.isEmpty) {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: AppColors.primary,
-                    ),
-                  );
-                }
+          final filtered = controller.filteredCourts;
 
-                final filtered = controller.filteredCourts;
+          return RefreshIndicator(
+            onRefresh: () async {
+              await controller.fetchCourts();
+              await controller
+                  .fetchScheduleForDate(controller.chartSelectedDate.value);
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 850),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Filter Bar Section
+                      _buildFilterBarSection(context),
 
-                return RefreshIndicator(
-                  onRefresh: () async {
-                    await controller.fetchCourts();
-                    await controller.fetchScheduleForDate(
-                        controller.chartSelectedDate.value);
-                  },
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Section Title: Court Pitches
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      // Court Time Slots Cards Body
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                const Text('🏟️',
-                                    style: TextStyle(fontSize: 16)),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Court Pitches (${filtered.length})',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: isDark
-                                        ? AppColors.textPrimaryDark
-                                        : const Color(0xFF0F172A),
-                                  ),
-                                ),
-                              ],
-                            ),
+                            if (filtered.isEmpty) ...[
+                              _buildEmptyCourtsView(context),
+                            ] else ...[
+                              ...filtered.map((court) =>
+                                  _buildCourtTimeSlotCard(
+                                      context, court, isDark)),
+                            ],
+
+                            const SizedBox(height: 12),
+
+                            // Booked Matches List Section
+                            _buildBookedMatchesSection(context, isDark),
+
+                            const SizedBox(height: 24),
                           ],
                         ),
-                        const SizedBox(height: 12),
-
-                        if (filtered.isEmpty) ...[
-                          _buildEmptyCourtsView(context),
-                        ] else ...[
-                          Builder(
-                            builder: (context) {
-                              final pickleCourts = filtered
-                                  .where((c) =>
-                                      !c.name.toLowerCase().contains('padel') &&
-                                      !c.id.toLowerCase().contains('padel'))
-                                  .toList();
-                              final padelCourts = filtered
-                                  .where((c) =>
-                                      c.name.toLowerCase().contains('padel') ||
-                                      c.id.toLowerCase().contains('padel'))
-                                  .toList();
-
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (pickleCourts.isNotEmpty) ...[
-                                    Row(
-                                      children: [
-                                        const Text('🏓',
-                                            style: TextStyle(fontSize: 16)),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          'Pickleball Courts (${pickleCourts.length})',
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.bold,
-                                            color: isDark
-                                                ? AppColors.textPrimaryDark
-                                                : const Color(0xFF0F172A),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 10),
-                                    ...pickleCourts.map((court) =>
-                                        _buildCourtCard(context, court, isDark)),
-                                    const SizedBox(height: 12),
-                                  ],
-                                  if (padelCourts.isNotEmpty) ...[
-                                    Row(
-                                      children: [
-                                        const Text('🎾',
-                                            style: TextStyle(fontSize: 16)),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          'Padel Courts (${padelCourts.length})',
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.bold,
-                                            color: isDark
-                                                ? AppColors.textPrimaryDark
-                                                : const Color(0xFF0F172A),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 10),
-                                    ...padelCourts.map((court) =>
-                                        _buildCourtCard(context, court, isDark)),
-                                    const SizedBox(height: 12),
-                                  ],
-                                ],
-                              );
-                            },
-                          ),
-                        ],
-
-                        // Court Hourly Availability Chart
-                        _buildAvailabilityChartSection(context),
-
-                        const SizedBox(height: 30),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                );
-              }),
+                ),
+              ),
             ),
-          ],
-        ),
+          );
+        }),
       ),
     );
   }
@@ -192,14 +114,14 @@ class CourtsListView extends GetView<CourtsController> {
               color: isDark ? AppColors.textPrimaryDark : Colors.black87,
             ),
             decoration: InputDecoration(
-              hintText: 'Search court name, turf or city...',
+              hintText: 'Search court name, surface or city...',
               hintStyle: TextStyle(
                 fontSize: 13,
                 color:
                     isDark ? AppColors.textSecondaryDark : Colors.grey.shade500,
               ),
-              prefixIcon: const Padding(
-                padding: EdgeInsets.all(12),
+              prefixIcon: const Center(
+                widthFactor: 1.0,
                 child: Text('🔍', style: TextStyle(fontSize: 16)),
               ),
               filled: true,
@@ -232,874 +154,241 @@ class CourtsListView extends GetView<CourtsController> {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
-          // Filter Status Label
-          Text(
-            'Filter By Status',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
-            ),
-          ),
-          const SizedBox(height: 6),
+          // Horizontal Date Selector Strip
+          _buildHorizontalDateStrip(context),
+          const SizedBox(height: 12),
 
-          // Status Filter Chips Row
-          Obx(() => SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildFilterChip(
-                      context: context,
-                      label: 'All',
-                      count: controller.totalCount,
-                      statusKey: 'ALL',
-                    ),
-                    const SizedBox(width: 6),
-                    _buildFilterChip(
-                      context: context,
-                      label: 'Available',
-                      count: controller.availableCount,
-                      statusKey: 'AVAILABLE',
-                    ),
-                    const SizedBox(width: 6),
-                    _buildFilterChip(
-                      context: context,
-                      label: 'Maintenance',
-                      count: controller.maintenanceCount,
-                      statusKey: 'MAINTENANCE',
-                    ),
-                    const SizedBox(width: 6),
-                    _buildFilterChip(
-                      context: context,
-                      label: 'Blocked',
-                      count: controller.blockedCount,
-                      statusKey: 'BLOCKED',
-                    ),
-                  ],
-                ),
-              )),
+          // Sport Category Tabs
+          _buildSportTabs(context),
+
+          // Court Sub-filter Pills (Court 1, Court 2, Court 3 for Pickleball)
+          _buildPickleCourtSubTabs(context),
         ],
       ),
     );
   }
 
-  Widget _buildFilterChip({
-    required BuildContext context,
-    required String label,
-    required int count,
-    required String statusKey,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isSelected = controller.selectedStatusFilter.value == statusKey;
-
-    return InkWell(
-      onTap: () => controller.setStatusFilter(statusKey),
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary.withValues(alpha: 0.15)
-              : (isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected
-                ? AppColors.primary
-                : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Text(
-          '$label ($count)',
-          style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected
-                ? AppColors.primary
-                : (isDark ? Colors.grey.shade300 : Colors.grey.shade700),
-          ),
-        ),
-      ),
-    );
+  bool _isSameDay(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 
-  Widget _buildCourtCard(BuildContext context, CourtModel court, bool isDark) {
-    final status = court.status.toUpperCase();
-    Color statusColor;
-    Color statusBgColor;
-    String statusText;
-
-    switch (status) {
-      case 'AVAILABLE':
-        statusColor = const Color(0xFF10B981);
-        statusBgColor = const Color(0xFF10B981).withValues(alpha: 0.12);
-        statusText = 'AVAILABLE';
-        break;
-      case 'MAINTENANCE':
-        statusColor = const Color(0xFFF59E0B);
-        statusBgColor = const Color(0xFFF59E0B).withValues(alpha: 0.12);
-        statusText = 'MAINTENANCE';
-        break;
-      case 'BLOCKED':
-      default:
-        statusColor = const Color(0xFFEF4444);
-        statusBgColor = const Color(0xFFEF4444).withValues(alpha: 0.12);
-        statusText = 'BLOCKED';
-        break;
-    }
-
-    final isAvailable = status == 'AVAILABLE';
-    final isPadel = court.id.toLowerCase().contains('padel') ||
-        court.name.toLowerCase().contains('padel');
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Stack(
-          children: [
-            // Status Accent Bar
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: 4,
-              child: Container(color: statusColor),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Court Title & Status (100% Responsive)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(isPadel ? '🎾' : '🏓',
-                            style: const TextStyle(fontSize: 16)),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              court.name,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? AppColors.textPrimaryDark
-                                    : const Color(0xFF0F172A),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${court.clubName} • ${court.city}',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: isDark
-                                    ? Colors.grey.shade400
-                                    : Colors.grey.shade600,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-
-                      // Status Badge
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: statusBgColor,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: statusColor.withValues(alpha: 0.4),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: statusColor,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              statusText,
-                              style: TextStyle(
-                                color: statusColor,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
-                  const Divider(height: 1),
-                  const SizedBox(height: 12),
-
-                  // Bottom Price & Action Row
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Hourly Price',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isDark
-                                  ? Colors.grey.shade400
-                                  : Colors.grey.shade600,
-                            ),
-                          ),
-                          Text(
-                            '₹${court.basePricePerHour.toStringAsFixed(0)} / hr',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: isDark
-                                  ? AppColors.textPrimaryDark
-                                  : Colors.black87,
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      // Book Pitch Button
-                      ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              isAvailable ? AppColors.primary : Colors.grey,
-                          foregroundColor: Colors.white,
-                          elevation: 1,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 8),
-                        ),
-                        onPressed: isAvailable
-                            ? () {
-                                if (Get.isRegistered<ConnectivityService>() &&
-                                    !ConnectivityService.to.isConnected.value) {
-                                  ErrorHandler.showErrorSnackBar(
-                                    'No Internet Connection',
-                                    'Pitch booking requires an active internet connection. Please turn on mobile data or Wi-Fi to proceed.',
-                                  );
-                                  return;
-                                }
-                                Get.toNamed(Routes.createGame, arguments: {
-                                  'courtId': court.id,
-                                });
-                              }
-                            : null,
-                        icon: const Text('🏓', style: TextStyle(fontSize: 14)),
-                        label: Text(
-                          isAvailable ? 'Book Pitch' : 'Unavailable',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyCourtsView(BuildContext context) {
+  Widget _buildHorizontalDateStrip(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-        child: Column(
-          children: [
-            const Text('🏟️', style: TextStyle(fontSize: 40)),
-            const SizedBox(height: 10),
-            Text(
-              'No Courts Found',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: isDark ? AppColors.textPrimaryDark : Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'No courts match your selected status filter or search query.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                color:
-                    isDark ? AppColors.textSecondaryDark : Colors.grey.shade600,
-              ),
-            ),
-          ],
-        ),
-      ),
+    final dates = List.generate(
+      14,
+      (index) => today.add(Duration(days: index)),
     );
-  }
-
-  Widget _buildAvailabilityChartSection(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 20),
-        // Section Title
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('📊', style: TextStyle(fontSize: 16)),
-            const SizedBox(width: 8),
             Text(
-              'Court Hourly Availability Chart',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : const Color(0xFF0F172A),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Obx(
-          () {
-            final date = controller.chartSelectedDate.value;
-            final dateFormatted =
-                '${date.day.toString().padLeft(2, '0')} ${_getMonthName(date.month)} ${date.year}';
-            return Text(
-              'Showing hourly availability graph for $dateFormatted',
+              'Select Date',
               style: TextStyle(
                 fontSize: 11,
+                fontWeight: FontWeight.bold,
                 color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
               ),
-            );
-          },
-        ),
-        const SizedBox(height: 12),
-
-        // Controls Card (Court selection & Date filter chips)
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
             ),
-          ),
-          child: Column(
-            children: [
-              // Court Selection Tabs (Dynamically renders all available courts)
-              Obx(() {
-                final courts = controller.courts;
-                if (courts.isEmpty) return const SizedBox.shrink();
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  child: Row(
-                    children: courts.map((court) {
-                      final isPadel = court.id.toLowerCase().contains('padel') ||
-                          court.name.toLowerCase().contains('padel');
-                      final tabEmoji = isPadel ? '🎾' : '🏓';
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8.0),
-                        child: _buildChartCourtTab(
-                          context,
-                          court.id,
-                          '${court.name} $tabEmoji',
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                );
-              }),
-              const SizedBox(height: 10),
-
-              // Date Selection Chips
-              Obx(() => SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _buildChartDateChip(context, 'TODAY', 'Today', '📅'),
-                        const SizedBox(width: 6),
-                        _buildChartDateChip(context, 'TOMORROW', 'Tomorrow', '⛅'),
-                        const SizedBox(width: 6),
-                        _buildChartDateChip(context, 'CUSTOM', 'Select Date', '🗓️'),
-                      ],
-                    ),
-                  )),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 14),
-
-        // Chart Card Container
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF0F172A) : const Color(0xFF1E293B),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black26,
-                blurRadius: 10,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Obx(() {
-            if (controller.isScheduleLoading.value) {
-              return const SizedBox(
-                height: 180,
-                child: Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: AppColors.primary,
-                  ),
+            Obx(() {
+              final selected = controller.chartSelectedDate.value;
+              final formattedStr = DateFormat('EEE, d MMM').format(selected);
+              return Text(
+                formattedStr,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
                 ),
               );
-            }
-
-            final activeCourt = controller.chartCourtId.value;
-            final matchedCourt = controller.courts.firstWhereOrNull(
-                (c) => c.id.toLowerCase() == activeCourt.toLowerCase());
-            final courtName = matchedCourt?.name ??
-                (activeCourt == 'padel_court_1'
-                    ? 'Padel Court 1'
-                    : activeCourt == 'pickle_court_3'
-                        ? 'Court 3'
-                        : activeCourt == 'pickle_court_2'
-                            ? 'Court 2'
-                            : 'Court 1');
-            final slots = controller.getSlotsForActiveCourt();
-            final freeCount = controller.activeCourtAvailableSlotsCount;
-            final bookedCount = controller.activeCourtBookedSlotsCount;
-            final closedCount = controller.activeCourtUnavailableSlotsCount;
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Header Stats inside Chart (100% Responsive & Overflow-Free)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '$courtName Status Chart',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF10B981)
-                                  .withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '$freeCount Free',
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF34D399),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEF4444)
-                                  .withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '$bookedCount Booked',
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFFF87171),
-                              ),
-                            ),
-                          ),
-                          if (closedCount > 0) ...[
-                            const SizedBox(width: 4),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: Colors.grey.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '$closedCount Closed',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.grey.shade400,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-
-                // Horizontally Scrollable Bar Graph Visualization
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 100,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: slots.map((slot) {
-                            Color barColor;
-                            double barHeight;
-
-                            if (slot.isAvailable) {
-                              barColor = const Color(0xFF10B981);
-                              barHeight = 52.0;
-                            } else if (slot.isBooked) {
-                              barColor = const Color(0xFFEF4444);
-                              barHeight = 88.0;
-                            } else if (slot.isPending) {
-                              barColor = const Color(0xFFF59E0B);
-                              barHeight = 70.0;
-                            } else {
-                              barColor = const Color(0xFF64748B);
-                              barHeight = 30.0;
-                            }
-
-                            final labelText = _formatHour(slot.hour);
-
-                            return Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 3.0),
-                              child: InkWell(
-                                onTap: () => _showSlotDetailsModal(
-                                    context, slot, courtName),
-                                borderRadius: BorderRadius.circular(8),
-                                child: SizedBox(
-                                  width: 38,
-                                  child: Tooltip(
-                                    message: slot.isAvailable
-                                        ? '$labelText: Available (₹${slot.price.toStringAsFixed(0)}/hr)'
-                                        : '${slot.formattedExactTimeRange}: ${slot.status} (${slot.title ?? "Occupied"})',
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        AnimatedContainer(
-                                          duration:
-                                              const Duration(milliseconds: 250),
-                                          height: barHeight,
-                                          decoration: BoxDecoration(
-                                            color: barColor,
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: barColor.withValues(
-                                                    alpha: 0.4),
-                                                blurRadius: 4,
-                                                offset: const Offset(0, 2),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        if (slot.isBooked || slot.isPending)
-                                          Positioned(
-                                            top: 6,
-                                            child: Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 3,
-                                                      vertical: 1),
-                                              decoration: BoxDecoration(
-                                                color: Colors.black54,
-                                                borderRadius:
-                                                    BorderRadius.circular(4),
-                                              ),
-                                              child: Text(
-                                                slot.exactDurationMinutes !=
-                                                        null
-                                                    ? '${slot.exactDurationMinutes}m'
-                                                    : '1h',
-                                                style: const TextStyle(
-                                                  fontSize: 8,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      const Divider(color: Colors.white24, height: 1),
-                      const SizedBox(height: 8),
-
-                      // X-Axis Hour Labels aligned with bars
-                      Row(
-                        children: slots.map((slot) {
-                          return SizedBox(
-                            width: 44,
-                            child: Text(
-                              _formatHour(slot.hour),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white70,
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-                // Chart Legend
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _buildLegendItem(const Color(0xFF10B981), 'Available'),
-                    const SizedBox(width: 14),
-                    _buildLegendItem(const Color(0xFFEF4444), 'Booked'),
-                    const SizedBox(width: 14),
-                    _buildLegendItem(const Color(0xFFF59E0B), 'Pending'),
-                    const SizedBox(width: 14),
-                    _buildLegendItem(const Color(0xFF64748B), 'Closed'),
-                  ],
-                ),
-              ],
-            );
-          }),
+            }),
+          ],
         ),
-
-        const SizedBox(height: 16),
-
-        // Hourly Grid List (Detailed Availability Timeline)
-        Text(
-          'Hourly Time Slots Status',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-        ),
-        const SizedBox(height: 8),
-
+        const SizedBox(height: 6),
         Obx(() {
-          if (controller.isScheduleLoading.value) {
-            return const SizedBox(
-              height: 60,
-              child: Center(
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: AppColors.primary),
-              ),
-            );
-          }
-
-          final activeCourt = controller.chartCourtId.value;
-          final slots = controller.getSlotsForActiveCourt();
+          final selectedDate = controller.chartSelectedDate.value;
 
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              children: slots.map((slot) {
-                final timeLabel = _formatHourRange(slot.hour);
+              children: [
+                ...dates.map((date) {
+                  final isSelected = _isSameDay(date, selectedDate);
+                  final dayName = DateFormat('EEE').format(date);
+                  final dayNumber = date.day.toString();
+                  final monthName = DateFormat('MMM').format(date);
 
-                Color statusColor;
-                IconData statusIcon;
-                String statusText;
-
-                if (slot.isAvailable) {
-                  statusColor = const Color(0xFF10B981);
-                  statusIcon = Icons.check_circle_rounded;
-                  statusText = 'Available';
-                } else if (slot.isBooked) {
-                  statusColor = const Color(0xFFEF4444);
-                  statusIcon = Icons.lock_clock_rounded;
-                  statusText = 'Booked';
-                } else if (slot.isPending) {
-                  statusColor = const Color(0xFFF59E0B);
-                  statusIcon = Icons.timer_rounded;
-                  statusText = 'Pending';
-                } else {
-                  statusColor = const Color(0xFF64748B);
-                  statusIcon = Icons.block_rounded;
-                  statusText = 'Closed';
-                }
-
-                return InkWell(
-                  onTap: () {
-                    if (slot.isAvailable) {
-                      if (Get.isRegistered<ConnectivityService>() &&
-                          !ConnectivityService.to.isConnected.value) {
-                        ErrorHandler.showErrorSnackBar(
-                          'No Internet Connection',
-                          'Pitch booking requires an active internet connection.',
-                        );
-                        return;
-                      }
-                      Get.toNamed(Routes.createGame, arguments: {
-                        'courtId': activeCourt,
-                        'selectedDate': controller.chartSelectedDate.value,
-                        'startTime': slot.startTime,
-                        'endTime': slot.endTime,
-                      });
-                    } else {
-                      ErrorHandler.showWarningSnackBar(
-                        'Slot Occupied (${slot.formattedExactTimeRange})',
-                        'This pitch slot is $statusText. Please select an available green slot.',
-                      );
-                    }
-                  },
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    margin: const EdgeInsets.only(right: 8),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: statusColor.withValues(alpha: 0.4),
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          controller.chartSelectedDate.value =
+                              DateTime(date.year, date.month, date.day);
+                          controller.fetchScheduleForDate(
+                              controller.chartSelectedDate.value);
+                        },
+                        borderRadius: BorderRadius.circular(16),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          width: 58,
+                          height: 72,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 4, horizontal: 2),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppColors.primary
+                                : (isDark
+                                    ? const Color(0xFF1E293B)
+                                    : const Color(0xFFF1F5F9)),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppColors.primary
+                                  : (isDark
+                                      ? const Color(0xFF334155)
+                                      : const Color(0xFFE2E8F0)),
+                              width: isSelected ? 1.5 : 1.0,
+                            ),
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color: AppColors.primary
+                                          .withValues(alpha: 0.35),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 3),
+                                    )
+                                  ]
+                                : null,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.center,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  dayName,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.w500,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : (isDark
+                                            ? Colors.grey.shade300
+                                            : const Color(0xFF334155)),
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  dayNumber,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : (isDark
+                                            ? Colors.white
+                                            : const Color(0xFF0F172A)),
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  monthName,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.w500,
+                                    color: isSelected
+                                        ? Colors.white.withValues(alpha: 0.9)
+                                        : (isDark
+                                            ? Colors.grey.shade400
+                                            : Colors.grey.shade600),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    child: Column(
-                      children: [
-                        Text(
-                          timeLabel,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: statusColor,
-                          ),
+                  );
+                }),
+                // Custom Date Picker button
+                Padding(
+                  padding: const EdgeInsets.only(right: 4.0),
+                  child: InkWell(
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: controller.chartSelectedDate.value,
+                        firstDate:
+                            DateTime.now().subtract(const Duration(days: 30)),
+                        lastDate: DateTime.now().add(const Duration(days: 90)),
+                      );
+                      if (picked != null) {
+                        controller.chartSelectedDate.value = picked;
+                        controller.fetchScheduleForDate(picked);
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      width: 58,
+                      height: 72,
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1E293B)
+                            : const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFE2E8F0),
+                          width: 1.0,
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(
-                              statusIcon,
-                              size: 12,
-                              color: statusColor,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              statusText,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.calendar_month_rounded,
+                            size: 20,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'More',
                               style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: statusColor,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? Colors.white70
+                                    : const Color(0xFF334155),
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          slot.isBooked || slot.isPending
-                              ? slot.formattedExactTimeRange
-                              : '₹${slot.price.toStringAsFixed(0)}/hr',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: slot.isBooked
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: slot.isBooked
-                                ? const Color(0xFFEF4444)
-                                : (isDark
-                                    ? Colors.grey.shade400
-                                    : Colors.grey.shade600),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                );
-              }).toList(),
+                ),
+              ],
             ),
           );
         }),
@@ -1107,295 +396,908 @@ class CourtsListView extends GetView<CourtsController> {
     );
   }
 
-  Widget _buildLegendItem(Color color, String label) {
+  Widget _buildSportTabs(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Obx(() {
+      final selectedSport = controller.selectedSportFilter.value;
+      final isPickleball = selectedSport == 'PICKLEBALL';
+
+      return Container(
+        height: 44,
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(25),
+        ),
+        child: Stack(
+          children: [
+            // Smooth Sliding Green Pill Indicator
+            AnimatedAlign(
+              alignment:
+                  isPickleball ? Alignment.centerLeft : Alignment.centerRight,
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.fastOutSlowIn,
+              child: FractionallySizedBox(
+                widthFactor: 0.5,
+                heightFactor: 1.0,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.35),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // Tab Buttons & Text Layer
+            Row(
+              children: [
+                Expanded(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => controller.setSportFilter('PICKLEBALL'),
+                      borderRadius: BorderRadius.circular(22),
+                      child: Container(
+                        alignment: Alignment.center,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text('🏓', style: TextStyle(fontSize: 14)),
+                            const SizedBox(width: 6),
+                            AnimatedDefaultTextStyle(
+                              duration: const Duration(milliseconds: 200),
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                                color: isPickleball
+                                    ? Colors.white
+                                    : (isDark
+                                        ? Colors.grey.shade400
+                                        : const Color(0xFF475569)),
+                              ),
+                              child: const Text('Pickleball'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => controller.setSportFilter('PADEL'),
+                      borderRadius: BorderRadius.circular(22),
+                      child: Container(
+                        alignment: Alignment.center,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text('🎾', style: TextStyle(fontSize: 14)),
+                            const SizedBox(width: 6),
+                            AnimatedDefaultTextStyle(
+                              duration: const Duration(milliseconds: 200),
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                                color: !isPickleball
+                                    ? Colors.white
+                                    : (isDark
+                                        ? Colors.grey.shade400
+                                        : const Color(0xFF475569)),
+                              ),
+                              child: const Text('Padel'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _buildPickleCourtSubTabs(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Obx(() {
+      final selectedSport = controller.selectedSportFilter.value;
+      // Padel has only 1 court so no sub-tabs needed for Padel!
+      if (selectedSport == 'PADEL') {
+        return const SizedBox.shrink();
+      }
+
+      final selectedCourt = controller.selectedPickleCourtFilter.value;
+
+      final options = [
+        {'id': 'pickle_court_1', 'label': 'Court 1'},
+        {'id': 'pickle_court_2', 'label': 'Court 2'},
+        {'id': 'pickle_court_3', 'label': 'Court 3'},
+      ];
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 10),
+          Row(
+            children: options.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final opt = entry.value;
+              final isSelected = selectedCourt == opt['id'];
+
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: idx == 0 ? 0 : 4.0,
+                    right: idx == options.length - 1 ? 0 : 4.0,
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        controller.selectedPickleCourtFilter.value = opt['id']!;
+                        controller.chartCourtId.value = opt['id']!;
+                        controller.fetchScheduleForDate(
+                            controller.chartSelectedDate.value);
+                      },
+                      borderRadius: BorderRadius.circular(20),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.primary
+                              : (isDark
+                                  ? const Color(0xFF1E293B)
+                                  : const Color(0xFFF1F5F9)),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.primary
+                                : (isDark
+                                    ? const Color(0xFF334155)
+                                    : const Color(0xFFE2E8F0)),
+                            width: isSelected ? 1.5 : 1.0,
+                          ),
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: AppColors.primary
+                                        .withValues(alpha: 0.35),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            opt['label']!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w600,
+                              color: isSelected
+                                  ? Colors.white
+                                  : (isDark
+                                      ? Colors.grey.shade300
+                                      : const Color(0xFF334155)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      );
+    });
+  }
+
+  Widget _buildCourtTimeSlotCard(
+      BuildContext context, CourtModel court, bool isDark) {
+    final slots = controller.getSlotsForCourt(court);
+    final isPickleball = !court.name.toLowerCase().contains('padel') &&
+        !court.id.toLowerCase().contains('padel');
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Court Header Row
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Icon Container
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: isPickleball
+                      ? const Color(0xFF22C55E).withValues(alpha: 0.15)
+                      : const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Center(
+                  child: Text(
+                    isPickleball ? '🏓' : '🎾',
+                    style: const TextStyle(fontSize: 20),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              // Title & Subtitle
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      court.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: isDark
+                            ? AppColors.textPrimaryDark
+                            : const Color(0xFF0F172A),
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      '${court.surfaceType} • ${court.city}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: isDark
+                            ? AppColors.textSecondaryDark
+                            : Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              // Top Right Indicators (Available, Booked, N/A)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: _buildTopRightLegendIndicators(context, isDark),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Time Slot Chips Grid (Dynamic Aspect Ratio & Cross Axis Count)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final w = constraints.maxWidth;
+              final crossCount = w > 600 ? 4 : 3;
+              final aspect = w > 600 ? 2.6 : (w < 340 ? 1.95 : 2.25);
+
+              return GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossCount,
+                  crossAxisSpacing: 6,
+                  mainAxisSpacing: 7,
+                  childAspectRatio: aspect,
+                ),
+                itemCount: slots.length,
+                itemBuilder: (context, index) {
+                  return _buildTimeSlotChip(
+                      context, court, slots[index], isDark);
+                },
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatShortSlotRange(String startTimeStr, String endTimeStr) {
+    final sParts = startTimeStr.split(':');
+    final eParts = endTimeStr.split(':');
+    final startH = int.tryParse(sParts[0]) ?? 6;
+    final startM = sParts.length > 1 ? (int.tryParse(sParts[1]) ?? 0) : 0;
+    final endH = int.tryParse(eParts[0]) ?? 6;
+    final endM = eParts.length > 1 ? (int.tryParse(eParts[1]) ?? 0) : 0;
+
+    final start12 = startH == 0 ? 12 : (startH > 12 ? startH - 12 : startH);
+    final end12 = endH == 0 ? 12 : (endH > 12 ? endH - 12 : endH);
+
+    final startMinStr = startM > 0 ? ':${startM.toString().padLeft(2, '0')}' : '';
+    final endMinStr = endM > 0 ? ':${endM.toString().padLeft(2, '0')}' : '';
+    final period = (endH >= 12 && endH < 24) ? 'pm' : 'am';
+
+    return '$start12$startMinStr - $end12$endMinStr $period';
+  }
+
+  Widget _buildTimeSlotChip(
+    BuildContext context,
+    CourtModel court,
+    SlotAvailabilityItem slot,
+    bool isDark,
+  ) {
+    Color bgColor;
+    Color borderColor;
+    Color textColor;
+
+    if (slot.isAvailable) {
+      bgColor = isDark ? const Color(0xFF143823) : const Color(0xFFE8F5E9);
+      borderColor = isDark ? const Color(0xFF22C55E) : const Color(0xFF4CAF50);
+      textColor = isDark ? const Color(0xFF4ADE80) : const Color(0xFF1B5E20);
+    } else if (slot.isBooked) {
+      bgColor = isDark ? const Color(0xFF3B151E) : const Color(0xFFFFEBEE);
+      borderColor = isDark ? const Color(0xFFF43F5E) : const Color(0xFFEF5350);
+      textColor = isDark ? const Color(0xFFFB7185) : const Color(0xFFC62828);
+    } else {
+      bgColor = isDark ? const Color(0xFF1E293B) : const Color(0xFFF5F5F5);
+      borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE0E0E0);
+      textColor = isDark ? Colors.grey.shade500 : Colors.grey.shade600;
+    }
+
+    final rangeStr = _formatShortSlotRange(slot.startTime, slot.endTime);
+
+    return InkWell(
+      onTap: () {
+        if (slot.isAvailable) {
+          final selectedDate = controller.chartSelectedDate.value;
+          final dateStr =
+              '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
+          Get.toNamed(
+            Routes.bookSlot,
+            arguments: {
+              'court': court,
+              'selectedDate': dateStr,
+              'slotTime': slot.startTime,
+              'durationMinutes': controller.selectedDurationMinutes.value,
+            },
+          );
+        } else if (slot.isBooked) {
+          ErrorHandler.showWarningSnackBar(
+            'Slot Booked',
+            'This slot ($rangeStr) is already booked. Please choose an available green slot.',
+          );
+        } else {
+          ErrorHandler.showWarningSnackBar(
+            'Slot Unavailable',
+            'This slot ($rangeStr) is not available for booking.',
+          );
+        }
+      },
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: borderColor, width: 1.2),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            rangeStr,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+              color: textColor,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopRightLegendIndicators(BuildContext context, bool isDark) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+        _buildCompactLegendDot(
+          label: 'Available',
+          color: isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A),
+          bgColor: isDark ? const Color(0xFF143823) : const Color(0xFFDCFCE7),
         ),
         const SizedBox(width: 4),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 10, color: Colors.white70),
+        _buildCompactLegendDot(
+          label: 'Booked',
+          color: isDark ? const Color(0xFFF43F5E) : const Color(0xFFDC2626),
+          bgColor: isDark ? const Color(0xFF3B151E) : const Color(0xFFFEE2E2),
+        ),
+        const SizedBox(width: 4),
+        _buildCompactLegendDot(
+          label: 'N/A',
+          color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+          bgColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
         ),
       ],
     );
   }
 
-  void _showSlotDetailsModal(
-      BuildContext context, SlotAvailabilityItem slot, String courtName) {
-    final timeLabel = _formatHourRange(slot.hour);
+  Widget _buildCompactLegendDot({
+    required String label,
+    required Color color,
+    required Color bgColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withValues(alpha: 0.4), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 12,
+            height: 7,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-    Get.bottomSheet(
-      Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+  Widget _buildEmptyCourtsView(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+      ),
+      child: Column(
+        children: [
+          const Text('🏟️', style: TextStyle(fontSize: 42)),
+          const SizedBox(height: 12),
+          Text(
+            'No Courts Available',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: isDark ? AppColors.textPrimaryDark : Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'No court pitches match your selected filter criteria.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              color:
+                  isDark ? AppColors.textSecondaryDark : Colors.grey.shade600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBookedMatchesSection(BuildContext context, bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(
               children: [
-                Icon(
-                  slot.isAvailable
-                      ? Icons.check_circle_rounded
-                      : (slot.isBooked
-                          ? Icons.lock_clock_rounded
-                          : Icons.block_rounded),
-                  color: slot.isAvailable
-                      ? const Color(0xFF10B981)
-                      : (slot.isBooked
-                          ? const Color(0xFFEF4444)
-                          : const Color(0xFF64748B)),
-                  size: 24,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    '$courtName • $timeLabel Slot',
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
-            const Divider(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Reserved Time Window:',
-                    style: TextStyle(color: Colors.grey)),
+                const Text('🏓', style: TextStyle(fontSize: 16)),
+                const SizedBox(width: 8),
                 Text(
-                  slot.formattedExactTimeRange,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 13.5),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Booking Duration:',
-                    style: TextStyle(color: Colors.grey)),
-                Text(
-                  slot.formattedDurationText,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 13.5),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Pitch Status:',
-                    style: TextStyle(color: Colors.grey)),
-                Text(
-                  slot.status,
+                  'Booked Matches',
                   style: TextStyle(
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: slot.isAvailable
-                        ? const Color(0xFF10B981)
-                        : (slot.isBooked
-                            ? const Color(0xFFEF4444)
-                            : const Color(0xFF64748B)),
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Hourly Rate:',
-                    style: TextStyle(color: Colors.grey)),
-                Text('₹${slot.price.toStringAsFixed(0)} / hr',
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-              ],
-            ),
-            if (slot.title != null && slot.title!.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Title / Details:',
-                      style: TextStyle(color: Colors.grey)),
-                  Expanded(
-                    child: Text(
-                      slot.title!,
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (slot.isBooked || slot.isPending) ...[
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Pitch Free Time:',
-                      style: TextStyle(color: Colors.grey)),
-                  Text(
-                    'Frees at ${AppDateUtils.formatTime(slot.exactEndTime ?? slot.endTime)}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF10B981),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            const SizedBox(height: 22),
-            SizedBox(
-              width: double.infinity,
-              height: 46,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      slot.isAvailable ? AppColors.primary : Colors.grey,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+            Obx(() {
+              final count = controller.bookedMatches.length;
+              return Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.3)),
                 ),
-                onPressed: slot.isAvailable
-                    ? () {
-                        Get.back();
-                        Get.toNamed(Routes.createGame, arguments: {
-                          'courtId': controller.chartCourtId.value,
-                          'selectedDate': controller.chartSelectedDate.value,
-                          'startTime': slot.startTime,
-                          'endTime': slot.endTime,
-                        });
-                      }
-                    : null,
                 child: Text(
-                  slot.isAvailable ? 'Book This Pitch Slot' : 'Slot Occupied',
+                  '$count ${count == 1 ? "Match" : "Matches"}',
                   style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Obx(() {
+          if (controller.isBookedMatchesLoading.value &&
+              controller.bookedMatches.isEmpty) {
+            return Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color:
+                    isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isDark
+                      ? const Color(0xFF334155)
+                      : const Color(0xFFE2E8F0),
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _getMonthName(int month) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec'
-    ];
-    return months[month - 1];
-  }
-
-  String _formatHour(int hour) {
-    if (hour == 0) return '12 AM';
-    if (hour < 12) return '$hour AM';
-    if (hour == 12) return '12 PM';
-    return '${hour - 12} PM';
-  }
-
-  String _formatHourRange(int hour) {
-    final start = _formatHour(hour);
-    final end = _formatHour((hour + 1) % 24);
-    return '$start - $end';
-  }
-
-  Widget _buildChartCourtTab(
-      BuildContext context, String courtId, String label) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isSelected = controller.chartCourtId.value == courtId;
-
-    return InkWell(
-      onTap: () => controller.setChartCourt(courtId),
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary
-              : (isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: isSelected
-                ? Colors.white
-                : (isDark ? Colors.grey.shade300 : Colors.grey.shade700),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildChartDateChip(
-      BuildContext context, String filterKey, String label, String emoji) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isSelected = controller.chartDateFilter.value == filterKey;
-
-    return InkWell(
-      onTap: () => controller.setChartDateFilter(filterKey, context),
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary.withValues(alpha: 0.15)
-              : (isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected
-                ? AppColors.primary
-                : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 12)),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected
-                    ? AppColors.primary
-                    : (isDark ? Colors.grey.shade400 : Colors.grey.shade600),
+              child: const Center(
+                child: SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: AppColors.primary,
+                  ),
+                ),
               ),
+            );
+          }
+
+          final matches = controller.bookedMatches;
+
+          if (matches.isEmpty) {
+            return Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+              decoration: BoxDecoration(
+                color:
+                    isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isDark
+                      ? const Color(0xFF334155)
+                      : const Color(0xFFE2E8F0),
+                ),
+              ),
+              child: Column(
+                children: [
+                  const Text('🏟️', style: TextStyle(fontSize: 32)),
+                  const SizedBox(height: 8),
+                  Text(
+                    'No Booked Matches Scheduled',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white70 : Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'There are no booked matches on this date for the selected sport.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color:
+                          isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return Column(
+            children: matches
+                .map((match) => _buildBookedMatchCard(context, match, isDark))
+                .toList(),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildBookedMatchCard(
+      BuildContext context, BookedMatchModel match, bool isDark) {
+    final currentUserId = AuthService.to.currentUser.value?.id;
+    final isHost = currentUserId != null &&
+        currentUserId.isNotEmpty &&
+        match.hostId.isNotEmpty &&
+        (currentUserId == match.hostId);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          Get.toNamed(
+            Routes.gameDetails,
+            arguments: match.id,
+          );
+        },
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E293B) : Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
             ),
-          ],
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header: Timing & Sport/Format Badge
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEF4444).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: const Color(0xFFEF4444).withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('⏰', style: TextStyle(fontSize: 10.5)),
+                        const SizedBox(width: 4),
+                        Text(
+                          match.formattedTime.isNotEmpty
+                              ? match.formattedTime
+                              : '${match.startTime} - ${match.endTime}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFFEF4444),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      '${match.sport} • ${match.format}',
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+
+              // Title & Court Name
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          match.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.bold,
+                            color:
+                                isDark ? Colors.white : const Color(0xFF0F172A),
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          '📍 ${match.courtName}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: isDark
+                                ? Colors.grey.shade400
+                                : Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      '🟢 ${match.availableSlots} Slots Left',
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF10B981),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+
+              // Host Info & Join Action
+              Row(
+                children: [
+                  ClipOval(
+                    child: ImageUtils.isValidNetworkUrl(match.hostAvatarUrl)
+                        ? CachedNetworkImage(
+                            imageUrl: ImageUtils.resolveImageUrl(
+                                match.hostAvatarUrl)!,
+                            width: 26,
+                            height: 26,
+                            fit: BoxFit.cover,
+                            errorWidget: (context, url, error) => Container(
+                              width: 26,
+                              height: 26,
+                              color: AppColors.primary.withValues(alpha: 0.2),
+                              child: const Center(
+                                child:
+                                    Text('👤', style: TextStyle(fontSize: 12)),
+                              ),
+                            ),
+                          )
+                        : Container(
+                            width: 26,
+                            height: 26,
+                            color: AppColors.primary.withValues(alpha: 0.2),
+                            child: const Center(
+                              child: Text('👤', style: TextStyle(fontSize: 12)),
+                            ),
+                          ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isHost ? 'Hosted by You' : match.hostName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? Colors.grey.shade300
+                                : const Color(0xFF334155),
+                          ),
+                        ),
+                        if (match.entryFee > 0)
+                          Text(
+                            '₹${match.entryFee.toStringAsFixed(0)} / slot',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              color: isDark
+                                  ? AppColors.primaryLight
+                                  : AppColors.primary,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color:
+                          isHost ? const Color(0xFF64748B) : AppColors.primary,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        if (!isHost)
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.3),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                      ],
+                    ),
+                    child: Text(
+                      isHost ? 'Manage' : 'View Match',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

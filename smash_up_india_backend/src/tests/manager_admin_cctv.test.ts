@@ -31,7 +31,7 @@ describe("SMASH UP INDIA Manager, Admin & CCTV Management Production Tests", () 
     const pwdHash = await bcrypt.hash(password, 12);
     const mgrRes = await dbPool.query(
       `SELECT public.create_manager_account($1, $2, $3, $4, $5, 'Raipur', 'EMP_001') as user_id;`,
-      [ownerId, "Turf Manager", managerEmail, managerPhone, pwdHash],
+      [ownerId, "Court Manager", managerEmail, managerPhone, pwdHash],
     );
     managerId = mgrRes.rows[0].user_id;
 

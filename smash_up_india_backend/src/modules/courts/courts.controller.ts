@@ -59,3 +59,25 @@ export const getPriceQuoteController = asyncHandler(
       .json(ApiResponse.success("Court price quote calculated", quote));
   },
 );
+
+export const getBookedMatchesController = asyncHandler(
+  async (req: Request, res: Response) => {
+    const date =
+      (req.query.date as string) || new Date().toISOString().split("T")[0];
+    const sport = req.query.sport as string;
+    const courtId = req.query.courtId as string;
+
+    const { BookedMatchesService } = await import("./bookedMatches.service.js");
+    const matches = await BookedMatchesService.getBookedMatches(
+      date,
+      sport,
+      courtId,
+    );
+
+    res
+      .status(200)
+      .json(
+        ApiResponse.success("Booked matches retrieved successfully", matches),
+      );
+  },
+);

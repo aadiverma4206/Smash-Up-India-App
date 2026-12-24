@@ -5,6 +5,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart' as dio;
 
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
+import 'package:hugeicons/hugeicons.dart';
 import '../../../core/errors/error_handler.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/services/auth_service.dart';
@@ -40,7 +42,8 @@ class _ManagerEditProfileViewState extends State<ManagerEditProfileView> {
 
     nameController = TextEditingController(text: user?.name ?? '');
     cityController = TextEditingController(text: user?.city ?? '');
-    bioController = TextEditingController(text: 'Managing Smash Up India Turf');
+    bioController =
+        TextEditingController(text: 'Managing Smash Up India Court');
     avatarUrl.value = user?.profileImageUrl ?? '';
 
     _loadManagerProfileData();
@@ -201,7 +204,11 @@ class _ManagerEditProfileViewState extends State<ManagerEditProfileView> {
                   color: AppColors.primary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Text('📷', style: TextStyle(fontSize: 18)),
+                child: const HugeIcon(
+                  icon: HugeIcons.strokeRoundedCamera01,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
               ),
               title: const Text('Take Photo via Camera',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
@@ -222,7 +229,11 @@ class _ManagerEditProfileViewState extends State<ManagerEditProfileView> {
                   color: const Color(0xFF0284C7).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Text('🖼️', style: TextStyle(fontSize: 18)),
+                child: const HugeIcon(
+                  icon: HugeIcons.strokeRoundedImage01,
+                  color: Color(0xFF0284C7),
+                  size: 20,
+                ),
               ),
               title: const Text('Choose from Gallery',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
@@ -557,15 +568,7 @@ class _ManagerEditProfileViewState extends State<ManagerEditProfileView> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('✏️ Edit Profile',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Get.back(),
-        ),
-      ),
+      appBar: const AppAppBar(title: 'Edit Profile'),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -607,8 +610,10 @@ class _ManagerEditProfileViewState extends State<ManagerEditProfileView> {
                               color: AppColors.primary.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Text('👤',
-                                style: TextStyle(fontSize: 16)),
+                            child: const HugeIcon(
+                                icon: HugeIcons.strokeRoundedUser,
+                                color: AppColors.primary,
+                                size: 18),
                           ),
                           const SizedBox(width: 10),
                           Text(
@@ -644,7 +649,10 @@ class _ManagerEditProfileViewState extends State<ManagerEditProfileView> {
                           prefixIcon: const Center(
                             widthFactor: 1.0,
                             heightFactor: 1.0,
-                            child: Text('👤', style: TextStyle(fontSize: 18)),
+                            child: HugeIcon(
+                                icon: HugeIcons.strokeRoundedUser,
+                                color: AppColors.primary,
+                                size: 18),
                           ),
                           filled: true,
                           fillColor: fieldFillColor,
@@ -693,7 +701,10 @@ class _ManagerEditProfileViewState extends State<ManagerEditProfileView> {
                           prefixIcon: const Center(
                             widthFactor: 1.0,
                             heightFactor: 1.0,
-                            child: Text('🏙️', style: TextStyle(fontSize: 18)),
+                            child: HugeIcon(
+                                icon: HugeIcons.strokeRoundedLocation01,
+                                color: AppColors.primary,
+                                size: 18),
                           ),
                           filled: true,
                           fillColor: fieldFillColor,
@@ -736,11 +747,14 @@ class _ManagerEditProfileViewState extends State<ManagerEditProfileView> {
                           color: primaryTextColor,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Describe your role or turf bio',
+                          hintText: 'Describe your role or Court bio',
                           prefixIcon: const Center(
                             widthFactor: 1.0,
                             heightFactor: 1.0,
-                            child: Text('📝', style: TextStyle(fontSize: 18)),
+                            child: HugeIcon(
+                                icon: HugeIcons.strokeRoundedEdit02,
+                                color: AppColors.primary,
+                                size: 18),
                           ),
                           filled: true,
                           fillColor: fieldFillColor,

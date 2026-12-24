@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 import '../controllers/admin_controller.dart';
 import '../../../data/models/admin_models.dart';
 import '../../../core/responsive/responsive_builder.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/widgets/app_shimmer.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../app/theme/app_colors.dart';
 import 'admin_audit_log_detail_view.dart';
@@ -122,28 +124,17 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: isDark
-            ? Theme.of(context).scaffoldBackgroundColor
-            : AppColors.lightBlueAppBar,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        title: Text(
-          '🛡️ System Audit Logs',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-        ),
-        iconTheme: IconThemeData(
-          color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-        ),
+      appBar: AppAppBar(
+        title: 'System Audit Logs',
         actions: [
           IconButton(
-            icon: const Text('🔄', style: TextStyle(fontSize: 18)),
+            icon: HugeIcon(
+              icon: HugeIcons.strokeRoundedRefresh,
+              color: isDark ? AppColors.textPrimaryDark : Colors.white,
+              size: 20,
+            ),
             onPressed: () => controller.fetchAuditLogs(),
+            tooltip: 'Refresh Audit Logs',
           ),
           const SizedBox(width: 4),
         ],
@@ -220,8 +211,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                               !parsed.isUserBlockUnblock) {
                             return false;
                           }
-                          if (category == 'CREATED' &&
-                              !parsed.isMatchCreated) {
+                          if (category == 'CREATED' && !parsed.isMatchCreated) {
                             return false;
                           }
                           if (category == 'SYSTEM' &&
@@ -248,13 +238,14 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                                     .contains(query);
                             final playerMatch =
                                 parsed.playerName.toLowerCase().contains(query);
-                            final emailMatch =
-                                parsed.playerEmail.toLowerCase().contains(query);
-                            final phoneMatch =
-                                parsed.playerPhone.toLowerCase().contains(query);
-                            final matchTitleMatch = parsed.matchTitle
+                            final emailMatch = parsed.playerEmail
                                 .toLowerCase()
                                 .contains(query);
+                            final phoneMatch = parsed.playerPhone
+                                .toLowerCase()
+                                .contains(query);
+                            final matchTitleMatch =
+                                parsed.matchTitle.toLowerCase().contains(query);
 
                             return actionMatch ||
                                 detailsMatch ||
@@ -401,11 +392,11 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
           children: [
             _buildFilterChip('ALL', '📋 All ($countAll)', current, isDark),
             const SizedBox(width: 8),
-            _buildFilterChip('CANCELLED', '❌ Cancelled ($countCancelled)',
-                current, isDark),
+            _buildFilterChip(
+                'CANCELLED', '❌ Cancelled ($countCancelled)', current, isDark),
             const SizedBox(width: 8),
-            _buildFilterChip('USER_BLOCK',
-                '🚫 Block/Unblock ($countUserBlock)', current, isDark),
+            _buildFilterChip('USER_BLOCK', '🚫 Block/Unblock ($countUserBlock)',
+                current, isDark),
             const SizedBox(width: 8),
             _buildFilterChip(
                 'CREATED', '🏓 Created ($countCreated)', current, isDark),
@@ -596,7 +587,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                   ],
                 ),
                 const SizedBox(height: 8),
-
                 Text(
                   parsed.matchTitle,
                   style: TextStyle(
@@ -610,7 +600,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 6),
-
                 Row(
                   children: [
                     Expanded(
@@ -760,7 +749,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                   ],
                 ),
                 const SizedBox(height: 8),
-
                 Row(
                   children: [
                     const Text('👤', style: TextStyle(fontSize: 16)),
@@ -782,7 +770,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                   ],
                 ),
                 const SizedBox(height: 6),
-
                 Row(
                   children: [
                     Expanded(
@@ -910,7 +897,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                   ],
                 ),
                 const SizedBox(height: 8),
-
                 Text(
                   parsed.matchTitle,
                   style: TextStyle(
@@ -924,7 +910,6 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 6),
-
                 Row(
                   children: [
                     Expanded(
@@ -940,7 +925,7 @@ class _AdminAuditLogsViewState extends State<AdminAuditLogsView> {
                       child: _buildMiniDetailItem(
                         context,
                         '🏟️',
-                        'Turf Court',
+                        'Court Court',
                         parsed.courtName,
                       ),
                     ),

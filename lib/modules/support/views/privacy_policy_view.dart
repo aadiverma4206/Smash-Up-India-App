@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 
 class PrivacyPolicyView extends StatelessWidget {
   const PrivacyPolicyView({super.key});
@@ -10,13 +11,7 @@ class PrivacyPolicyView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          'Privacy Policy',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Privacy Policy'),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(18),
@@ -62,7 +57,7 @@ class PrivacyPolicyView extends StatelessWidget {
                 context,
                 title: '1. Information We Collect',
                 content:
-                    'We collect essential personal information required for service operation, including your name, mobile number, email address, profile avatar, and device location (to show nearby turf courts and match finder results).',
+                    'We collect essential personal information required for service operation, including your name, mobile number, email address, profile avatar, and device location (to show nearby Court courts and match finder results).',
               ),
               _buildSection(
                 context,
@@ -74,7 +69,7 @@ class PrivacyPolicyView extends StatelessWidget {
                 context,
                 title: '3. How We Use Your Information',
                 content:
-                    'Your data is exclusively used to fulfill turf bookings, calculate player match ratings (OVR/ELO), process wallet top-ups, send booking notifications, and provide CCTV video playback features.',
+                    'Your data is exclusively used to fulfill Court bookings, calculate player match ratings (OVR/ELO), process wallet top-ups, send booking notifications, and provide CCTV video playback features.',
               ),
               _buildSection(
                 context,

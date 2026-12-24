@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'player_notification.dart';
 import '../../../data/models/notification_model.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/security/deep_link_service.dart';
 
@@ -99,30 +100,7 @@ class PlayerNotificationDetailView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: isDark
-            ? Theme.of(context).scaffoldBackgroundColor
-            : AppColors.lightBlueAppBar,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-          onPressed: () => Get.back(),
-        ),
-        title: Text(
-          'Notification Detail',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-        ),
-        centerTitle: true,
-      ),
+      appBar: const AppAppBar(title: 'Notification Detail'),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),

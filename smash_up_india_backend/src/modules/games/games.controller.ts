@@ -368,7 +368,7 @@ export const updateGameScoreController = asyncHandler(
       if (game.creator_id !== userId) {
         throw new ApiError(
           403,
-          "Only the host player or turf manager can submit match scores",
+          "Only the host player or court manager can submit match scores",
           "FORBIDDEN_SCORE_AUTHORITY",
         );
       }

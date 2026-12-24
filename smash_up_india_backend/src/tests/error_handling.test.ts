@@ -250,7 +250,7 @@ describe("Comprehensive Error Handling Test Suite", () => {
     expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);
     expect(res.body.error.code).toBe("DUPLICATE_ENTRY");
-    expect(res.body.message).toContain("turf court slot is already booked");
+    expect(res.body.message).toContain("court slot is already booked");
   });
 
   it("14. Should handle PostgreSQL 23503 foreign key violation", async () => {

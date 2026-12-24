@@ -25,8 +25,8 @@ class EmptyStateWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final String imageAssetPath = isDark
-        ? (darkImagePath ?? 'assets/images/No_data/dark.png')
-        : (lightImagePath ?? 'assets/images/No_data/light.png');
+        ? (darkImagePath ?? 'assets/images/No_data/dark.webp')
+        : (lightImagePath ?? 'assets/images/No_data/light.webp');
 
     final screenWidth = MediaQuery.of(context).size.width;
     final double targetWidth =

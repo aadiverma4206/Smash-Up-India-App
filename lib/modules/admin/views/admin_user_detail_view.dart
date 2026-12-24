@@ -5,6 +5,8 @@ import '../controllers/admin_controller.dart';
 import '../../../data/models/admin_models.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/utils/image_utils.dart';
+import '../../../core/widgets/app_dialog.dart';
+import '../../../core/widgets/app_app_bar.dart';
 
 class AdminUserDetailView extends StatefulWidget {
   final AdminUserModel? userModel;
@@ -49,67 +51,48 @@ class _AdminUserDetailViewState extends State<AdminUserDetailView> {
         ? 'Are you sure you want to unlock and reactivate this user account?'
         : 'Are you sure you want to block and suspend this user account?';
 
-    Get.dialog(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('$actionText Account'),
-        content: Text(dialogMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor:
-                  isCurrentlySuspended ? AppColors.primary : AppColors.error,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
-            ),
-            onPressed: () async {
-              Get.back();
-              if (isCurrentlySuspended) {
-                await controller.unsuspendUser(user.id);
-                setState(() {
-                  user = AdminUserModel(
-                    id: user.id,
-                    name: user.name,
-                    email: user.email,
-                    phone: user.phone,
-                    roleId: user.roleId,
-                    roleName: user.roleName,
-                    status: 'ACTIVE',
-                    city: user.city,
-                    profileImageUrl: user.profileImageUrl,
-                    createdAt: user.createdAt,
-                  );
-                });
-              } else {
-                await controller.suspendUser(user.id);
-                setState(() {
-                  user = AdminUserModel(
-                    id: user.id,
-                    name: user.name,
-                    email: user.email,
-                    phone: user.phone,
-                    roleId: user.roleId,
-                    roleName: user.roleName,
-                    status: 'SUSPENDED',
-                    city: user.city,
-                    profileImageUrl: user.profileImageUrl,
-                    createdAt: user.createdAt,
-                  );
-                });
-              }
-            },
-            child: Text(
-              actionText,
-              style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
+    AppDialog.show(
+      context: context,
+      title: '$actionText Account',
+      message: dialogMessage,
+      cancelText: 'Cancel',
+      confirmText: actionText,
+      isDestructive: !isCurrentlySuspended,
+      onConfirm: () async {
+        if (isCurrentlySuspended) {
+          await controller.unsuspendUser(user.id);
+          setState(() {
+            user = AdminUserModel(
+              id: user.id,
+              name: user.name,
+              email: user.email,
+              phone: user.phone,
+              roleId: user.roleId,
+              roleName: user.roleName,
+              status: 'ACTIVE',
+              city: user.city,
+              profileImageUrl: user.profileImageUrl,
+              createdAt: user.createdAt,
+            );
+          });
+        } else {
+          await controller.suspendUser(user.id);
+          setState(() {
+            user = AdminUserModel(
+              id: user.id,
+              name: user.name,
+              email: user.email,
+              phone: user.phone,
+              roleId: user.roleId,
+              roleName: user.roleName,
+              status: 'SUSPENDED',
+              city: user.city,
+              profileImageUrl: user.profileImageUrl,
+              createdAt: user.createdAt,
+            );
+          });
+        }
+      },
     );
   }
 
@@ -120,10 +103,7 @@ class _AdminUserDetailViewState extends State<AdminUserDetailView> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('User Profile Details'),
-        centerTitle: true,
-      ),
+      appBar: const AppAppBar(title: 'User Profile Details'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(

@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../../../data/models/wallet_models.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
+import 'package:hugeicons/hugeicons.dart';
 import '../utils/payment_receipt_pdf_helper.dart';
 import '../utils/payment_receipt_excel_helper.dart';
 
@@ -25,9 +27,9 @@ class PlayerPaymentDetailView extends StatelessWidget {
     try {
       tx = _tx;
     } catch (_) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Transaction Details')),
-        body: const Center(
+      return const Scaffold(
+        appBar: AppAppBar(title: 'Transaction Details'),
+        body: Center(
           child: Text('Transaction details not available.'),
         ),
       );
@@ -71,56 +73,16 @@ class PlayerPaymentDetailView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: isDark
-            ? Theme.of(context).scaffoldBackgroundColor
-            : AppColors.sageGreenAppBar,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-          onPressed: () => Get.back(),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '🧾 Transaction Receipt',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: screenWidth < 360 ? 15 : 17,
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : const Color(0xFF0F172A),
-              ),
-            ),
-            const Text(
-              'SMASH UP INDIA',
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
-                letterSpacing: 1.0,
-              ),
-            ),
-          ],
-        ),
+      appBar: AppAppBar(
+        title: 'Transaction Receipt',
         actions: [
           // PDF Option
           IconButton(
             tooltip: 'Download PDF Receipt',
-            icon: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: Colors.redAccent.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: const Text('📄', style: TextStyle(fontSize: 14)),
+            icon: HugeIcon(
+              icon: HugeIcons.strokeRoundedFile01,
+              color: isDark ? AppColors.textPrimaryDark : Colors.white,
+              size: 20,
             ),
             onPressed: () =>
                 PaymentReceiptPdfHelper.generateAndSharePdf(context, tx),
@@ -128,13 +90,10 @@ class PlayerPaymentDetailView extends StatelessWidget {
           // Excel Option
           IconButton(
             tooltip: 'Export Excel Data',
-            icon: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: Colors.green.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: const Text('📊', style: TextStyle(fontSize: 14)),
+            icon: HugeIcon(
+              icon: HugeIcons.strokeRoundedGrid,
+              color: isDark ? AppColors.textPrimaryDark : Colors.white,
+              size: 20,
             ),
             onPressed: () =>
                 PaymentReceiptExcelHelper.generateAndExportExcel(context, tx),

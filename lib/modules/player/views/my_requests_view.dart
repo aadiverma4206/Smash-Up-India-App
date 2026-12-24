@@ -4,6 +4,7 @@ import '../controllers/my_requests_controller.dart';
 import '../../../data/models/slot_request_model.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/utils/app_date_utils.dart';
 
@@ -15,10 +16,7 @@ class MyRequestsView extends StatelessWidget {
     final controller = Get.put(MyRequestsController());
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Slot Requests',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
+      appBar: const AppAppBar(title: 'My Slot Requests'),
       body: Column(
         children: [
           _buildTabBar(context, controller),

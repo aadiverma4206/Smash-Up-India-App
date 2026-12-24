@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/manager_games_controller.dart';
 import '../../../data/models/game_model.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/widgets/match_date_picker_dialog.dart';
@@ -18,10 +19,8 @@ class ManagerGamesView extends GetView<ManagerGamesController> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('🏓 Club Matches & CCTV Control',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-        elevation: 0,
+      appBar: AppAppBar(
+        title: 'Club Matches & Control',
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),

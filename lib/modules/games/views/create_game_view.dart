@@ -1,10 +1,13 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../../../app/routes/app_routes.dart';
 import '../controllers/create_game_controller.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_app_bar.dart';
+import '../../../core/widgets/app_switch.dart';
 import '../../../core/responsive/responsive_builder.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../app/theme/app_colors.dart';
@@ -141,11 +144,7 @@ class CreateGameView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('Book Pitch',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Book Pitch'),
       body: ResponsiveBuilder(
         builder: (context, deviceType) {
           final isTabletOrDesktop = deviceType == DeviceType.desktop ||
@@ -179,7 +178,6 @@ class CreateGameView extends StatelessWidget {
                         _buildSectionHeader(
                           context,
                           title: 'Sport & Pitch Info',
-                          emoji: '🏓',
                         ),
                         const SizedBox(height: 10),
                         _buildVenueSelectionCard(context, controller),
@@ -187,7 +185,6 @@ class CreateGameView extends StatelessWidget {
                         _buildSectionHeader(
                           context,
                           title: 'Pitch Booking Date & Time Slot',
-                          emoji: '📅',
                         ),
                         const SizedBox(height: 10),
                         _buildScheduleCard(context, controller),
@@ -195,7 +192,6 @@ class CreateGameView extends StatelessWidget {
                         _buildSectionHeader(
                           context,
                           title: 'Notes',
-                          emoji: '📝',
                         ),
                         const SizedBox(height: 10),
                         _buildRulesCard(context, controller),
@@ -265,37 +261,33 @@ class CreateGameView extends StatelessWidget {
     });
   }
 
-  Widget _buildSectionHeader(BuildContext context,
-      {required String title, required String emoji}) {
-    return Row(
-      children: [
-        Text(emoji, style: const TextStyle(fontSize: 18)),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: context.textPrimary,
-          ),
-        ),
-      ],
+  Widget _buildSectionHeader(BuildContext context, {required String title}) {
+    return Text(
+      title,
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        color: context.textPrimary,
+        letterSpacing: -0.2,
+      ),
     );
   }
 
   Widget _buildVenueSelectionCard(
       BuildContext context, CreateGameController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.cardColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.borderColor),
+        border: Border.all(color: context.borderColor, width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: context.isDark ? 0.2 : 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -303,7 +295,7 @@ class CreateGameView extends StatelessWidget {
         final court = controller.selectedCourt.value;
         final sport = controller.selectedGameTitle.value;
         final courtName = court?.name ?? 'Court 1';
-        final surface = court?.surfaceType ?? '3G Turf';
+        final surface = court?.surfaceType ?? 'Court';
         final price = court?.basePricePerHour ?? 1200.0;
 
         return Column(
@@ -315,16 +307,18 @@ class CreateGameView extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: sport == 'Pickle'
-                            ? AppColors.primary.withValues(alpha: 0.15)
-                            : const Color(0xFF8B5CF6).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10),
+                        color: AppColors.primary.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
                       ),
-                      child: const Text('🎾', style: TextStyle(fontSize: 18)),
+                      child: const HugeIcon(
+                        icon: HugeIcons.strokeRoundedLocation01,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -333,15 +327,20 @@ class CreateGameView extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: context.textSecondary,
+                            color: isDark
+                                ? AppColors.textSecondaryDark
+                                : const Color(0xFF64748B),
                           ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           courtName,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: context.textPrimary,
+                            color: isDark
+                                ? AppColors.textPrimaryDark
+                                : const Color(0xFF0F172A),
                           ),
                         ),
                       ],
@@ -366,12 +365,16 @@ class CreateGameView extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Text('🔄', style: TextStyle(fontSize: 12)),
-                        SizedBox(width: 4),
+                        HugeIcon(
+                          icon: HugeIcons.strokeRoundedExchange01,
+                          color: AppColors.primary,
+                          size: 14,
+                        ),
+                        SizedBox(width: 5),
                         Text(
                           'Change',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 11.5,
                             fontWeight: FontWeight.bold,
                             color: AppColors.primary,
                           ),
@@ -382,27 +385,38 @@ class CreateGameView extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: context.backgroundColor,
+                color:
+                    isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: context.borderColor),
+                border: Border.all(
+                  color: isDark
+                      ? const Color(0xFF334155)
+                      : const Color(0xFFE2E8F0),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     children: [
-                      const Text('✅', style: TextStyle(fontSize: 14)),
+                      const HugeIcon(
+                        icon: HugeIcons.strokeRoundedCheckmarkCircle01,
+                        color: AppColors.primary,
+                        size: 16,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'Surface: $surface',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w600,
-                          color: context.textPrimary,
+                          color: isDark
+                              ? AppColors.textPrimaryDark
+                              : const Color(0xFF334155),
                         ),
                       ),
                     ],
@@ -410,9 +424,9 @@ class CreateGameView extends StatelessWidget {
                   Text(
                     '₹${price.toStringAsFixed(0)} / hr',
                     style: const TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Colors.amber,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],
@@ -548,9 +562,9 @@ class CreateGameView extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Switch.adaptive(
+              AppSwitch(
                 value: isSelected,
-                activeTrackColor: AppColors.primary,
+                activeColor: AppColors.primary,
                 onChanged: (val) => controller.recordVideoWithCctv.value = val,
               ),
             ],
@@ -714,9 +728,11 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
   bool _showCustomTimePickers = false;
   int _visibleDaysCount = 10;
 
-  // Generate 1-hour slot start times from 6:00 AM to 11:00 PM (18 hourly slots)
-  static final List<TimeOfDay> _matrixTimeSlots = List.generate(18, (index) {
-    return TimeOfDay(hour: 6 + index, minute: 0);
+  // Generate 30-minute slot start times from 6:00 AM to 11:30 PM (36 half-hour slots)
+  static final List<TimeOfDay> _matrixTimeSlots = List.generate(36, (index) {
+    final hour = 6 + (index ~/ 2);
+    final minute = (index % 2) * 30;
+    return TimeOfDay(hour: hour, minute: minute);
   });
 
   void _loadNext10Days() {
@@ -777,17 +793,16 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
         date.month == selectedDate.month &&
         date.day == selectedDate.day;
 
-    final tapHour = slotStart.hour;
-    final tapEndHour = (tapHour + 1) % 24;
+    final tapStartM = slotStart.hour * 60 + slotStart.minute;
+    final tapEndM = tapStartM + 30;
 
-    bool isHourAvailable(int hour) {
-      final startM = hour * 60;
-      final endM = startM + 60;
+    bool isSlotAvailable(int startM, int endM) {
       final now = DateTime.now();
       final isToday = date.year == now.year &&
           date.month == now.month &&
           date.day == now.day;
-      final slotStartDt = DateTime(date.year, date.month, date.day, hour, 0);
+      final slotStartDt =
+          DateTime(date.year, date.month, date.day, startM ~/ 60, startM % 60);
 
       if (isToday &&
           slotStartDt.isBefore(now.subtract(const Duration(minutes: 1)))) {
@@ -812,67 +827,68 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
       return true;
     }
 
+    final slotEnd = TimeOfDay(hour: (tapEndM ~/ 60) % 24, minute: tapEndM % 60);
+
     if (!isSameDate || startTime == null || endTime == null) {
-      // Different date or no active selection: Select this single 1-hour slot
+      // Different date or no active selection: Select this single 30-minute slot
       controller.updateDate(date);
-      controller.setSlotRange(
-        slotStart,
-        TimeOfDay(hour: tapEndHour, minute: 0),
-      );
+      controller.setSlotRange(slotStart, slotEnd);
       return;
     }
 
     // Same date with active selection:
-    final curStartHour = startTime.hour;
-    var curEndHour = endTime.hour;
-    if (curEndHour == 0 && curStartHour > 0) curEndHour = 24;
+    final curStartM = startTime.hour * 60 + startTime.minute;
+    var curEndM = endTime.hour * 60 + endTime.minute;
+    if (curEndM <= curStartM) curEndM += 24 * 60;
 
-    // Case 1: Tapping inside already selected slot range [curStartHour .. curEndHour - 1]
-    if (tapHour >= curStartHour && tapHour < curEndHour) {
-      final totalSlots = curEndHour - curStartHour;
+    // Case 1: Tapping inside already selected slot range [curStartM .. curEndM]
+    if (tapStartM >= curStartM && tapStartM < curEndM) {
+      final totalMins = curEndM - curStartM;
 
-      if (totalSlots <= 1) {
-        // Single slot selected: Tapping it again unselects / toggles it off!
+      if (totalMins <= 30) {
+        // Single 30-min slot selected: Tapping it again unselects / toggles it off!
         controller.setSlotRange(null, null);
         return;
       }
 
-      if (tapHour == curStartHour) {
-        // Tapped top/starting slot: REMOVE top slot! Keep curEndHour!
+      if (tapStartM == curStartM) {
+        // Tapped top/starting slot: REMOVE top 30-min slot! Keep curEndM!
+        final newStartM = curStartM + 30;
         controller.setSlotRange(
-          TimeOfDay(hour: (curStartHour + 1) % 24, minute: 0),
-          TimeOfDay(hour: curEndHour % 24, minute: 0),
+          TimeOfDay(hour: (newStartM ~/ 60) % 24, minute: newStartM % 60),
+          TimeOfDay(hour: (curEndM ~/ 60) % 24, minute: curEndM % 60),
         );
-      } else if (tapHour == curEndHour - 1) {
-        // Tapped bottom/ending slot: REMOVE bottom slot! Keep curStartHour!
+      } else if (tapEndM == curEndM) {
+        // Tapped bottom/ending slot: REMOVE bottom 30-min slot! Keep curStartM!
+        final newEndM = curEndM - 30;
         controller.setSlotRange(
-          TimeOfDay(hour: curStartHour % 24, minute: 0),
-          TimeOfDay(hour: (curEndHour - 1) % 24, minute: 0),
+          TimeOfDay(hour: (curStartM ~/ 60) % 24, minute: curStartM % 60),
+          TimeOfDay(hour: (newEndM ~/ 60) % 24, minute: newEndM % 60),
         );
       } else {
-        // Tapped a middle slot: Trim range to end after tapped slot
+        // Tapped a middle slot: Trim range to end after tapped 30-min slot
         controller.setSlotRange(
-          TimeOfDay(hour: curStartHour % 24, minute: 0),
-          TimeOfDay(hour: (tapHour + 1) % 24, minute: 0),
+          TimeOfDay(hour: (curStartM ~/ 60) % 24, minute: curStartM % 60),
+          slotEnd,
         );
       }
       return;
     }
 
     // Case 2: Extending range
-    int newStartHour = curStartHour;
-    int newEndHour = curEndHour;
+    int newStartM = curStartM;
+    int newEndM = curEndM;
 
-    if (tapHour < curStartHour) {
-      newStartHour = tapHour;
-    } else if (tapHour >= curEndHour) {
-      newEndHour = tapHour + 1;
+    if (tapStartM < curStartM) {
+      newStartM = tapStartM;
+    } else if (tapStartM >= curEndM) {
+      newEndM = tapEndM;
     }
 
-    // Verify all slots in [newStartHour .. newEndHour - 1] are available
+    // Verify all 30-min slots in range are available
     bool rangeValid = true;
-    for (int h = newStartHour; h < newEndHour; h++) {
-      if (!isHourAvailable(h)) {
+    for (int m = newStartM; m < newEndM; m += 30) {
+      if (!isSlotAvailable(m, m + 30)) {
         rangeValid = false;
         break;
       }
@@ -880,15 +896,12 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
 
     if (rangeValid) {
       controller.setSlotRange(
-        TimeOfDay(hour: newStartHour % 24, minute: 0),
-        TimeOfDay(hour: newEndHour % 24, minute: 0),
+        TimeOfDay(hour: (newStartM ~/ 60) % 24, minute: newStartM % 60),
+        TimeOfDay(hour: (newEndM ~/ 60) % 24, minute: newEndM % 60),
       );
     } else {
-      // Non-contiguous tap or hit booked/passed slot: Reset to tapped 1-hour slot
-      controller.setSlotRange(
-        slotStart,
-        TimeOfDay(hour: tapEndHour, minute: 0),
-      );
+      // Non-contiguous tap or hit booked/passed slot: Reset to tapped 30-minute slot
+      controller.setSlotRange(slotStart, slotEnd);
     }
   }
 
@@ -923,7 +936,7 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
 
       final courtRate =
           controller.selectedCourt.value?.basePricePerHour ?? 1200.0;
-      final slotPrice = courtRate.round(); // Hourly slot price
+      final slotPrice = (courtRate / 2).round(); // 30-minute half-hour slot price
 
       final screenWidth = MediaQuery.of(context).size.width;
       final isSmallScreen = screenWidth < 360;
@@ -1263,7 +1276,7 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
                                           final startM = slotStart.hour * 60 +
                                               slotStart.minute;
                                           final endM =
-                                              startM + 60; // 1-hour interval
+                                              startM + 30; // 30-minute half-hour interval
 
                                           final slotStartDt = DateTime(
                                             date.year,

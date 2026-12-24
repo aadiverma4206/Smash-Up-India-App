@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:image_picker/image_picker.dart';
 import '../controllers/player_controller.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/profile_image_viewer_page.dart';
 import '../../../core/utils/app_date_utils.dart';
@@ -400,14 +401,7 @@ class EditProfileView extends GetView<PlayerController> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          'Edit Profile',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        centerTitle: false,
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Edit Profile'),
       body: ResponsiveBuilder(
         builder: (context, deviceType) {
           final isDesktop = deviceType == DeviceType.desktop;

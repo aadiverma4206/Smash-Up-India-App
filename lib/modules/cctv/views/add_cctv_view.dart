@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/cctv_controller.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../app/theme/app_colors.dart';
 
@@ -18,7 +19,7 @@ class AddCctvView extends GetView<CctvController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add CCTV Camera')),
+      appBar: const AppAppBar(title: 'Add CCTV Camera'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
         child: Form(

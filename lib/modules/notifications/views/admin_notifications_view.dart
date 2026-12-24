@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hugeicons/hugeicons.dart';
 import '../../../data/models/notification_model.dart';
 import '../../../core/responsive/responsive_builder.dart';
 import '../../../core/widgets/app_shimmer.dart';
@@ -258,16 +259,19 @@ class AdminNotificationsView extends GetView<NotificationsController> {
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 18,
-              color:
-                  isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
+              color: isDark ? AppColors.textPrimaryDark : Colors.white,
             ),
           ),
           iconTheme: IconThemeData(
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
+            color: isDark ? AppColors.textPrimaryDark : Colors.white,
           ),
           actions: [
             IconButton(
-              icon: const Text('✅', style: TextStyle(fontSize: 18)),
+              icon: HugeIcon(
+                icon: HugeIcons.strokeRoundedCheckmarkCircle01,
+                color: isDark ? AppColors.textPrimaryDark : Colors.white,
+                size: 20,
+              ),
               onPressed: () => controller.markAllRead(),
               tooltip: 'Mark All as Read',
             ),

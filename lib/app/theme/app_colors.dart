@@ -1,61 +1,71 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Light Mode Primary Color (Sky Blue matching requested image swatch)
-  static const Color primary = Color(0xFF51B5FF); // Sky Blue Primary
-  static const Color primaryDark = Color(0xFF1D4ED8); // Deep Royal Blue Accent
-  static const Color primaryLight = Color(0xFF80CAFF); // Light Sky Accent
-  static const Color secondary = Color(0xFFFFB300); // Gold Accent
-  static const Color accent = Color(0xFF38BDF8); // Bright Cyan Accent
-  static const Color vibrantRed = Color(0xFFFF3B30); // Red Accent
+  // Primary Court Teal Color Palette (Matching Court / Arena Theme)
+  static const Color primary =
+      Color(0xFF00A88F); // Vibrant Teal Accent (#00A88F)
+  static const Color primaryDark =
+      Color(0xFF02473D); // Dark Emerald Header (#02473D)
+  static const Color primaryLight = Color(0xFF33C2A9); // Soft Light Teal Accent
+  static const Color secondary =
+      Color(0xFFEAB308); // Gold / Yellow Badge Accent (#EAB308)
+  static const Color accent = Color(0xFF00BFA5); // Bright Teal Accent
+  static const Color vibrantRed =
+      Color(0xFFE4405F); // Instagram Pink / Red Accent
 
-  // Light Mode Primary Color Reference
-  static const Color lightPrimary = Color(0xFF51B5FF);
+  // Light Mode Primary Reference
+  static const Color lightPrimary = Color(0xFF00A88F);
 
-  // AppBar & Action Colors (Light Mode Sky Blue & Dark Mode Deep Navy)
-  static const Color lightBlueAppBar = Color(0xFF51B5FF); // Sky Blue Header
+  // AppBar & Action Colors
+  static const Color lightBlueAppBar = Color(0xFF02473D); // Dark Emerald Header
   static const Color sageGreenAppBar =
       lightBlueAppBar; // Alias for backward compatibility
   static const Color lightBlueBg =
-      Color(0xFFE0F2FE); // Soft Light Blue Background
-  static const Color lightBlueBorder = Color(0xFF93C5FD); // Light Blue Border
-  static const Color darkAppBar = Color(0xFF01163C); // Deep Navy Header
+      Color(0xFFE6F7F5); // Soft Light Teal Background Tint
+  static const Color lightBlueBorder = Color(0xFFB2EBF2); // Soft Teal Border
+  static const Color darkAppBar = Color(0xFF0F172A); // Slate Dark Navy Header
 
   // Neutral Colors - Dark Mode
   static const Color darkBackground =
-      Color(0xFF040812); // Pitch Dark Navy Background
+      Color(0xFF0F172A); // Pitch Slate Dark Navy Background
   static const Color darkCard =
-      Color(0xFF0A1424); // Rich Dark Navy Surface Card
-  static const Color darkInputBg = Color(0xFF101E32); // Input Field Fill Navy
-  static const Color darkBorder = Color(0xFF1A2E4C); // Subtle Navy Border Color
+      Color(0xFF1E293B); // Rich Slate Dark Navy Surface Card
+  static const Color darkInputBg =
+      Color(0xFF1E293B); // Input Field Fill Dark Navy
+  static const Color darkBorder =
+      Color(0xFF334155); // Subtle Slate Border Color
 
   // Neutral Colors - Light Mode
-  static const Color lightBackground = Color(0xFFF8FAFC); // Clean Light Slate
+  static const Color lightBackground =
+      Color(0xFFF8FAFC); // Clean Soft Light Slate
   static const Color lightCard = Color(0xFFFFFFFF); // Pure White Surface
-  static const Color lightInputBg = Color(0xFFF1F5F9); // Light Gray Input
-  static const Color lightBorder = Color(0xFFE2E8F0); // Subtle Light Border
+  static const Color lightInputBg = Color(0xFFF1F5F9); // Soft Light Slate Input
+  static const Color lightBorder =
+      Color(0xFFE2E8F0); // Subtle Light Border (#E2E8F0)
 
   // Text Colors - Dark Mode
   static const Color textPrimaryDark = Color(0xFFF8FAFC); // Crisp White Slate
   static const Color textSecondaryDark =
-      Color(0xFF94A3B8); // Muted Secondary Slate Blue
+      Color(0xFF94A3B8); // Muted Secondary Slate
   static const Color textMutedDark = Color(0xFF64748B); // Muted Dark Text
 
   // Text Colors - Light Mode
-  static const Color textPrimaryLight = Color(0xFF0F172A);
-  static const Color textSecondaryLight = Color(0xFF64748B);
-  static const Color textMutedLight = Color(0xFF94A3B8);
+  static const Color textPrimaryLight =
+      Color(0xFF0F172A); // Deep Slate Primary (#0F172A)
+  static const Color textSecondaryLight =
+      Color(0xFF64748B); // Secondary Slate Muted
+  static const Color textMutedLight = Color(0xFF94A3B8); // Light Muted Text
 
   // Status Colors
-  static const Color success = Color(0xFF00C853);
+  static const Color success = Color(0xFF00A88F);
   static const Color error = Color(0xFFFF3B30);
-  static const Color warning = Color(0xFFFFB300);
+  static const Color warning = Color(0xFFEAB308);
 
   // Hero Image Overlay Gradient
   static const List<Color> heroGradientDark = [
     Colors.transparent,
-    Color(0xCC040812),
-    Color(0xFF040812),
+    Color(0xCC0F172A),
+    Color(0xFF0F172A),
   ];
 
   static const List<Color> heroGradientLight = [

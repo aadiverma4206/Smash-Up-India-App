@@ -38,7 +38,7 @@ export const parseDbError = (err: any): ParsedDbError => {
       lowerDetail.includes("booking") ||
       lowerDetail.includes("slot")
     ) {
-      message = "This turf court slot is already booked for the selected time";
+      message = "This court slot is already booked for the selected time";
     } else {
       const match = detail.match(/Key \((.+?)\)=\((.+?)\) already exists/i);
       if (match && match[1]) {

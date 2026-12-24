@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 
 class CommunityView extends StatelessWidget {
   const CommunityView({super.key});
@@ -7,7 +8,7 @@ class CommunityView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Arena Community Feed')),
+      appBar: const AppAppBar(title: 'Arena Community Feed'),
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: 3,

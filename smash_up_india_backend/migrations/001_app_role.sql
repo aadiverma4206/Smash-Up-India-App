@@ -3,7 +3,7 @@
 INSERT INTO public.roles (id, role_name, description)
 VALUES
     (1, 'ADMIN', 'Platform administrator (SUPER_ADMIN, OPS_ADMIN, FINANCE_ADMIN)'),
-    (2, 'MANAGER', 'Turf / Club Manager'),
+    (2, 'MANAGER', 'Court / Club Manager'),
     (3, 'PLAYER', 'Regular pickle player account')
 ON CONFLICT (id) DO UPDATE SET
     role_name = EXCLUDED.role_name,

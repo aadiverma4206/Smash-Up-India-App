@@ -182,20 +182,17 @@ class PlayerNotificationsView extends GetView<NotificationsController> {
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 18,
-              color:
-                  isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
+              color: isDark ? AppColors.textPrimaryDark : Colors.white,
             ),
           ),
           iconTheme: IconThemeData(
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
+            color: isDark ? AppColors.textPrimaryDark : Colors.white,
           ),
           actions: [
             IconButton(
               icon: Icon(
                 Icons.notifications_active_rounded,
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : const Color(0xFF0F172A),
+                color: isDark ? AppColors.textPrimaryDark : Colors.white,
               ),
               onPressed: () async {
                 if (Get.isRegistered<NotificationService>()) {
@@ -208,9 +205,7 @@ class PlayerNotificationsView extends GetView<NotificationsController> {
             IconButton(
               icon: Icon(
                 Icons.done_all_rounded,
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : const Color(0xFF0F172A),
+                color: isDark ? AppColors.textPrimaryDark : Colors.white,
               ),
               onPressed: () => controller.markAllRead(),
               tooltip: 'Mark All as Read',

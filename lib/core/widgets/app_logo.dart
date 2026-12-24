@@ -19,7 +19,7 @@ class AppLogoWidget extends StatelessWidget {
   });
 
   static const String logoAssetPath =
-      'assets/images/App_Logo/smash_up_india.png';
+      'assets/images/App_Logo/smash_up_india.webp';
 
   @override
   Widget build(BuildContext context) {

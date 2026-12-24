@@ -17,8 +17,14 @@ export const createCourtSchema = z.object({
     name: z.string().min(2, "Court name is required"),
     environment: z.enum(["Indoor", "Outdoor"]).default("Outdoor"),
     surface: z
-      .enum(["3G Turf", "Synthetic Grass", "Natural Grass", "Rubber Futsal"])
-      .default("3G Turf"),
+      .enum([
+        "3G Court",
+        "3G Turf",
+        "Synthetic Grass",
+        "Natural Grass",
+        "Rubber Futsal",
+      ])
+      .default("3G Court"),
     basePrice: z.number().min(100, "Base price minimum ₹100"),
     peakMultiplier: z.number().min(1.0).default(1.5),
     weekendMultiplier: z.number().min(1.0).default(1.75),

@@ -326,7 +326,7 @@ class AdminController extends GetxController {
       Get.back();
       await refreshAllUsers();
       ErrorHandler.showSuccessSnackBar(
-          'Manager Created', 'Turf Manager account created successfully.');
+          'Manager Created', 'Court Manager account created successfully.');
     } catch (e) {
       ErrorHandler.showErrorSnackBar('Creation Error', e);
     } finally {

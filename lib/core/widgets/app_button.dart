@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../app/theme/app_colors.dart';
+import '../utils/platform_utils.dart';
 import 'auto_fit_text.dart';
 
 class AppButton extends StatelessWidget {
@@ -27,12 +29,14 @@ class AppButton extends StatelessWidget {
     this.textColor,
     this.width,
     this.height = 52,
-    this.borderRadius = 30,
+    this.borderRadius = 10,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isIOS = AppPlatform.isIOS(context);
+
     final defaultBg =
         isOutline ? Colors.transparent : (backgroundColor ?? AppColors.primary);
     final defaultFg = textColor ??
@@ -40,6 +44,39 @@ class AppButton extends StatelessWidget {
             ? (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight)
             : Colors.white);
 
+    if (isIOS) {
+      return SizedBox(
+        width: width ?? double.infinity,
+        height: height,
+        child: isOutline
+            ? Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(borderRadius),
+                  border: Border.all(
+                    color: backgroundColor ??
+                        (isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                    width: 1.5,
+                  ),
+                ),
+                child: CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  borderRadius: BorderRadius.circular(borderRadius),
+                  onPressed: isLoading ? null : onPressed,
+                  child: _buildChild(context, defaultFg, isIOS: true),
+                ),
+              )
+            : CupertinoButton(
+                padding: EdgeInsets.zero,
+                color: defaultBg,
+                disabledColor: defaultBg.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(borderRadius),
+                onPressed: isLoading ? null : onPressed,
+                child: _buildChild(context, defaultFg, isIOS: true),
+              ),
+      );
+    }
+
+    // Material Android Button
     Widget buttonChild = isOutline
         ? OutlinedButton(
             onPressed: isLoading ? null : onPressed,
@@ -55,7 +92,7 @@ class AppButton extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
-            child: _buildChild(context, defaultFg),
+            child: _buildChild(context, defaultFg, isIOS: false),
           )
         : ElevatedButton(
             onPressed: isLoading ? null : onPressed,
@@ -69,7 +106,7 @@ class AppButton extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
-            child: _buildChild(context, defaultFg),
+            child: _buildChild(context, defaultFg, isIOS: false),
           );
 
     return SizedBox(
@@ -79,15 +116,18 @@ class AppButton extends StatelessWidget {
     );
   }
 
-  Widget _buildChild(BuildContext context, Color fgColor) {
+  Widget _buildChild(BuildContext context, Color fgColor,
+      {required bool isIOS}) {
     if (isLoading) {
       return SizedBox(
         width: 22,
         height: 22,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.5,
-          color: fgColor,
-        ),
+        child: isIOS
+            ? CupertinoActivityIndicator(color: fgColor)
+            : CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: fgColor,
+              ),
       );
     }
 
@@ -106,14 +146,18 @@ class AppButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              letterSpacing: 0.3,
+              letterSpacing: isIOS ? -0.3 : 0.3,
               color: fgColor,
             ),
           ),
         ),
         if (showArrow) ...[
           const SizedBox(width: 8),
-          Icon(Icons.arrow_forward_rounded, size: 20, color: fgColor),
+          Icon(
+            isIOS ? CupertinoIcons.arrow_right : Icons.arrow_forward_rounded,
+            size: 20,
+            color: fgColor,
+          ),
         ],
       ],
     );

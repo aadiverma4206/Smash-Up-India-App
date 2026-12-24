@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/wallet_controller.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
@@ -17,19 +18,16 @@ class AddMoneyView extends GetView<WalletController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (Navigator.canPop(context)) {
-              Get.back();
-            } else {
-              Get.offAllNamed(Routes.home);
-              Get.toNamed(Routes.wallet);
-            }
-          },
-        ),
-        title: const Text('Add Money to Wallet'),
+      appBar: AppAppBar(
+        onBackPressed: () {
+          if (Navigator.canPop(context)) {
+            Get.back();
+          } else {
+            Get.offAllNamed(Routes.home);
+            Get.toNamed(Routes.wallet);
+          }
+        },
+        title: 'Add Money to Wallet',
       ),
       body: ResponsiveBuilder(
         builder: (context, deviceType) {

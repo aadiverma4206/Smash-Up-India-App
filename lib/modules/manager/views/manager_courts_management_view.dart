@@ -4,6 +4,8 @@ import '../controllers/manager_dashboard_controller.dart';
 import '../../../data/models/court_model.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/skeleton_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
+import 'package:hugeicons/hugeicons.dart';
 import '../../../core/errors/error_handler.dart';
 
 class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
@@ -15,15 +17,7 @@ class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          '⚙️ Courts Management',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Courts Management'),
       body: Obx(() {
         if (controller.isLoading.value && controller.courts.isEmpty) {
           return const Padding(
@@ -76,7 +70,10 @@ class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
                           color: AppColors.primary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Text('🏓', style: TextStyle(fontSize: 16)),
+                        child: const HugeIcon(
+                            icon: HugeIcons.strokeRoundedLocation01,
+                            color: AppColors.primary,
+                            size: 18),
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -108,7 +105,10 @@ class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('⏱️', style: TextStyle(fontSize: 11)),
+                        const HugeIcon(
+                            icon: HugeIcons.strokeRoundedClock01,
+                            color: AppColors.primary,
+                            size: 13),
                         const SizedBox(width: 4),
                         Text(
                           'Rate: ₹ / 1 Hour',
@@ -623,7 +623,7 @@ class ManagerCourtsManagementView extends GetView<ManagerDashboardController> {
                                   context,
                                   title: 'MAINTENANCE',
                                   subtitle:
-                                      'Pitch is undergoing turf repairs or scheduled maintenance',
+                                      'Pitch is undergoing Court repairs or scheduled maintenance',
                                   color: const Color(0xFFF59E0B),
                                   icon: Icons.build_rounded,
                                   current: selectedStatus.value,

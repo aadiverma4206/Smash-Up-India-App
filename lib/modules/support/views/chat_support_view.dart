@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/services/auth_service.dart';
 
 class ChatSupportView extends StatefulWidget {
@@ -26,7 +27,7 @@ class _ChatSupportViewState extends State<ChatSupportView> {
     'Issue with booking',
     'Refund status',
     'Wallet top-up issue',
-    'Turf location inquiry',
+    'Court location inquiry',
   ];
 
   void _sendMessage(String text) {
@@ -66,10 +67,10 @@ class _ChatSupportViewState extends State<ChatSupportView> {
         lower.contains('money') ||
         lower.contains('wallet')) {
       return 'Wallet refunds are processed instantly for canceled slots. Bank refunds via Razorpay take 3-5 business days to reflect in your original payment source.';
-    } else if (lower.contains('turf') ||
+    } else if (lower.contains('Court') ||
         lower.contains('location') ||
         lower.contains('court')) {
-      return 'Smash Up India turfs are equipped with FIFA-approved turf grass and high-intensity LED floodlights. Directions are available on the Court Details screen.';
+      return 'Smash Up India Courts are equipped with FIFA-approved Court grass and high-intensity LED floodlights. Directions are available on the Court Details screen.';
     } else {
       return 'Thank you for contacting us! A support specialist has received your query and will assist you shortly.';
     }
@@ -101,37 +102,7 @@ class _ChatSupportViewState extends State<ChatSupportView> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        titleSpacing: 0,
-        title: Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-              child: const Text('🎧', style: TextStyle(fontSize: 16)),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text('Arena Support Bot',
-                    style:
-                        TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                SizedBox(height: 2),
-                Row(
-                  children: [
-                    CircleAvatar(radius: 3, backgroundColor: Colors.green),
-                    SizedBox(width: 4),
-                    Text('Online • Ready to help',
-                        style: TextStyle(fontSize: 11, color: Colors.green)),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Chat Support'),
       body: SafeArea(
         child: Column(
           children: [

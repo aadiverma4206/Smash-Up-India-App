@@ -341,6 +341,18 @@ class ManagerGamesController extends GetxController {
         }
       }
     } catch (e) {
+      try {
+        if (Get.isRegistered<GamesRepository>()) {
+          final fallbackVideos =
+              await Get.find<GamesRepository>().getGameVideos(gameId);
+          if (fallbackVideos.isNotEmpty) {
+            matchVideos.assignAll(fallbackVideos);
+            selectedVideo.value = matchVideos.first;
+            cctvPlaybackUrl.value = matchVideos.first.playbackUrl;
+            return;
+          }
+        }
+      } catch (_) {}
       AppLogger.warning('Error fetching match CCTV recording: $e');
     } finally {
       isLoadingVideos.value = false;

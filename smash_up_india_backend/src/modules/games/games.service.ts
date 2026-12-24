@@ -1322,7 +1322,7 @@ export class GamesService {
       if (now >= matchStart) {
         throw new ApiError(
           400,
-          "Cannot cancel a match that has already started or passed. Please contact the turf club manager.",
+          "Cannot cancel a match that has already started or passed. Please contact the court club manager.",
           "MATCH_ALREADY_STARTED",
         );
       }

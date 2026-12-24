@@ -136,7 +136,7 @@ export const sendOTP = async (
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0d1117; color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #30363d;">
       <div style="background: linear-gradient(135deg, #1f6feb 0%, #1158c7 100%); padding: 32px 24px; text-align: center;">
         <h1 style="margin: 0; font-size: 26px; font-weight: 700; color: #ffffff; letter-spacing: 1px;">🏓 SMASH UP INDIA</h1>
-        <p style="margin: 6px 0 0 0; font-size: 14px; color: #e1e4e8;">Turf & Pickle Arena Management</p>
+        <p style="margin: 6px 0 0 0; font-size: 14px; color: #e1e4e8;">Court & Pickle Arena Management</p>
       </div>
       <div style="padding: 32px 24px;">
         <h2 style="margin-top: 0; color: #ffffff; font-size: 20px;">Email Verification Code</h2>

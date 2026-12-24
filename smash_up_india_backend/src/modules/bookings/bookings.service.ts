@@ -133,7 +133,7 @@ export class BookingsService {
       const displayEnd = formatTime12h(endTime);
 
       sendUserNotification(userId, {
-        title: "🏓 Turf Booking Confirmed",
+        title: "🏓 Court Booking Confirmed",
         message: `Booking for ${court.name} on ${displayDate} (${displayStart} - ${displayEnd}) confirmed!`,
         type: "SUCCESS",
       });

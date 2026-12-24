@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/wallet_controller.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
@@ -15,19 +16,16 @@ class WalletPinView extends GetView<WalletController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (Navigator.canPop(context)) {
-              Get.back();
-            } else {
-              Get.offAllNamed(Routes.home);
-              Get.toNamed(Routes.wallet);
-            }
-          },
-        ),
-        title: const Text('Set Up Wallet PIN'),
+      appBar: AppAppBar(
+        onBackPressed: () {
+          if (Navigator.canPop(context)) {
+            Get.back();
+          } else {
+            Get.offAllNamed(Routes.home);
+            Get.toNamed(Routes.wallet);
+          }
+        },
+        title: 'Set Up Wallet PIN',
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),

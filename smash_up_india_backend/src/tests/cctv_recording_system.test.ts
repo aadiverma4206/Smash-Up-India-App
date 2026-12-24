@@ -390,7 +390,7 @@ describe("Complete Production CCTV Recording System Tests", () => {
     expect(testRes.body.data.message).toMatch(/(failed|timed out|refused)/i);
 
     const sanitizedUrl = redactRtspUrl(
-      "rtsp://turfadmin:superSecretPass@192.168.1.100:554/stream",
+      "rtsp://courtadmin:superSecretPass@192.168.1.100:554/stream",
     );
     expect(sanitizedUrl).toBe("rtsp://***:***@192.168.1.100:554/stream");
     expect(sanitizedUrl).not.toContain("superSecretPass");

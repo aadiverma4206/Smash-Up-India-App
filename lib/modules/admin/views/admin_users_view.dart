@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/admin_controller.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import 'admin_players_view.dart';
 import 'admin_managers_view.dart';
 
@@ -16,26 +17,7 @@ class AdminUsersView extends GetView<AdminController> {
       length: 2,
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          title: Text(
-            'User Management',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-              color:
-                  isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-            ),
-          ),
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          surfaceTintColor: Colors.transparent,
-          backgroundColor: isDark
-              ? Theme.of(context).scaffoldBackgroundColor
-              : AppColors.lightBlueAppBar,
-          iconTheme: IconThemeData(
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-        ),
+        appBar: const AppAppBar(title: 'User Management'),
         body: Column(
           children: [
             // Ultra-Compact Segmented Pill Tab Bar

@@ -569,7 +569,7 @@ class AuditLogParsedData {
     if (val != null && val.trim().isNotEmpty) {
       return val.trim();
     }
-    return 'Main Turf Court';
+    return 'Main Court Court';
   }
 
   String get matchFormat {
@@ -690,7 +690,7 @@ class AdminPaymentModel {
       type: (json['type'] ?? 'MATCH_BOOKING').toString(),
       matchId: json['matchId'] ?? json['match_id'],
       matchTitle:
-          (json['matchTitle'] ?? json['match_title'] ?? 'Turf Slot Match')
+          (json['matchTitle'] ?? json['match_title'] ?? 'Court Slot Match')
               .toString(),
       matchTime: (json['matchTime'] ?? json['match_time'])?.toString(),
       clubName: (json['clubName'] ?? json['club_name'] ?? 'Smash Up India')

@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart' as dio;
 
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/errors/error_handler.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/services/auth_service.dart';
@@ -186,26 +187,7 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          backgroundColor: isDark
-              ? Theme.of(context).scaffoldBackgroundColor
-              : AppColors.lightBlueAppBar,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          surfaceTintColor: Colors.transparent,
-          title: Text(
-            '✏️ Edit Admin Profile',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-              color:
-                  isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-            ),
-          ),
-          iconTheme: IconThemeData(
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-        ),
+        appBar: const AppAppBar(title: 'Edit Admin Profile'),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           physics: const AlwaysScrollableScrollPhysics(),
@@ -275,7 +257,8 @@ class _AdminEditProfileViewState extends State<AdminEditProfileView> {
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Text('📷', style: TextStyle(fontSize: 14)),
+                              child: const Text('📷',
+                                  style: TextStyle(fontSize: 14)),
                             ),
                           ),
                         ),

@@ -104,7 +104,7 @@ class AuthService extends GetxService {
 
     try {
       if (Get.isRegistered<PreferencesService>()) {
-        await Get.find<PreferencesService>().clearAll();
+        await Get.find<PreferencesService>().clearUserData();
       }
     } catch (e) {
       AppLogger.error('Failed to clear PreferencesService during logout: $e');

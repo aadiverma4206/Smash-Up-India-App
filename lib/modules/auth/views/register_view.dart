@@ -45,18 +45,23 @@ class RegisterView extends GetView<AuthController> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                     horizontal: 24.0, vertical: 20.0),
-                child: Obx(() {
-                  switch (controller.registrationStep.value) {
-                    case 1:
-                      return _buildStep1Info(context);
-                    case 2:
-                      return _buildStep2Otp(context);
-                    case 3:
-                      return _buildStep3Password(context);
-                    default:
-                      return _buildStep1Info(context);
-                  }
-                }),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 650),
+                    child: Obx(() {
+                      switch (controller.registrationStep.value) {
+                        case 1:
+                          return _buildStep1Info(context);
+                        case 2:
+                          return _buildStep2Otp(context);
+                        case 3:
+                          return _buildStep3Password(context);
+                        default:
+                          return _buildStep1Info(context);
+                      }
+                    }),
+                  ),
+                ),
               ),
             ),
           ],
@@ -68,8 +73,8 @@ class RegisterView extends GetView<AuthController> {
   Widget _buildHeroHeader(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final String heroImagePath = isDark
-        ? 'assets/images/Register/dark.png'
-        : 'assets/images/Register/light.png';
+        ? 'assets/images/Register/dark.webp'
+        : 'assets/images/Register/light.webp';
 
     return Stack(
       children: [
@@ -111,7 +116,7 @@ class RegisterView extends GetView<AuthController> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Image.asset(
-                        'assets/images/App_Logo/smash_up_india.png',
+                        'assets/images/App_Logo/smash_up_india.webp',
                         height: 65,
                         fit: BoxFit.contain,
                         errorBuilder: (context, err, stack) => const Text(
@@ -387,10 +392,6 @@ class RegisterView extends GetView<AuthController> {
   }
 
   Widget _buildStep3Password(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final secondaryTextColor =
-        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-
     return Form(
       key: step3Key,
       child: Column(

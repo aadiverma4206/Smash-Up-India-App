@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/create_game_controller.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/payment_processing_overlay.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/services/connectivity_service.dart';
@@ -22,13 +23,7 @@ class GameCheckoutView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          'Pitch Booking Checkout',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Pitch Booking Checkout'),
       body: Stack(
         children: [
           SafeArea(
@@ -217,7 +212,7 @@ class GameCheckoutView extends StatelessWidget {
     final court = controller.selectedCourt.value;
     final courtName = court?.name ?? 'Court 1';
     final sportTitle = controller.selectedGameTitle.value;
-    final surface = court?.surfaceType ?? '3G Turf';
+    final surface = court?.surfaceType ?? 'Court';
 
     final dateFormatted = controller.selectedDate.value != null
         ? AppDateUtils.formatDate(controller.selectedDate.value!,

@@ -265,8 +265,8 @@ export class CctvRepository {
       let row = res.rows[0];
 
       if (!row) {
-        const effectiveClub = clubId || 'smash_up_india_club';
-        const effectiveCourt = courtId || 'pickle_court_1';
+        const effectiveClub = clubId || "smash_up_india_club";
+        const effectiveCourt = courtId || "pickle_court_1";
 
         const insertRes = await dbPool.query(
           `INSERT INTO public.cctv_cameras

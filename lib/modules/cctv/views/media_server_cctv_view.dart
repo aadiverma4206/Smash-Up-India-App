@@ -8,6 +8,7 @@ import 'package:video_player/video_player.dart';
 import '../../../core/config/env_config.dart';
 import '../../../core/network/server_discovery_service.dart';
 import '../../../core/utils/app_logger.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../app/theme/app_colors.dart';
 
 class MediaServerCctvScreen extends StatefulWidget {
@@ -274,7 +275,9 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
         );
         _initializingController = tempController;
 
-        await tempController.initialize().timeout(const Duration(milliseconds: 3500));
+        await tempController
+            .initialize()
+            .timeout(const Duration(milliseconds: 3500));
 
         if (!mounted || _isDisposed) {
           _initializingController = null;
@@ -516,8 +519,10 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
 
     return Scaffold(
       backgroundColor: bgColor,
-      appBar: AppBar(
-        title: Row(
+      appBar: AppAppBar(
+        centerTitle: false,
+        titleWidget: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: 9,
@@ -548,28 +553,18 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
               child: Text(
                 'CCTV Live • CH $_selectedChannel',
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : Colors.black87,
-                  letterSpacing: 0.3,
+                  letterSpacing: -0.3,
                 ),
               ),
             ),
           ],
         ),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor ??
-            (isDark ? AppColors.darkAppBar : AppColors.lightBlueAppBar),
-        elevation: 0,
-        iconTheme: IconThemeData(
-          color: isDark ? Colors.white : Colors.black87,
-        ),
         actions: [
           IconButton(
-            icon: Icon(
-              Icons.refresh_rounded,
-              color: isDark ? Colors.white70 : Colors.black87,
-            ),
+            icon: const Icon(Icons.refresh_rounded),
             onPressed: _initializePlayer,
             tooltip: 'Reload Stream',
           ),
@@ -614,11 +609,11 @@ class _MediaServerCctvScreenState extends State<MediaServerCctvScreen> {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
-                            _buildQualityChip(
-                                'SD (Sub)', 'sub', Icons.speed_rounded, context),
+                            _buildQualityChip('SD (Sub)', 'sub',
+                                Icons.speed_rounded, context),
                             const SizedBox(width: 6),
-                            _buildQualityChip(
-                                'HD (1080p)', 'main', Icons.hd_rounded, context),
+                            _buildQualityChip('HD (1080p)', 'main',
+                                Icons.hd_rounded, context),
                           ],
                         ),
                       ),

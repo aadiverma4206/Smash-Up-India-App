@@ -66,7 +66,7 @@ class PaymentReceiptPdfHelper {
     }
 
     if (descLower.contains('pitch') ||
-        descLower.contains('turf') ||
+        descLower.contains('Court') ||
         descLower.contains('match') ||
         descLower.contains('booking') ||
         descLower.contains('court') ||
@@ -77,7 +77,7 @@ class PaymentReceiptPdfHelper {
         typeUpper == 'PITCH_BOOKING') {
       return tx.description.isNotEmpty
           ? tx.description
-          : 'Turf Pitch Slot Booking Fee';
+          : 'Court Pitch Slot Booking Fee';
     }
 
     return tx.description.isNotEmpty ? tx.description : 'Transaction Fee';

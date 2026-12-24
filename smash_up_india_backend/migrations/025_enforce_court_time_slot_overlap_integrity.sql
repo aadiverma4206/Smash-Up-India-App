@@ -80,7 +80,7 @@ BEGIN
     END IF;
 
     -- Check overlap with confirmed court bookings on the SAME court and date
-    SELECT 'Turf Booking', start_time, end_time
+    SELECT 'Court Booking', start_time, end_time
     INTO v_conflict_title, v_conflict_start, v_conflict_end
     FROM public.court_bookings
     WHERE court_id = v_normalized_court
@@ -130,7 +130,7 @@ BEGIN
     END IF;
 
     -- Check overlap with other confirmed court bookings on the SAME court and date
-    SELECT 'Turf Booking', start_time, end_time
+    SELECT 'Court Booking', start_time, end_time
     INTO v_conflict_title, v_conflict_start, v_conflict_end
     FROM public.court_bookings
     WHERE court_id = v_normalized_court

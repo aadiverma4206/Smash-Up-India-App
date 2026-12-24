@@ -5,6 +5,7 @@ import '../controllers/match_history_controller.dart';
 import '../../../data/models/game_model.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/skeleton_loader.dart';
 import '../../../core/utils/app_date_utils.dart';
 
@@ -309,19 +310,12 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
       behavior: HitTestBehavior.opaque,
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          leading: widget.showBackButton
-              ? IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  onPressed: () => Get.back(),
-                )
-              : null,
-          title: const Text('Match History & Records',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-          elevation: 0,
+        appBar: AppAppBar(
+          showBackButton: widget.showBackButton,
+          title: 'Match History & Records',
           actions: [
             IconButton(
-              icon: const Text('🔄', style: TextStyle(fontSize: 18)),
+              icon: const Icon(Icons.refresh_rounded),
               onPressed: () => controller.fetchHistory(isRefresh: true),
             ),
           ],
@@ -601,9 +595,10 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
                         children: [
                           CircleAvatar(
                             radius: 11,
-                            backgroundColor:
-                                (isCompleted ? AppColors.primary : Colors.redAccent)
-                                    .withValues(alpha: 0.2),
+                            backgroundColor: (isCompleted
+                                    ? AppColors.primary
+                                    : Colors.redAccent)
+                                .withValues(alpha: 0.2),
                             child: Text(
                               game.title.isNotEmpty
                                   ? game.title[0].toUpperCase()
@@ -641,7 +636,8 @@ class _MatchHistoryViewState extends State<MatchHistoryView> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.12),
+                                color:
+                                    AppColors.primary.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(

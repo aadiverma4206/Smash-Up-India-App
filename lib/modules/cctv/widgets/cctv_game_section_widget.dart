@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/cctv_controller.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_dialog.dart';
 import '../../../app/theme/app_colors.dart';
 
 class CctvGameSectionWidget extends StatefulWidget {
@@ -376,28 +377,15 @@ class _CctvGameSectionWidgetState extends State<CctvGameSectionWidget> {
   }
 
   void _confirmStopRecording(BuildContext context, String recordingId) {
-    showDialog(
+    AppDialog.show(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Stop CCTV Recording Now?'),
-        content: const Text(
+      title: 'Stop CCTV Recording Now?',
+      message:
           'This will gracefully stop FFmpeg RTSP stream capture, finalize the MP4 file, and save it to match history.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              controller.stopRecordingNow(recordingId);
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Confirm Stop'),
-          ),
-        ],
-      ),
+      cancelText: 'Cancel',
+      confirmText: 'Confirm Stop',
+      isDestructive: true,
+      onConfirm: () => controller.stopRecordingNow(recordingId),
     );
   }
 }

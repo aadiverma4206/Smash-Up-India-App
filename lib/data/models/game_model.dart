@@ -243,7 +243,7 @@ class GameModel {
     if (cancelledBy != null && cancelledBy!.trim().isNotEmpty) {
       final cb = cancelledBy!.trim().toUpperCase();
       if (cb == 'HOST' || cb == 'PLAYER') return 'Cancelled by Host Player';
-      if (cb == 'MANAGER') return 'Cancelled by Turf Manager';
+      if (cb == 'MANAGER') return 'Cancelled by Court Manager';
       if (cb == 'ADMIN') return 'Cancelled by Admin';
       if (cb == 'SYSTEM') return 'Auto-Cancelled by System';
     }
@@ -252,8 +252,8 @@ class GameModel {
     if (reasonLower.contains('host') || reasonLower.contains('player')) {
       return 'Cancelled by Host Player';
     }
-    if (reasonLower.contains('manager') || reasonLower.contains('turf')) {
-      return 'Cancelled by Turf Manager';
+    if (reasonLower.contains('manager') || reasonLower.contains('Court')) {
+      return 'Cancelled by Court Manager';
     }
     if (reasonLower.contains('auto')) {
       return 'Auto-Cancelled by System';

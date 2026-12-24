@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 import '../../../app/routes/app_routes.dart';
 import '../controllers/payment_history_controller.dart';
 import '../../../data/models/wallet_models.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 
 enum PaymentCategory {
@@ -47,7 +49,7 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
     // 3. Pitch Booking Payments
     final isPitchBooking = descLower.contains('order') ||
         descLower.contains('pitch') ||
-        descLower.contains('turf') ||
+        descLower.contains('Court') ||
         descLower.contains('match') ||
         descLower.contains('booking') ||
         descLower.contains('court') ||
@@ -87,44 +89,18 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
     final searchTextController = TextEditingController();
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final appBarTextColor = isDark ? AppColors.textPrimaryDark : Colors.white;
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: isDark
-            ? Theme.of(context).scaffoldBackgroundColor
-            : AppColors.lightBlueAppBar,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: Navigator.canPop(context)
-            ? IconButton(
-                icon: Icon(
-                  Icons.arrow_back_rounded,
-                  color: isDark
-                      ? AppColors.textPrimaryDark
-                      : const Color(0xFF0F172A),
-                ),
-                onPressed: () => Get.back(),
-              )
-            : null,
-        title: Text(
-          '💳 Transaction History & Records',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-        ),
+      appBar: AppAppBar(
+        title: 'Transaction History & Records',
         actions: [
           IconButton(
-            icon: Text(
-              '🔄',
-              style: TextStyle(
-                fontSize: 18,
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : const Color(0xFF0F172A),
-              ),
+            icon: HugeIcon(
+              icon: HugeIcons.strokeRoundedRefresh,
+              color: appBarTextColor,
+              size: 20,
             ),
             onPressed: () {
               searchTextController.clear();
@@ -394,7 +370,7 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
         emojiStr = '🏓';
         amountPrefix = '- ';
         showWalletBalanceAfter = false;
-        displayDescription = 'Turf Pitch Slot Booking Payment';
+        displayDescription = 'Court Pitch Slot Booking Payment';
         break;
 
       case PaymentCategory.pitchBookingWallet:
@@ -405,7 +381,7 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
         showWalletBalanceAfter = true;
         displayDescription = tx.description.isNotEmpty
             ? tx.description
-            : 'Turf Slot Booking (Paid via Wallet)';
+            : 'Court Slot Booking (Paid via Wallet)';
         break;
 
       case PaymentCategory.refund:
@@ -425,7 +401,7 @@ class PlayerPaymentHistoryView extends GetView<PlayerPaymentHistoryController> {
         emojiStr = '🏓';
         amountPrefix = '- ';
         showWalletBalanceAfter = false;
-        displayDescription = 'Turf Pitch Slot Booking Payment';
+        displayDescription = 'Court Pitch Slot Booking Payment';
         break;
     }
 

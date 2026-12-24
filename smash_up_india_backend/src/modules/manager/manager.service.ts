@@ -1561,7 +1561,7 @@ export class ManagerService {
       actorName: managerName,
       actorRoleName: userRole === 1 ? "ADMIN" : "MANAGER",
       actionType: "MATCH_RESCHEDULED",
-      details: `Match rescheduled to ${matchDate} (${startTime} - ${endTime}). Reason: ${reason || "Rescheduled by turf manager"}`,
+      details: `Match rescheduled to ${matchDate} (${startTime} - ${endTime}). Reason: ${reason || "Rescheduled by court manager"}`,
     });
 
     try {
@@ -1762,7 +1762,7 @@ export class ManagerService {
       "SUSPENDED",
     );
 
-    const blockDetails = `User ${user.name} (Email: ${user.email || "N/A"}, Phone: ${user.phone || "N/A"}) was BLOCKED by manager ${managerName}. Reason: ${reason || "Blocked by turf club manager"}`;
+    const blockDetails = `User ${user.name} (Email: ${user.email || "N/A"}, Phone: ${user.phone || "N/A"}) was BLOCKED by manager ${managerName}. Reason: ${reason || "Blocked by court club manager"}`;
 
     await dbPool.query(
       `INSERT INTO public.audit_logs (admin_id, admin_name, user_id, action, target, details)
@@ -1854,14 +1854,14 @@ export class ManagerService {
       if (hasExistingScore) {
         throw new ApiError(
           403,
-          "Official match score is locked. Only Turf Managers and Admins can edit scores.",
+          "Official match score is locked. Only Court Managers and Admins can edit scores.",
           "SCORE_LOCKED",
         );
       }
       if (game.creator_id !== userId) {
         throw new ApiError(
           403,
-          "Forbidden: Only the match host or turf club manager can submit scores",
+          "Forbidden: Only the match host or court club manager can submit scores",
           "FORBIDDEN_SCORE_ENTRY",
         );
       }

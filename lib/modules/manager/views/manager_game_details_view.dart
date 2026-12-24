@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/manager_games_controller.dart';
 import '../../../data/models/game_model.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/utils/app_date_utils.dart';
@@ -23,11 +24,7 @@ class ManagerGameDetailsView extends GetView<ManagerGamesController> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('🎛️ Match Control Panel',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Match Control Panel'),
       body: Obx(() {
         final game = controller.selectedGame.value;
         if (game == null) {
@@ -304,7 +301,9 @@ class ManagerGameDetailsView extends GetView<ManagerGamesController> {
                     fontWeight: FontWeight.w800,
                     color: isCompleted
                         ? AppColors.primary
-                        : (isOngoing ? AppColors.primary : Colors.amber.shade800),
+                        : (isOngoing
+                            ? AppColors.primary
+                            : Colors.amber.shade800),
                     letterSpacing: 0.3,
                   ),
                   maxLines: 1,

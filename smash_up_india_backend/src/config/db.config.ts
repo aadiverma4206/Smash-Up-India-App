@@ -543,7 +543,7 @@ export const initDbTables = async () => {
                   v_current_wallet_balance::NUMERIC(10,2) as balance_after,
                   CASE
                       WHEN po.purpose = 'WALLET_TOPUP' THEN 'Wallet Top-Up via Razorpay'
-                      ELSE 'Turf Pitch Booking via Razorpay'
+                      ELSE 'Court Pitch Booking via Razorpay'
                   END as description,
                   po.status::VARCHAR(32) as status,
                   po.id::VARCHAR(128) as reference_id,
@@ -956,7 +956,7 @@ export const initDbTables = async () => {
                   USING ERRCODE = '23505';
           END IF;
 
-          SELECT 'Turf Booking', start_time, end_time
+          SELECT 'Court Booking', start_time, end_time
           INTO v_conflict_title, v_conflict_start, v_conflict_end
           FROM public.court_bookings
           WHERE court_id = v_normalized_court
@@ -1004,7 +1004,7 @@ export const initDbTables = async () => {
               END IF;
           END IF;
 
-          SELECT 'Turf Booking', start_time, end_time
+          SELECT 'Court Booking', start_time, end_time
           INTO v_conflict_title, v_conflict_start, v_conflict_end
           FROM public.court_bookings
           WHERE court_id = v_normalized_court

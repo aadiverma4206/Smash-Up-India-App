@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../data/models/admin_models.dart';
 import '../../../core/responsive/responsive_builder.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../app/theme/app_colors.dart';
 
@@ -55,7 +56,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
       case 'ADMIN_ACCOUNT_CREATED':
         return 'Admin Account Created';
       case 'CLUB_VENUE_APPROVED':
-        return 'Turf Venue Approved';
+        return 'Court Venue Approved';
       case 'MATCH_DISPUTE_RESOLVED':
         return 'Match Dispute Resolved';
       case 'PAYMENT_REFUNDED':
@@ -116,26 +117,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text(
-          '🛡️ Audit Log Details',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-        ),
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: isDark
-            ? Theme.of(context).scaffoldBackgroundColor
-            : AppColors.lightBlueAppBar,
-        iconTheme: IconThemeData(
-          color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-        ),
-        centerTitle: true,
-      ),
+      appBar: const AppAppBar(title: 'Audit Log Details'),
       body: ResponsiveBuilder(
         builder: (context, deviceType) {
           final isTabletOrDesktop = deviceType == DeviceType.tablet ||
@@ -398,10 +380,10 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
           ),
           const Divider(height: 20),
           _buildMetaRow(context, '🏓', 'Match Name', parsed.matchTitle),
-          _buildMetaRow(
-              context, '🚫', 'Cancelled By', parsed.cancelledBy),
+          _buildMetaRow(context, '🚫', 'Cancelled By', parsed.cancelledBy),
           _buildMetaRow(context, '⭐', 'Match Host', parsed.hostName),
-          _buildMetaRow(context, '⏰', 'Scheduled Match Time', parsed.scheduledTime),
+          _buildMetaRow(
+              context, '⏰', 'Scheduled Match Time', parsed.scheduledTime),
           _buildMetaRow(context, '💰', 'Match Entry Fee', parsed.matchAmount),
           _buildMetaRow(
               context, '🔄', 'Total Refund Processed', parsed.refundAmount,
@@ -437,7 +419,8 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
         children: [
           Row(
             children: [
-              Text(isBlocked ? '🚫' : '✅', style: const TextStyle(fontSize: 16)),
+              Text(isBlocked ? '🚫' : '✅',
+                  style: const TextStyle(fontSize: 16)),
               const SizedBox(width: 8),
               Text(
                 isBlocked
@@ -461,7 +444,8 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
               isBlocked ? 'BLOCKED / SUSPENDED' : 'ACTIVE / UNBLOCKED',
               valueColor: badgeColor),
           _buildMetaRow(context, '👮', 'Action Performed By', parsed.actionBy),
-          _buildMetaRow(context, '📝', 'Reason / Note', parsed.userActionReason),
+          _buildMetaRow(
+              context, '📝', 'Reason / Note', parsed.userActionReason),
         ],
       ),
     );
@@ -506,7 +490,7 @@ class _AdminAuditLogDetailViewState extends State<AdminAuditLogDetailView> {
           _buildMetaRow(context, '🏓', 'Match Title', parsed.matchTitle),
           _buildMetaRow(context, '👤', 'Created By', parsed.createdBy),
           _buildMetaRow(context, '⭐', 'Host Player', parsed.hostName),
-          _buildMetaRow(context, '🏟️', 'Turf Court', parsed.courtName),
+          _buildMetaRow(context, '🏟️', 'Court Court', parsed.courtName),
           _buildMetaRow(context, '🎾', 'Format', parsed.matchFormat),
           _buildMetaRow(context, '💰', 'Entry Fee', parsed.entryFee),
           _buildMetaRow(context, '⏰', 'Scheduled Time', parsed.scheduledTime),

@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
+  flutter_cupertino_symbols: ^1.1.0
   get: ^4.6.6
   dio: ^5.8.0+1
   json_annotation: ^4.9.0
@@ -53,6 +54,7 @@ dependencies:
   media_kit_video: ^1.2.4
   media_kit_libs_android_video: ^1.3.8
   open_filex: ^5.0.0
+  hugeicons: ^4.5.0
 
 
 dev_dependencies:
@@ -76,22 +78,17 @@ flutter:
   assets:
     - .env
     - .env.example
+    - assets/images/App_Icons/
+    - assets/images/App_Icons/Player/
+    - assets/images/App_Icons/Admin/
+    - assets/images/App_Icons/Manager/
     - assets/images/App_Logo/
-    - assets/images/deploy/
-    - assets/images/Refer/
-    - assets/images/No_data/
     - assets/images/Home_page/
-    - assets/images/find_Games/
     - assets/images/Login/
+    - assets/images/No_data/
+    - assets/images/Refer/
     - assets/images/Register/
-    - assets/images/Slider/
-    - assets/images/Slider/Home_page/
-    - assets/images/Slider/find_Games/
-    - assets/images/Slider/Register/
     - assets/images/find_Games/
-    - assets/images/Login/
-    - assets/images/Register/
-    - assets/images/Slider/
     - assets/images/Slider/Home_page/
-    - assets/images/Slider/find_Games/
     - assets/images/Slider/Register/
+    - assets/images/Slider/find_Games/

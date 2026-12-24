@@ -121,7 +121,7 @@ class PlayerPaymentHistoryController extends GetxController {
           txType == 'PITCH_BOOKING' ||
           txType == 'MATCH_JOIN' ||
           descLower.contains('pitch') ||
-          descLower.contains('turf') ||
+          descLower.contains('Court') ||
           descLower.contains('match') ||
           descLower.contains('slot');
 

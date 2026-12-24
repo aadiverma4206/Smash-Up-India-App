@@ -14,21 +14,17 @@ import 'firebase_options.dart';
 
 Future<void> bootstrap({String envFile = '.env'}) async {
   WidgetsFlutterBinding.ensureInitialized();
-  MediaKit.ensureInitialized();
 
-  try {
-    if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-      AppLogger.info('🔥 Firebase initialized successfully during bootstrap.');
+  // 1. Non-blocking MediaKit C++ native engine initialization
+  Future.microtask(() {
+    try {
+      MediaKit.ensureInitialized();
+    } catch (e) {
+      AppLogger.warning('MediaKit background initialization skipped: $e');
     }
-    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-  } catch (e) {
-    AppLogger.warning(
-        'Firebase initialization skipped or failed during bootstrap: $e');
-  }
+  });
 
+  // 2. Initialize environment variables first
   try {
     await EnvConfig.init(envFile: envFile);
     AppLogger.info('⚡ Environment config loaded: ${EnvConfig.appName}');
@@ -37,21 +33,22 @@ Future<void> bootstrap({String envFile = '.env'}) async {
         'Failed to load env config, falling back to defaults: $e');
   }
 
-  try {
-    final prefs = PreferencesService();
-    await prefs.init();
-    Get.put<PreferencesService>(prefs, permanent: true);
-  } catch (e) {
-    AppLogger.error('Failed to initialize SharedPreferences', e);
-  }
+  // 3. Parallelize Core Storage (Preferences & SQLite DB) and Firebase initialization
+  final prefs = PreferencesService();
+  final dbService = DatabaseService();
 
-  try {
-    final dbService = DatabaseService();
-    await dbService.init();
-    Get.put<DatabaseService>(dbService, permanent: true);
-  } catch (e) {
-    AppLogger.error('Failed to initialize SQLite Database', e);
-  }
+  await Future.wait([
+    prefs.init().catchError((e) {
+      AppLogger.error('Failed to initialize SharedPreferences', e);
+    }),
+    dbService.init().catchError((e) {
+      AppLogger.error('Failed to initialize SQLite Database', e);
+    }),
+    _initFirebaseSafely(),
+  ]);
+
+  Get.put<PreferencesService>(prefs, permanent: true);
+  Get.put<DatabaseService>(dbService, permanent: true);
 
   try {
     InitialBinding().dependencies();
@@ -60,8 +57,23 @@ Future<void> bootstrap({String envFile = '.env'}) async {
   }
 
   try {
-    await Get.find<AuthService>().init();
+    await Get.find<AuthService>().init().timeout(const Duration(seconds: 3));
   } catch (e) {
     AppLogger.error('Failed to initialize AuthService', e);
+  }
+}
+
+Future<void> _initFirebaseSafely() async {
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      ).timeout(const Duration(seconds: 3));
+      AppLogger.info('🔥 Firebase initialized successfully during bootstrap.');
+    }
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  } catch (e) {
+    AppLogger.warning(
+        'Firebase initialization skipped or timed out during bootstrap: $e');
   }
 }

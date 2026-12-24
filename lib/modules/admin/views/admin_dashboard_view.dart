@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -8,11 +9,13 @@ import '../controllers/admin_controller.dart';
 import '../../manager/views/manager_history_view.dart';
 import '../../cctv/views/media_server_cctv_view.dart';
 import '../../../app/routes/app_routes.dart';
+import '../../../core/constants/app_assets.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/responsive/responsive_builder.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/utils/image_utils.dart';
 import '../../../core/widgets/app_shimmer.dart';
+import '../../../core/widgets/app_bottom_navigation.dart';
 import '../../../core/errors/error_handler.dart';
 import '../../../core/config/env_config.dart';
 
@@ -92,6 +95,24 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
     }
   }
 
+  Future<void> _openInstagram() async {
+    final Uri url = Uri.parse(EnvConfig.instagramUrl);
+    try {
+      final launched = await launchUrl(
+        url,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        await launchUrl(
+          url,
+          mode: LaunchMode.platformDefault,
+        );
+      }
+    } catch (_) {
+      ErrorHandler.showErrorSnackBar('Error', 'Could not open Instagram link.');
+    }
+  }
+
   Future<void> _openCourtLocationInMaps() async {
     final Uri url = Uri.parse(EnvConfig.courtMapsDirectionUrl);
     try {
@@ -156,8 +177,6 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
   }
 
   Widget _buildMobileLayout(BuildContext context, {bool showBottomNav = true}) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Obx(() {
@@ -176,54 +195,38 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
       }),
       bottomNavigationBar: showBottomNav
           ? Obx(
-              () => Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  border: Border(
-                      top: BorderSide(
-                          color: isDark
-                              ? AppColors.darkBorder
-                              : const Color(0xFFEEEEEE),
-                          width: 1)),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 8,
-                      offset: Offset(0, -2),
+              () => AppBottomNavigation(
+                currentIndex: controller.selectedNavIndex.value.clamp(0, 2),
+                onTap: (index) {
+                  controller.changeNavIndex(index);
+                  if (index == 0) controller.loadDashboard();
+                },
+                items: const [
+                  AppBottomNavItem(
+                    label: 'Dashboard',
+                    icon: HugeIcon(
+                      icon: HugeIcons.strokeRoundedDashboardSquare01,
+                      color: AppColors.primary,
+                      size: 22,
                     ),
-                  ],
-                ),
-                child: BottomNavigationBar(
-                  currentIndex: controller.selectedNavIndex.value.clamp(0, 2),
-                  onTap: (index) {
-                    controller.changeNavIndex(index);
-                    if (index == 0) controller.loadDashboard();
-                  },
-                  type: BottomNavigationBarType.fixed,
-                  backgroundColor: Theme.of(context).cardColor,
-                  selectedItemColor: AppColors.primary,
-                  unselectedItemColor: isDark
-                      ? AppColors.textSecondaryDark
-                      : Colors.grey.shade600,
-                  selectedFontSize: 11,
-                  unselectedFontSize: 11,
-                  selectedLabelStyle:
-                      const TextStyle(fontWeight: FontWeight.bold),
-                  items: const [
-                    BottomNavigationBarItem(
-                      icon: Text('👑', style: TextStyle(fontSize: 18)),
-                      label: 'Dashboard',
+                  ),
+                  AppBottomNavItem(
+                    label: 'CCTV',
+                    icon: HugeIcon(
+                      icon: HugeIcons.strokeRoundedVideoCameraAi,
+                      color: AppColors.primary,
+                      size: 22,
                     ),
-                    BottomNavigationBarItem(
-                      icon: Text('📹', style: TextStyle(fontSize: 18)),
-                      label: 'CCTV',
+                  ),
+                  AppBottomNavItem(
+                    label: 'History',
+                    icon: HugeIcon(
+                      icon: HugeIcons.strokeRoundedClock01,
+                      color: AppColors.primary,
+                      size: 22,
                     ),
-                    BottomNavigationBarItem(
-                      icon: Text('📜', style: TextStyle(fontSize: 18)),
-                      label: 'History',
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             )
           : null,
@@ -266,9 +269,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                           const SizedBox(height: 20),
                           _buildMetricsSection(context),
                           const SizedBox(height: 20),
-                          _buildWhatsAppCommunityBanner(context),
-                          const SizedBox(height: 20),
                           _buildCourtLocationCard(context),
+                          const SizedBox(height: 20),
+                          _buildSocialBanners(context),
                           const SizedBox(height: 20),
                           _buildReferAdBanner(context),
                           const SizedBox(height: 24),
@@ -561,19 +564,11 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
   }
 
   Widget _buildHeaderBackground(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final List<String> sliderImages = isDark
-        ? [
-            'assets/images/Slider/Home_page/dark.png',
-            'assets/images/Slider/find_Games/dark.png',
-            'assets/images/Slider/Register/dark.png',
-          ]
-        : [
-            'assets/images/Slider/Home_page/light.png',
-            'assets/images/Slider/find_Games/light.png',
-            'assets/images/Slider/Register/light.png',
-          ];
+    final List<String> sliderImages = const [
+      'assets/images/Slider/Home_page/light.webp',
+      'assets/images/Slider/find_Games/light.webp',
+      'assets/images/Slider/Register/light.webp',
+    ];
 
     return Stack(
       children: [
@@ -602,11 +597,8 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                   fit: BoxFit.cover,
                   alignment: Alignment.center,
                   errorBuilder: (context, error, stackTrace) {
-                    final fallback = isDark
-                        ? 'assets/images/Home_page/dark.png'
-                        : 'assets/images/Home_page/light.png';
                     return Image.asset(
-                      fallback,
+                      'assets/images/Home_page/light.webp',
                       width: double.infinity,
                       height: 250,
                       fit: BoxFit.cover,
@@ -614,27 +606,6 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                   },
                 );
               },
-            ),
-          ),
-        ),
-        ClipRRect(
-          borderRadius:
-              const BorderRadius.vertical(bottom: Radius.circular(28)),
-          child: IgnorePointer(
-            child: Container(
-              height: 250,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.black.withValues(alpha: 0.50),
-                    Colors.black.withValues(alpha: 0.15),
-                    Colors.transparent,
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-              ),
             ),
           ),
         ),
@@ -769,29 +740,17 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
   }
 
   Widget _buildLogoWidget(BuildContext context) {
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.primary, width: 1.5),
-        boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2)),
-        ],
-      ),
+    return CircleAvatar(
+      radius: 19,
+      backgroundColor: Colors.white,
       child: ClipOval(
         child: Image.asset(
-          'assets/images/App_Logo/smash_up_india.png',
+          'assets/images/App_Logo/smash_up_india.webp',
           width: 38,
           height: 38,
           fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => Container(
-            color: AppColors.primary,
-            child: const Center(
-              child: Text('👑', style: TextStyle(fontSize: 18)),
-            ),
-          ),
+          errorBuilder: (context, error, stackTrace) =>
+              const Text('👑', style: TextStyle(fontSize: 18)),
         ),
       ),
     );
@@ -881,7 +840,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: const Color(0xFF130722),
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(10),
         boxShadow: const [
           BoxShadow(
             color: Colors.black26,
@@ -894,7 +853,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
         color: Colors.transparent,
         child: InkWell(
           onTap: () => Get.toNamed(Routes.adminAuditLogs),
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(10),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
             child: Row(
@@ -928,17 +887,17 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final actions = [
       {
-        'emoji': '🏓',
+        'image': AppAssets.iconAdminPlayer,
         'title': 'Player',
         'route': Routes.managerPlayers,
       },
       {
-        'emoji': '🏟️',
+        'image': AppAssets.iconAdminManager,
         'title': 'Manager',
         'route': Routes.adminManagers,
       },
       {
-        'emoji': '💳',
+        'image': AppAssets.iconCheckWallet,
         'title': 'Payments',
         'route': Routes.adminPayments,
       },
@@ -960,37 +919,25 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
               },
               borderRadius: BorderRadius.circular(16),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.darkInputBg
-                            : AppColors.lightBlueBg,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isDark
-                              ? AppColors.darkBorder
-                              : AppColors.lightBlueBorder,
-                          width: 1.2,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black
-                                .withValues(alpha: isDark ? 0.2 : 0.04),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Text(
-                          item['emoji'] as String,
-                          style: const TextStyle(fontSize: 20),
+                    SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Image.asset(
+                        item['image'] as String,
+                        width: 44,
+                        height: 44,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) => HugeIcon(
+                          icon: item['title'].toString().contains('Player') ||
+                                  item['title'].toString().contains('Manager')
+                              ? HugeIcons.strokeRoundedUserGroup
+                              : HugeIcons.strokeRoundedCreditCard,
+                          color: AppColors.primary,
+                          size: 28,
                         ),
                       ),
                     ),
@@ -1225,131 +1172,202 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
     );
   }
 
-  Widget _buildWhatsAppCommunityBanner(BuildContext context) {
+  Widget _buildSocialBanners(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     const whatsappColor = Color(0xFF25D366);
+    const instagramColor = Color(0xFFE4405F);
+    final whatsAppBytes =
+        EnvConfig.decodeBase64Safe(EnvConfig.whatsAppImageBase64);
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: whatsappColor.withValues(alpha: 0.35),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: whatsappColor.withValues(alpha: isDark ? 0.15 : 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: () => _openWhatsAppCommunity(),
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: whatsappColor.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Text('👥', style: TextStyle(fontSize: 22)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 6,
-                        runSpacing: 2,
-                        children: [
-                          Text(
-                            'Join WhatsApp Community',
-                            style: TextStyle(
-                              color: isDark
-                                  ? AppColors.textPrimaryDark
-                                  : Colors.black87,
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: whatsappColor.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Text(
-                              'Official',
-                              style: TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
-                                color: whatsappColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Live match updates, announcements & community chats',
-                        style: TextStyle(
-                          color: isDark
-                              ? AppColors.textSecondaryDark
-                              : Colors.grey.shade600,
-                          fontSize: 11,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: whatsappColor,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Join',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      SizedBox(width: 3),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 13,
-                        color: Colors.white,
-                      ),
-                    ],
-                  ),
+    return Row(
+      children: [
+        // 1. WHATSAPP CARD
+        Expanded(
+          child: Container(
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E293B) : Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: whatsappColor.withValues(alpha: 0.35),
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: whatsappColor.withValues(alpha: isDark ? 0.15 : 0.08),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
                 ),
               ],
             ),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                onTap: () => _openWhatsAppCommunity(),
+                borderRadius: BorderRadius.circular(14),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 18,
+                        backgroundColor: const Color(0xFFE8F5E9),
+                        child: ClipOval(
+                          child: Image.network(
+                            EnvConfig.whatsAppImageUrl,
+                            width: 36,
+                            height: 36,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => whatsAppBytes != null
+                                ? Image.memory(
+                                    whatsAppBytes,
+                                    width: 36,
+                                    height: 36,
+                                    fit: BoxFit.cover,
+                                  )
+                                : const Text('👥',
+                                    style: TextStyle(fontSize: 16)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'WhatsApp',
+                              style: TextStyle(
+                                color: isDark
+                                    ? AppColors.textPrimaryDark
+                                    : Colors.black87,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Join Community',
+                              style: TextStyle(
+                                color: whatsappColor,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 14,
+                        color: whatsappColor,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
-      ),
+
+        const SizedBox(width: 10),
+
+        // 2. INSTAGRAM CARD
+        Expanded(
+          child: Container(
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E293B) : Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: instagramColor.withValues(alpha: 0.35),
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: instagramColor.withValues(alpha: isDark ? 0.15 : 0.08),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                onTap: () => _openInstagram(),
+                borderRadius: BorderRadius.circular(14),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 18,
+                        backgroundColor: const Color(0xFFFCE4EC),
+                        child: ClipOval(
+                          child: Image.network(
+                            EnvConfig.instagramImageUrl,
+                            width: 36,
+                            height: 36,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Text('📸',
+                                  style: TextStyle(fontSize: 16));
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Instagram',
+                              style: TextStyle(
+                                color: isDark
+                                    ? AppColors.textPrimaryDark
+                                    : Colors.black87,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Follow Page',
+                              style: TextStyle(
+                                color: instagramColor,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 14,
+                        color: instagramColor,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1376,42 +1394,24 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
       ),
       child: Column(
         children: [
-          Container(
+          Image.asset(
+            'assets/images/App_Logo/smash_up_india.webp',
             width: 64,
             height: 64,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.primary, width: 2),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 6,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            child: ClipOval(
-              child: Image.asset(
-                'assets/images/App_Logo/smash_up_india.png',
-                width: 56,
-                height: 56,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => const Center(
-                  child: Text('🏟️', style: TextStyle(fontSize: 28)),
-                ),
-              ),
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) => const Center(
+              child: Text('🏟️', style: TextStyle(fontSize: 28)),
             ),
           ),
           const SizedBox(height: 12),
           Text(
-            'Welcome to Smash Up India Turf',
+            'Welcome to Smash Up India',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w800,
-              color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
+              color:
+                  isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
               letterSpacing: 0.2,
             ),
           ),
@@ -1422,7 +1422,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
             style: TextStyle(
               fontSize: 12,
               height: 1.35,
-              color: isDark ? AppColors.textSecondaryDark : const Color(0xFF475569),
+              color: isDark
+                  ? AppColors.textSecondaryDark
+                  : const Color(0xFF475569),
             ),
           ),
           const SizedBox(height: 14),
@@ -1431,14 +1433,10 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF1E293B)
-                  : const Color(0xFFF1F5F9),
+              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isDark
-                    ? AppColors.darkBorder
-                    : const Color(0xFFE2E8F0),
+                color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
                 width: 1,
               ),
             ),
@@ -1489,7 +1487,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),
-                borderRadius: BorderRadius.circular(25),
+                borderRadius: BorderRadius.circular(10),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.primary.withValues(alpha: 0.35),
@@ -1504,14 +1502,18 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                   shadowColor: Colors.transparent,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(25),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
                 onPressed: () => _openCourtLocationInMaps(),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('📍', style: TextStyle(fontSize: 18)),
+                  children: const [
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedLocation01,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       'Get Directions on Maps',
@@ -1523,8 +1525,11 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                       ),
                     ),
                     SizedBox(width: 8),
-                    Icon(Icons.arrow_forward_rounded,
-                        size: 18, color: Colors.white),
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedArrowRight01,
+                      color: Colors.white,
+                      size: 18,
+                    ),
                   ],
                 ),
               ),
@@ -1538,8 +1543,8 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
   Widget _buildReferAdBanner(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final String referImagePath = isDark
-        ? 'assets/images/Refer/dark.png'
-        : 'assets/images/Refer/light.png';
+        ? 'assets/images/Refer/dark.webp'
+        : 'assets/images/Refer/light.webp';
 
     return Container(
       width: double.infinity,

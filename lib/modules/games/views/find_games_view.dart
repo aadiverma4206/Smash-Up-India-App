@@ -380,12 +380,10 @@ class _FindGamesViewState extends State<FindGamesView> {
     );
   }
 
-  /// Stadium Asset Background Image at Top of ScrollView (find_Games/dark.png & light.png)
+  /// Stadium Asset Background Image at Top of ScrollView
   Widget _buildHeaderBackground(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final String findGamesHeaderImagePath = isDark
-        ? 'assets/images/find_Games/dark.png'
-        : 'assets/images/find_Games/light.png';
+    const String findGamesHeaderImagePath =
+        'assets/images/find_Games/light.webp';
 
     return Stack(
       children: [
@@ -403,32 +401,10 @@ class _FindGamesViewState extends State<FindGamesView> {
               fit: BoxFit.cover,
               alignment: Alignment.center,
               errorBuilder: (context, error, stackTrace) => Container(
-                color:
-                    isDark ? const Color(0xFF07120E) : const Color(0xFF1E1035),
+                color: const Color(0xFF1E1035),
                 child: const Center(
                   child: Text('🏓', style: TextStyle(fontSize: 32)),
                 ),
-              ),
-            ),
-          ),
-        ),
-
-        // Dark Gradient Overlay for optimal contrast
-        ClipRRect(
-          borderRadius:
-              const BorderRadius.vertical(bottom: Radius.circular(28)),
-          child: Container(
-            height: 250,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.black.withValues(alpha: 0.50),
-                  Colors.black.withValues(alpha: 0.15),
-                  Colors.transparent,
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
               ),
             ),
           ),
@@ -673,8 +649,8 @@ class _FindGamesViewState extends State<FindGamesView> {
               title: 'No Matches Found',
               subtitle:
                   'No open matches fit your criteria. Try resetting filters or host a new match!',
-              darkImagePath: 'assets/images/find_Games/dark.png',
-              lightImagePath: 'assets/images/find_Games/light.png',
+              darkImagePath: 'assets/images/find_Games/dark.webp',
+              lightImagePath: 'assets/images/find_Games/light.webp',
             ),
             const SizedBox(height: 18),
             Row(

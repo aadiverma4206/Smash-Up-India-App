@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../controllers/game_details_controller.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/utils/image_utils.dart';
 
 class AddRosterPlayerView extends StatefulWidget {
@@ -63,15 +64,8 @@ class _AddRosterPlayerViewState extends State<AddRosterPlayerView> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       resizeToAvoidBottomInset: true,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Get.back(),
-        ),
-        title: Text(
-          'Add Player to $teamTitle',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
+      appBar: AppAppBar(
+        title: 'Add Player to $teamTitle',
         actions: [
           Obx(() {
             if (addedUserIds.isEmpty) {

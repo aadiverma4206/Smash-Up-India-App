@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/network/api_response_parser.dart';
 import '../../../data/models/api_response_model.dart';
@@ -424,12 +425,45 @@ class ManagerRemoteDataSource {
 
   Future<ApiResponseModel<Map<String, dynamic>>> getMatchRecording(
       String gameId) async {
-    final response =
-        await dioClient.dio.get('/manager/games/$gameId/recording');
-    return ApiResponseParser.parse<Map<String, dynamic>>(
-      response.data,
-      (json) => json as Map<String, dynamic>,
-    );
+    try {
+      final response =
+          await dioClient.dio.get('/manager/games/$gameId/recording');
+      return ApiResponseParser.parse<Map<String, dynamic>>(
+        response.data,
+        (json) => json as Map<String, dynamic>,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 403 || e.response?.statusCode == 404) {
+        try {
+          final fallbackResponse =
+              await dioClient.dio.get('/cctv/recordings/game/$gameId');
+          return ApiResponseParser.parse<Map<String, dynamic>>(
+            fallbackResponse.data,
+            (json) => json as Map<String, dynamic>,
+          );
+        } catch (_) {
+          try {
+            final fallbackVids =
+                await dioClient.dio.get('/games/$gameId/videos');
+            final dataMap = fallbackVids.data is Map<String, dynamic>
+                ? fallbackVids.data as Map<String, dynamic>
+                : <String, dynamic>{};
+            return ApiResponseModel<Map<String, dynamic>>(
+              success: true,
+              message: 'Public match videos retrieved',
+              data: {'videos': dataMap['data'] ?? dataMap},
+            );
+          } catch (_) {
+            return ApiResponseModel<Map<String, dynamic>>(
+              success: true,
+              message: 'No recording available for this match',
+              data: <String, dynamic>{'videos': <dynamic>[]},
+            );
+          }
+        }
+      }
+      rethrow;
+    }
   }
 
   Future<ApiResponseModel<Map<String, dynamic>>> stopMatchRecording(

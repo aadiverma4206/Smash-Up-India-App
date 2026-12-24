@@ -4,6 +4,7 @@ import '../../../data/models/notification_model.dart';
 import '../../../core/responsive/responsive_builder.dart';
 import '../../../core/widgets/app_shimmer.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../player/controllers/notifications_controller.dart';
@@ -239,32 +240,14 @@ class ManagerNotificationsView extends GetView<NotificationsController> {
         }
 
         // Standard AppBar
-        return AppBar(
-          backgroundColor: isDark
-              ? Theme.of(context).scaffoldBackgroundColor
-              : AppColors.lightBlueAppBar,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          surfaceTintColor: Colors.transparent,
-          title: Text(
-            '🔔 Notifications',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-              color:
-                  isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-            ),
-          ),
-          iconTheme: IconThemeData(
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
+        return AppAppBar(
+          title: 'Notifications',
+          centerTitle: false,
           actions: [
             IconButton(
               icon: Icon(
                 Icons.done_all_rounded,
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : const Color(0xFF0F172A),
+                color: isDark ? AppColors.textPrimaryDark : Colors.white,
               ),
               onPressed: () => controller.markAllRead(),
               tooltip: 'Mark All as Read',

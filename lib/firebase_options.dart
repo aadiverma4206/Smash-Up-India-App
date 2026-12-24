@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'core/config/env_config.dart';
 
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
@@ -28,49 +29,49 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDVDtJ4AJU7_CLLeVc2oc98XdzMPEHRT7U',
-    appId: '1:246194507604:web:c81ea269b3aa0072e6c2c1',
-    messagingSenderId: '246194507604',
-    projectId: 'smash-up-india',
-    authDomain: 'smash-up-india.firebaseapp.com',
-    storageBucket: 'smash-up-india.firebasestorage.app',
-    measurementId: 'G-YT4JFQZDZN',
-  );
+  static FirebaseOptions get web => FirebaseOptions(
+        apiKey: EnvConfig.firebaseWebApiKey,
+        appId: EnvConfig.firebaseWebAppId,
+        messagingSenderId: EnvConfig.firebaseMessagingSenderId,
+        projectId: EnvConfig.firebaseProjectId,
+        authDomain: EnvConfig.firebaseAuthDomain,
+        storageBucket: EnvConfig.firebaseStorageBucket,
+        measurementId: EnvConfig.firebaseWebMeasurementId,
+      );
 
-  static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDwiKMzhFxUhWW0phUnhTf6K4Kp5xH-Dbc',
-    appId: '1:445926000796:android:f5d1987bec0334549c4559',
-    messagingSenderId: '445926000796',
-    projectId: 'smash-up-india',
-    storageBucket: 'smash-up-india.firebasestorage.app',
-  );
+  static FirebaseOptions get android => FirebaseOptions(
+        apiKey: EnvConfig.firebaseAndroidApiKey,
+        appId: EnvConfig.firebaseAndroidAppId,
+        messagingSenderId: EnvConfig.firebaseMessagingSenderId,
+        projectId: EnvConfig.firebaseProjectId,
+        storageBucket: EnvConfig.firebaseStorageBucket,
+      );
 
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyA8dg5_OUKFftnT_3OY3rkhJOI2WTKna-8',
-    appId: '1:445926000796:ios:10c07f578e76053a9c4559',
-    messagingSenderId: '445926000796',
-    projectId: 'smash-up-india',
-    storageBucket: 'smash-up-india.firebasestorage.app',
-    iosBundleId: 'com.example.smash-up-india',
-  );
+  static FirebaseOptions get ios => FirebaseOptions(
+        apiKey: EnvConfig.firebaseIosApiKey,
+        appId: EnvConfig.firebaseIosAppId,
+        messagingSenderId: EnvConfig.firebaseMessagingSenderId,
+        projectId: EnvConfig.firebaseProjectId,
+        storageBucket: EnvConfig.firebaseStorageBucket,
+        iosBundleId: EnvConfig.firebaseIosBundleId,
+      );
 
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyA8dg5_OUKFftnT_3OY3rkhJOI2WTKna-8',
-    appId: '1:445926000796:ios:10c07f578e76053a9c4559',
-    messagingSenderId: '445926000796',
-    projectId: 'smash-up-india',
-    storageBucket: 'smash-up-india.firebasestorage.app',
-    iosBundleId: 'com.example.smash-up-india',
-  );
+  static FirebaseOptions get macos => FirebaseOptions(
+        apiKey: EnvConfig.firebaseIosApiKey,
+        appId: EnvConfig.firebaseIosAppId,
+        messagingSenderId: EnvConfig.firebaseMessagingSenderId,
+        projectId: EnvConfig.firebaseProjectId,
+        storageBucket: EnvConfig.firebaseStorageBucket,
+        iosBundleId: EnvConfig.firebaseIosBundleId,
+      );
 
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDVDtJ4AJU7_CLLeVc2oc98XdzMPEHRT7U',
-    appId: '1:246194507604:web:7402a9e4c923262ae6c2c1',
-    messagingSenderId: '246194507604',
-    projectId: 'smash-up-india',
-    authDomain: 'smash-up-india.firebaseapp.com',
-    storageBucket: 'smash-up-india.firebasestorage.app',
-    measurementId: 'G-G6M2XC1KXZ',
-  );
+  static FirebaseOptions get windows => FirebaseOptions(
+        apiKey: EnvConfig.firebaseWebApiKey,
+        appId: EnvConfig.firebaseWebAppId,
+        messagingSenderId: EnvConfig.firebaseMessagingSenderId,
+        projectId: EnvConfig.firebaseProjectId,
+        authDomain: EnvConfig.firebaseAuthDomain,
+        storageBucket: EnvConfig.firebaseStorageBucket,
+        measurementId: EnvConfig.firebaseWebMeasurementId,
+      );
 }

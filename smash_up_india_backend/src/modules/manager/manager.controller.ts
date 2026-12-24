@@ -683,11 +683,7 @@ export const getClubHistoryController = asyncHandler(
     let clubId = club?.id;
 
     if (!clubId) {
-      if (
-        req.user?.role === "ADMIN" ||
-        req.user?.role === "SUPER_ADMIN" ||
-        req.user?.role_name === "ADMIN"
-      ) {
+      if (req.user?.roleId === 1) {
         clubId = "smash_up_india_club";
       } else {
         throw new ApiError(404, "No assigned club found for this manager");

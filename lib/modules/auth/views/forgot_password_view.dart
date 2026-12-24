@@ -20,8 +20,8 @@ class ForgotPasswordView extends GetView<AuthController> {
     final secondaryTextColor =
         isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
     final String heroImagePath = isDark
-        ? 'assets/images/Home_page/dark.png'
-        : 'assets/images/Home_page/light.png';
+        ? 'assets/images/Home_page/dark.webp'
+        : 'assets/images/Home_page/light.webp';
 
     return Scaffold(
       backgroundColor:

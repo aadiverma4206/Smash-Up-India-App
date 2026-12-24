@@ -6,6 +6,7 @@ import '../controllers/game_details_controller.dart';
 import '../../../data/models/game_model.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/image_utils.dart';
@@ -19,13 +20,11 @@ class GameDetailsView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('Booking Details',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        elevation: 0,
+      appBar: AppAppBar(
+        title: 'Booking Details',
         actions: [
           IconButton(
-            icon: const Text('🔄', style: TextStyle(fontSize: 18)),
+            icon: const Icon(Icons.refresh_rounded),
             onPressed: controller.loadGameDetails,
           ),
         ],
@@ -804,7 +803,7 @@ class GameDetailsView extends StatelessWidget {
                     fit: StackFit.expand,
                     children: [
                       Image.asset(
-                        'assets/images/find_Games/dark.png',
+                        'assets/images/find_Games/dark.webp',
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Container(
                           color: const Color(0xFF0F172A),

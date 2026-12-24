@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../controllers/manager_games_controller.dart';
 import '../../../data/models/game_model.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/image_utils.dart';
@@ -111,11 +112,7 @@ class _ManagerHistoryDetailViewState extends State<ManagerHistoryDetailView> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('📜 Match History Details',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Match History Details'),
       body: Obx(() {
         final game = controller.selectedGame.value;
         if (game == null) {
@@ -232,9 +229,10 @@ class _ManagerHistoryDetailViewState extends State<ManagerHistoryDetailView> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color:
-                                (isCompleted ? AppColors.primary : Colors.redAccent)
-                                    .withValues(alpha: 0.15),
+                            color: (isCompleted
+                                    ? AppColors.primary
+                                    : Colors.redAccent)
+                                .withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                                 color: isCompleted
@@ -244,8 +242,9 @@ class _ManagerHistoryDetailViewState extends State<ManagerHistoryDetailView> {
                           child: Text(
                             'Status: ${game.status.replaceAll("_", " ")}',
                             style: TextStyle(
-                              color:
-                                  isCompleted ? AppColors.primary : Colors.redAccent,
+                              color: isCompleted
+                                  ? AppColors.primary
+                                  : Colors.redAccent,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                             ),
@@ -514,7 +513,8 @@ class _ManagerHistoryDetailViewState extends State<ManagerHistoryDetailView> {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.lock_rounded, size: 11, color: AppColors.primary),
+                      Icon(Icons.lock_rounded,
+                          size: 11, color: AppColors.primary),
                       SizedBox(width: 4),
                       Text(
                         'LOCKED',
@@ -1054,8 +1054,7 @@ class _ManagerHistoryDetailViewState extends State<ManagerHistoryDetailView> {
               ),
               const SizedBox(width: 6),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: Colors.amber.shade700.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
@@ -1165,8 +1164,7 @@ class _ManagerHistoryDetailViewState extends State<ManagerHistoryDetailView> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color:
-                        isDark ? AppColors.textPrimaryDark : Colors.black87,
+                    color: isDark ? AppColors.textPrimaryDark : Colors.black87,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1532,8 +1530,7 @@ class _ManagerHistoryDetailViewState extends State<ManagerHistoryDetailView> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color:
-                        isDark ? AppColors.textPrimaryDark : Colors.black87,
+                    color: isDark ? AppColors.textPrimaryDark : Colors.black87,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

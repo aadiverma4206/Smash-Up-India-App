@@ -8,6 +8,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/theme_service.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/profile_image_viewer_page.dart';
 import '../../../core/utils/image_utils.dart';
 import '../../../core/errors/error_handler.dart';
@@ -19,11 +20,8 @@ class ProfileView extends GetView<PlayerController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Player Passport',
-          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
-        ),
+      appBar: AppAppBar(
+        title: 'Player Profile',
         actions: [
           Obx(() {
             final currentMode = Get.isRegistered<ThemeService>()
@@ -32,9 +30,9 @@ class ProfileView extends GetView<PlayerController> {
             final isDark = currentMode == ThemeMode.dark;
 
             return IconButton(
-              icon: Text(
-                isDark ? '☀️' : '🌙',
-                style: const TextStyle(fontSize: 18),
+              icon: Icon(
+                isDark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+                color: isDark ? Colors.amber : Colors.white,
               ),
               tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
               onPressed: () {
@@ -47,7 +45,7 @@ class ProfileView extends GetView<PlayerController> {
             );
           }),
           IconButton(
-            icon: const Text('📝', style: TextStyle(fontSize: 20)),
+            icon: const Icon(Icons.edit_rounded),
             tooltip: 'Edit Profile',
             onPressed: () => Get.toNamed('/player/profile/edit'),
           ),

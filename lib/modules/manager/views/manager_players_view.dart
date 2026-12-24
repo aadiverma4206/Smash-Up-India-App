@@ -8,6 +8,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../core/utils/image_utils.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/errors/error_handler.dart';
 
 class ManagerPlayersView extends StatefulWidget {
@@ -144,13 +145,7 @@ class _ManagerPlayersViewState extends State<ManagerPlayersView> {
     return Scaffold(
       backgroundColor:
           isDark ? AppColors.darkBackground : const Color(0xFFF4F6F9),
-      appBar: AppBar(
-        title: const Text(
-          '👥 Player Directory',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Player Directory'),
       body: SafeArea(
         child: Column(
           children: [
@@ -753,7 +748,7 @@ class _ManagerPlayersViewState extends State<ManagerPlayersView> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Restricting player access will prevent them from joining matches or booking slots at this turf.',
+              'Restricting player access will prevent them from joining matches or booking slots at this Court.',
               style: TextStyle(
                 fontSize: 12.5,
                 color: isDark
@@ -898,7 +893,7 @@ class _ManagerPlayersViewState extends State<ManagerPlayersView> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Are you sure you want to restore match and turf booking access for $name?',
+              'Are you sure you want to restore match and Court booking access for $name?',
               style: TextStyle(
                 fontSize: 13,
                 color: isDark

@@ -9,6 +9,7 @@ import '../../../data/models/user_model.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/utils/image_utils.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/profile_image_viewer_page.dart';
 import '../../../core/errors/error_handler.dart';
 import '../../../app/theme/app_colors.dart';
@@ -262,10 +263,8 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('👤 Manager Profile',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-        elevation: 0,
+      appBar: AppAppBar(
+        title: 'Manager Profile',
         actions: [
           Obx(() {
             final currentMode = Get.isRegistered<ThemeService>()
@@ -274,9 +273,9 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
             final isDark = currentMode == ThemeMode.dark;
 
             return IconButton(
-              icon: Text(
-                isDark ? '☀️' : '🌙',
-                style: const TextStyle(fontSize: 20),
+              icon: Icon(
+                isDark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+                color: isDark ? Colors.amber : Colors.white,
               ),
               tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
               onPressed: () {
@@ -289,7 +288,7 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
             );
           }),
           IconButton(
-            icon: const Text('📝', style: TextStyle(fontSize: 20)),
+            icon: const Icon(Icons.edit_rounded),
             tooltip: 'Edit Profile',
             onPressed: () async {
               await Get.toNamed(Routes.managerProfileEdit);
@@ -319,7 +318,7 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                   .toString();
           final String resolvedAvatarUrl = rawAvatarUrl.resolvedImageUrl ?? '';
           final String clubName =
-              (profileData['club_name'] ?? 'Smash Up India Turf').toString();
+              (profileData['club_name'] ?? 'Smash Up India Court').toString();
           final String clubAddress =
               (profileData['club_address'] ?? 'VIP Road, Raipur').toString();
 
@@ -398,7 +397,8 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                                         offset: Offset(0, 2)),
                                   ],
                                 ),
-                                child: const Text('📷', style: TextStyle(fontSize: 14)),
+                                child: const Text('📷',
+                                    style: TextStyle(fontSize: 14)),
                               ),
                             ),
                           ),
@@ -516,7 +516,7 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                               const Text('🏟️', style: TextStyle(fontSize: 18)),
                               const SizedBox(width: 8),
                               Text(
-                                'Assigned Turf Club',
+                                'Assigned Court Club',
                                 style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
@@ -531,15 +531,14 @@ class _ManagerProfileViewState extends State<ManagerProfileView> {
                                   ? AppColors.darkBorder
                                   : Colors.grey.shade200,
                               height: 20),
-                          _buildInfoRow(context, 'Turf Club Name', clubName, '🔍'),
-                          const SizedBox(height: 12),
-                          _buildInfoRow(context, 'Location Address', clubAddress, '📍'),
+                          _buildInfoRow(
+                              context, 'Court Club Name', clubName, '🔍'),
                           const SizedBox(height: 12),
                           _buildInfoRow(
-                              context,
-                              'Managed Pitches',
-                              'Court 1 (Turf A) & Court 2 (Turf B)',
-                              '🎛️'),
+                              context, 'Location Address', clubAddress, '📍'),
+                          const SizedBox(height: 12),
+                          _buildInfoRow(context, 'Managed Pitches',
+                              'Court 1 (Court A) & Court 2 (Court B)', '🎛️'),
                         ],
                       ),
                     ),

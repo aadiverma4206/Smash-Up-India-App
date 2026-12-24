@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/app_app_bar.dart';
 
 class FaqView extends StatefulWidget {
   const FaqView({super.key});
@@ -26,13 +27,13 @@ class _FaqViewState extends State<FaqView> {
   final List<Map<String, String>> _faqs = [
     {
       'category': 'Bookings',
-      'question': 'How do I book a turf slot on Smash Up India?',
+      'question': 'How do I book a Court slot on Smash Up India?',
       'answer':
-          'Navigate to the Courts tab or Game Finder, select your desired turf pitch, choose a date and time slot, and proceed to payment. Once confirmed, you will receive an instant booking pass.',
+          'Navigate to the Courts tab or Game Finder, select your desired Court pitch, choose a date and time slot, and proceed to payment. Once confirmed, you will receive an instant booking pass.',
     },
     {
       'category': 'Bookings',
-      'question': 'Can I cancel or reschedule my turf booking?',
+      'question': 'Can I cancel or reschedule my Court booking?',
       'answer':
           'Bookings can be canceled up to 4 hours before the slot time from "My Requests". Refunds will be credited to your Arena Wallet automatically as per club policy.',
     },
@@ -50,9 +51,9 @@ class _FaqViewState extends State<FaqView> {
     },
     {
       'category': 'Rules',
-      'question': 'What footwear is allowed on artificial turf courts?',
+      'question': 'What footwear is allowed on artificial Court courts?',
       'answer':
-          'Only rubber studs (TF/Turf shoes) or standard non-marking sports sneakers are allowed. Metal studs and spiked shoes are strictly prohibited to prevent field damage and injury.',
+          'Only rubber studs (TF/Court shoes) or standard non-marking sports sneakers are allowed. Metal studs and spiked shoes are strictly prohibited to prevent field damage and injury.',
     },
     {
       'category': 'Rules',
@@ -95,13 +96,7 @@ class _FaqViewState extends State<FaqView> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          'FAQ & Help Center',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'FAQ & Help Center'),
       body: SafeArea(
         child: Column(
           children: [

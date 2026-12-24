@@ -8,6 +8,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/utils/image_utils.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/services/theme_service.dart';
 import '../../../core/widgets/app_loader.dart';
 import '../../../core/widgets/profile_image_viewer_page.dart';
@@ -291,21 +292,8 @@ class _AdminProfileViewState extends State<AdminProfileView> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: isDark
-            ? Theme.of(context).scaffoldBackgroundColor
-            : AppColors.lightBlueAppBar,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        title: Text(
-          '👑 System Admin Profile',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-        ),
+      appBar: AppAppBar(
+        title: 'System Admin Profile',
         actions: [
           Obx(() {
             final currentMode = Get.isRegistered<ThemeService>()
@@ -447,7 +435,8 @@ class _AdminProfileViewState extends State<AdminProfileView> {
                                         offset: Offset(0, 2)),
                                   ],
                                 ),
-                                child: const Text('📷', style: TextStyle(fontSize: 14)),
+                                child: const Text('📷',
+                                    style: TextStyle(fontSize: 14)),
                               ),
                             ),
                           ),

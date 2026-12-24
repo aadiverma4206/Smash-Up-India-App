@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../controllers/match_history_controller.dart';
 import '../../../data/models/game_model.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/image_utils.dart';
@@ -31,11 +32,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('Match Details',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-        elevation: 0,
-      ),
+      appBar: const AppAppBar(title: 'Match Details'),
       body: Obx(() {
         final game = controller.selectedGame.value;
         if (game == null) {
@@ -297,7 +294,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Official score has not been submitted by Turf Manager yet.',
+                    'Official score has not been submitted by Court Manager yet.',
                     style: TextStyle(
                         fontSize: 11.5,
                         color: isDark
@@ -684,7 +681,7 @@ class PlayerHistoryDetailView extends StatelessWidget {
                           children: [
                             // 1. Stadium Asset Background
                             Image.asset(
-                              'assets/images/find_Games/dark.png',
+                              'assets/images/find_Games/dark.webp',
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => Container(
                                 color: const Color(0xFF0F172A),

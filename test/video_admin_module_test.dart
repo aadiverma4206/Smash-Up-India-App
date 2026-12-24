@@ -44,7 +44,7 @@ void main() {
     test('AdminUserModel deserializes user roles and statuses', () {
       final json = {
         'id': 'usr_m201',
-        'name': 'Turf Manager One',
+        'name': 'Court Manager One',
         'email': 'mgr1@example.com',
         'phone': '+919876543210',
         'roleId': 2,

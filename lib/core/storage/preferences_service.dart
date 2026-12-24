@@ -24,6 +24,14 @@ class PreferencesService {
     return _prefs.getBool(AppConstants.onboardingCompletedKey) ?? false;
   }
 
+  String? getString(String key) {
+    return _prefs.getString(key);
+  }
+
+  Future<bool> setString(String key, String value) async {
+    return await _prefs.setString(key, value);
+  }
+
   Future<void> clearUserData() async {
     final keys = _prefs.getKeys();
     for (final key in keys) {

@@ -8,6 +8,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/image_utils.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_app_bar.dart';
 
 class AdminPaymentHistoryView extends GetView<AdminController> {
   AdminPaymentHistoryView({super.key});
@@ -54,26 +55,7 @@ class AdminPaymentHistoryView extends GetView<AdminController> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          title: Text(
-            '💳 Player Payment History',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-              color:
-                  isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-            ),
-          ),
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          surfaceTintColor: Colors.transparent,
-          backgroundColor: isDark
-              ? Theme.of(context).scaffoldBackgroundColor
-              : AppColors.lightBlueAppBar,
-          iconTheme: IconThemeData(
-            color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-          ),
-        ),
+        appBar: const AppAppBar(title: 'Player Payment History'),
         body: RefreshIndicator(
           color: AppColors.primary,
           onRefresh: controller.fetchPaymentHistory,

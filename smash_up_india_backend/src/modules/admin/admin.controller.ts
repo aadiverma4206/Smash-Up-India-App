@@ -274,7 +274,7 @@ export const createManagerController = asyncHandler(
         adminName,
         newUserId,
         name,
-        `Turf Manager account created for ${name} (${email}, ${phone}, city: ${city || "Raipur"}) by ${adminName}.`,
+        `Court Manager account created for ${name} (${email}, ${phone}, city: ${city || "Raipur"}) by ${adminName}.`,
         req.ip || "127.0.0.1",
       ],
     );
@@ -350,7 +350,7 @@ export const approveClubController = asyncHandler(
         adminId || null,
         adminName,
         club.name || clubId,
-        `Turf club venue "${club.name || clubId}" approved and set ACTIVE by ${adminName}.`,
+        `Court club venue "${club.name || clubId}" approved and set ACTIVE by ${adminName}.`,
         req.ip || "127.0.0.1",
       ],
     );

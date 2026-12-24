@@ -41,7 +41,7 @@ export class CourtsService {
           clubId: row.club_id || "smash_up_india_club",
           clubName: row.club_name || "Smash Up India",
           name: row.name || "Court Pitch",
-          surfaceType: row.surface_type || row.surface || "3G Turf",
+          surfaceType: (row.surface_type || row.surface || "Court").replace(/3G Turf|3G Court|Turf/gi, "Court"),
           basePricePerHour: Number(
             row.base_price || row.base_price_per_hour || 1200.0,
           ),
@@ -59,7 +59,7 @@ export class CourtsService {
         clubId: "smash_up_india_club",
         clubName: "Smash Up India",
         name: "Court 1",
-        surfaceType: "3G Turf",
+        surfaceType: "Court",
         basePricePerHour: 1200.0,
         status: "AVAILABLE",
         city: "Raipur",
@@ -71,8 +71,8 @@ export class CourtsService {
         clubId: "smash_up_india_club",
         clubName: "Smash Up India",
         name: "Court 2",
-        surfaceType: "3G Turf",
-        basePricePerHour: 1200.0,
+        surfaceType: "Court",
+ basePricePerHour: 1200.0,
         status: "AVAILABLE",
         city: "Raipur",
         address: "VIP Road, Raipur",
@@ -83,7 +83,7 @@ export class CourtsService {
         clubId: "smash_up_india_club",
         clubName: "Smash Up India",
         name: "Court 3",
-        surfaceType: "3G Turf",
+        surfaceType: "Court",
         basePricePerHour: 1200.0,
         status: "AVAILABLE",
         city: "Raipur",
@@ -95,7 +95,7 @@ export class CourtsService {
         clubId: "smash_up_india_club",
         clubName: "Smash Up India",
         name: "Padel Court 1",
-        surfaceType: "3G Turf",
+        surfaceType: "Court",
         basePricePerHour: 1200.0,
         status: "AVAILABLE",
         city: "Raipur",
@@ -174,7 +174,7 @@ export class CourtsService {
         start_time, 
         end_time, 
         'CONFIRMED' as status, 
-        'Turf Booking' as title,
+        'Court Booking' as title,
         'BOOKING' as source
       FROM public.court_bookings
       WHERE court_id = $1 AND booking_date = $2 AND status = 'CONFIRMED'
@@ -265,7 +265,7 @@ export class CourtsService {
 
     // 2. Check in court_bookings
     const bookingQuery = `
-      SELECT id, 'Turf Booking' as title, start_time, end_time, 'BOOKING' as source
+      SELECT id, 'Court Booking' as title, start_time, end_time, 'BOOKING' as source
       FROM public.court_bookings
       WHERE court_id = $1 AND booking_date = $2 
         AND status = 'CONFIRMED'
