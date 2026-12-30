@@ -363,6 +363,47 @@ class GameCheckoutView extends StatelessWidget {
                 ),
             ],
           ),
+          if (controller.slotGroups.length > 1) ...[
+            Divider(color: context.borderColor, height: 24),
+            Text(
+              'Selected Bookings (${controller.slotGroups.length} separate items):',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.bold,
+                color: context.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Column(
+              children: controller.slotGroups.asMap().entries.map((entry) {
+                final idx = entry.key + 1;
+                final grp = entry.value;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '#$idx. ${grp.formattedDate} • ${grp.formattedTimeRange}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: context.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        grp.formattedDuration,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: context.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
         ],
       ),
     );

@@ -170,8 +170,9 @@ export class GamesService {
       skillRequirement?: string;
       privacy?: string;
       matchDate: string;
-      startTime: string;
-      endTime: string;
+      startTime?: string;
+      endTime?: string;
+      slotGroups?: Array<{ matchDate?: string; startTime: string; endTime: string }>;
       description?: string;
       cctvRecordingEnabled?: boolean;
       paymentMethod?: string;
@@ -267,9 +268,29 @@ export class GamesService {
       }
     }
 
-    const cleanDate = (data.matchDate || "").includes("T")
+    // Resolve slot groups (contiguous blocks of selected slots)
+    let rawSlotGroups: Array<{ matchDate?: string; startTime: string; endTime: string }> = [];
+    if (Array.isArray(data.slotGroups) && data.slotGroups.length > 0) {
+      rawSlotGroups = data.slotGroups;
+    } else if (data.startTime && data.endTime) {
+      rawSlotGroups = [
+        {
+          matchDate: data.matchDate,
+          startTime: data.startTime,
+          endTime: data.endTime,
+        },
+      ];
+    } else {
+      throw new ApiError(
+        400,
+        "Start time and end time or slot groups are required",
+      );
+    }
+
+    const defaultCleanDate = (data.matchDate || "").includes("T")
       ? data.matchDate.split("T")[0].trim()
       : (data.matchDate || "").trim();
+
     const padTime = (t: string) => {
       const parts = (t || "").trim().split(":");
       const hh = (parts[0] || "0").padStart(2, "0");
@@ -277,44 +298,70 @@ export class GamesService {
       const ss = (parts[2] || "00").slice(0, 2).padStart(2, "0");
       return `${hh}:${mm}:${ss}`;
     };
-    const cleanStart = padTime(data.startTime);
-    const cleanEnd = padTime(data.endTime);
 
-    const matchStart = new Date(`${cleanDate}T${cleanStart}+05:30`);
-    const matchEnd = new Date(`${cleanDate}T${cleanEnd}+05:30`);
     const now = new Date();
+    const validatedGroups = rawSlotGroups.map((grp) => {
+      const rawGrpDate = grp.matchDate || defaultCleanDate;
+      const groupMatchDate = rawGrpDate.includes("T")
+        ? rawGrpDate.split("T")[0].trim()
+        : rawGrpDate.trim();
 
-    if (isNaN(matchStart.getTime()) || isNaN(matchEnd.getTime())) {
-      throw new ApiError(400, "Invalid match date or time format");
-    }
+      const cleanStart = padTime(grp.startTime);
+      const cleanEnd = padTime(grp.endTime);
+      const matchStart = new Date(`${groupMatchDate}T${cleanStart}+05:30`);
+      const matchEnd = new Date(`${groupMatchDate}T${cleanEnd}+05:30`);
 
-    if (matchStart.getTime() < now.getTime() - 2 * 60 * 1000) {
-      throw new ApiError(
-        400,
-        "Cannot book a court slot in the past. Match date and start time must be in the future.",
-        "PAST_SLOT_NOT_ALLOWED",
+      if (isNaN(matchStart.getTime()) || isNaN(matchEnd.getTime())) {
+        throw new ApiError(400, "Invalid match date or time format");
+      }
+
+      if (matchStart.getTime() < now.getTime() - 2 * 60 * 1000) {
+        throw new ApiError(
+          400,
+          `Cannot book a court slot in the past (${groupMatchDate} ${cleanStart}). Match date and start time must be in the future.`,
+          "PAST_SLOT_NOT_ALLOWED",
+        );
+      }
+
+      if (matchEnd <= matchStart) {
+        throw new ApiError(
+          400,
+          `Match end time (${cleanEnd}) must be strictly after start time (${cleanStart})`,
+        );
+      }
+
+      const durationMinutes = Math.round(
+        (matchEnd.getTime() - matchStart.getTime()) / (60 * 1000),
       );
-    }
 
-    if (matchEnd <= matchStart) {
-      throw new ApiError(
-        400,
-        "Match end time must be strictly after start time",
-      );
-    }
+      return {
+        matchDate: groupMatchDate,
+        startTime: cleanStart,
+        endTime: cleanEnd,
+        durationMinutes,
+      };
+    });
 
-    const hasOverlap = await GamesRepository.checkCourtOverlap(
-      data.courtId,
-      data.matchDate,
-      data.startTime,
-      data.endTime,
+    const totalDurationMinutes = validatedGroups.reduce(
+      (acc, g) => acc + g.durationMinutes,
+      0,
     );
 
-    if (hasOverlap) {
-      throw new ApiError(
-        409,
-        "This court is already booked or occupied for the selected time slot",
+    // Initial check for overlaps across all groups
+    for (const grp of validatedGroups) {
+      const hasOverlap = await GamesRepository.checkCourtOverlap(
+        data.courtId,
+        grp.matchDate,
+        grp.startTime,
+        grp.endTime,
       );
+
+      if (hasOverlap) {
+        throw new ApiError(
+          409,
+          `Court is already booked or occupied on ${grp.matchDate} for slot ${grp.startTime} - ${grp.endTime}`,
+        );
+      }
     }
 
     const skillReq =
@@ -322,240 +369,259 @@ export class GamesService {
       "Beginner";
 
     const client = await dbPool.connect();
-    let newGame: any = null;
+    const createdGames: any[] = [];
 
     try {
       await client.query("BEGIN");
 
-      const overlapLock = await client.query(
-        `SELECT id, title, start_time, end_time FROM public.games
-         WHERE court_id = $1 AND match_date = $2 
-           AND status <> 'CANCELLED' AND approval_status <> 'REJECTED'
-           AND (start_time < $4::time AND end_time > $3::time)
-         FOR UPDATE;`,
-        [data.courtId, data.matchDate, data.startTime, data.endTime],
-      );
-      if (overlapLock.rows.length > 0) {
-        throw new ApiError(
-          409,
-          `${resolvedCourtName} was just booked by another player for the selected time slot (${data.startTime} - ${data.endTime})`,
-          "COURT_OCCUPIED",
-        );
-      }
+      // Verify and deduct payment ONCE for the total entry fee
+      const primaryGameId = "gam_" + crypto.randomBytes(8).toString("hex");
+      let paymentStatus = "HOST_FREE";
+      let paymentMethodRecorded = "FREE";
+      let paymentRefRecorded: string | null = null;
 
-      const bookingOverlapLock = await client.query(
-        `SELECT id, start_time, end_time FROM public.court_bookings
-         WHERE court_id = $1 AND booking_date = $2 AND status = 'CONFIRMED'
-           AND (start_time < $4::time AND end_time > $3::time)
-         FOR UPDATE;`,
-        [data.courtId, data.matchDate, data.startTime, data.endTime],
-      );
-      if (bookingOverlapLock.rows.length > 0) {
-        throw new ApiError(
-          409,
-          `${resolvedCourtName} was just booked for the selected time slot (${data.startTime} - ${data.endTime})`,
-          "COURT_OCCUPIED",
-        );
-      }
-
-      const targetGameId = "gam_" + crypto.randomBytes(8).toString("hex");
-
-      newGame = await GamesRepository.createGame(
-        {
-          id: targetGameId,
-          title: data.title || "Pitch Booking",
-          courtId: data.courtId,
-          creatorId: creatorUserId,
-          creatorRoleName,
-          createdByPlayer: isPlayerCreator,
-          format: formatKey,
-          entryFee,
-          matchDate: data.matchDate,
-          startTime: data.startTime,
-          endTime: data.endTime,
-          description: data.description,
-          cctvRecordingEnabled,
-          cctvRecordingFee,
-        },
-        client,
-      );
-
-      newGame.club_id = "smash_up_india_club";
-      newGame.club_name = "Smash Up India";
-      newGame.court_name = resolvedCourtName;
-      newGame.max_players = maxPlayers;
-      newGame.privacy = "PUBLIC";
-      newGame.skill_requirement = skillReq;
-
-      if (isPlayerCreator) {
-        const initialPosition = ((data as any).position || "ST").toUpperCase();
-        let paymentStatus = "HOST_FREE";
-
-        let paymentMethodRecorded = "FREE";
-        let paymentRefRecorded: string | null = null;
-
-        if (entryFee > 0) {
-          if (data.paymentMethod === "WALLET") {
-            if (data.walletPin) {
-              const pinValid = await verifyUserWalletPin(
-                creatorUserId,
-                data.walletPin,
-              );
-              if (!pinValid) {
-                throw new ApiError(
-                  400,
-                  "Incorrect wallet PIN",
-                  "INVALID_WALLET_PIN",
-                );
-              }
-            }
-            const walletRes = await client.query(
-              `SELECT wallet_balance FROM public.player_wallets WHERE user_id = $1 FOR UPDATE;`,
-              [creatorUserId],
+      if (isPlayerCreator && entryFee > 0) {
+        if (data.paymentMethod === "WALLET") {
+          if (data.walletPin) {
+            const pinValid = await verifyUserWalletPin(
+              creatorUserId,
+              data.walletPin,
             );
-            const currentBalance = parseFloat(
-              walletRes.rows[0]?.wallet_balance || "0.00",
-            );
-            if (currentBalance < entryFee) {
+            if (!pinValid) {
               throw new ApiError(
                 400,
-                `Insufficient wallet balance. Available: ₹${currentBalance.toFixed(2)}, Required: ₹${entryFee.toFixed(2)}`,
-                "INSUFFICIENT_WALLET_BALANCE",
+                "Incorrect wallet PIN",
+                "INVALID_WALLET_PIN",
               );
             }
-
-            const txRes = await client.query(
-              `INSERT INTO public.transactions (user_id, type, amount, balance_after, status, description, reference_id)
-               VALUES ($1, 'PAYMENT', $2, 0, 'SUCCESS', $3, $4)
-               RETURNING id, balance_after;`,
-              [
-                creatorUserId,
-                entryFee,
-                `Host entry fee for match "${newGame.title || "Pickle Match"}"`,
-                targetGameId,
-              ],
-            );
-            const newBalance = parseFloat(
-              txRes.rows[0]?.balance_after || "0.00",
-            );
-
-            await client.query(
-              `INSERT INTO public.wallet_transactions (id, user_id, transaction_type, amount, balance_after, description, status, reference_id)
-               VALUES ($1, $2, 'DEBIT', $3, $4, $5, 'SUCCESS', $6)
-               ON CONFLICT (id) DO NOTHING;`,
-              [
-                txRes.rows[0]?.id,
-                creatorUserId,
-                entryFee,
-                newBalance,
-                `Host entry fee for match "${newGame.title || "Pickle Match"}"`,
-                targetGameId,
-              ],
-            );
-
-            sendWalletUpdate(creatorUserId, { walletBalance: newBalance });
-            paymentStatus = "PAID";
-            paymentMethodRecorded = "WALLET";
-            paymentRefRecorded = txRes.rows[0]?.id;
-          } else if (data.paymentMethod === "RAZORPAY") {
-            const razorId =
-              data.razorpayPaymentId ||
-              data.paymentReference ||
-              data.razorpayOrderId;
-            logger.info(
-              `Host player ${creatorUserId} created game ${targetGameId} via Razorpay reference ${razorId}`,
-            );
-
-            if (
-              data.razorpayOrderId &&
-              data.razorpayPaymentId &&
-              data.razorpaySignature &&
-              !data.razorpayOrderId.startsWith("rzp_order_mock_")
-            ) {
-              const secret =
-                env.RAZORPAY_KEY_SECRET || "0TkqPajfyDM5ng6e3CQxIzYy";
-              const generatedSig = crypto
-                .createHmac("sha256", secret)
-                .update(`${data.razorpayOrderId}|${data.razorpayPaymentId}`)
-                .digest("hex");
-              if (generatedSig !== data.razorpaySignature) {
-                throw new ApiError(
-                  400,
-                  "Invalid Razorpay payment signature",
-                  "INVALID_SIGNATURE",
-                );
-              }
-            }
-
-            const razorOrderId = data.razorpayOrderId || data.paymentOrderId;
-            if (razorOrderId) {
-              await client.query(
-                `UPDATE public.payment_orders 
-                 SET status = 'PAID', paid_at = CURRENT_TIMESTAMP, provider_payment_id = $1, updated_at = CURRENT_TIMESTAMP 
-                 WHERE (provider_order_id = $2 OR id = $2) AND user_id = $3;`,
-                [
-                  data.razorpayPaymentId || razorId,
-                  razorOrderId,
-                  creatorUserId,
-                ],
-              );
-            }
-
-            paymentStatus = "PAID";
-            paymentMethodRecorded = "RAZORPAY";
-            paymentRefRecorded = razorId || null;
           }
-        }
+          const walletRes = await client.query(
+            `SELECT wallet_balance FROM public.player_wallets WHERE user_id = $1 FOR UPDATE;`,
+            [creatorUserId],
+          );
+          const currentBalance = parseFloat(
+            walletRes.rows[0]?.wallet_balance || "0.00",
+          );
+          if (currentBalance < entryFee) {
+            throw new ApiError(
+              400,
+              `Insufficient wallet balance. Available: ₹${currentBalance.toFixed(2)}, Required: ₹${entryFee.toFixed(2)}`,
+              "INSUFFICIENT_WALLET_BALANCE",
+            );
+          }
 
-        await client.query(
-          `INSERT INTO public.game_players (game_id, user_id, team, position, payment_status, payment_method, payment_reference)
-           VALUES ($1, $2, 'TEAM_A', $3, $4, $5, $6)
-           ON CONFLICT (game_id, user_id) DO UPDATE 
-           SET payment_status = EXCLUDED.payment_status,
-               payment_method = EXCLUDED.payment_method,
-               payment_reference = EXCLUDED.payment_reference;`,
-          [
-            targetGameId,
-            creatorUserId,
-            initialPosition,
-            paymentStatus,
-            paymentMethodRecorded,
-            paymentRefRecorded,
-          ],
-        );
+          const txRes = await client.query(
+            `INSERT INTO public.transactions (user_id, type, amount, balance_after, status, description, reference_id)
+             VALUES ($1, 'PAYMENT', $2, 0, 'SUCCESS', $3, $4)
+             RETURNING id, balance_after;`,
+            [
+              creatorUserId,
+              entryFee,
+              `Pitch booking fee for match "${data.title || "Pickle Match"}" (${validatedGroups.length} slot block${validatedGroups.length > 1 ? "s" : ""})`,
+              primaryGameId,
+            ],
+          );
+          const newBalance = parseFloat(
+            txRes.rows[0]?.balance_after || "0.00",
+          );
+
+          await client.query(
+            `INSERT INTO public.wallet_transactions (id, user_id, transaction_type, amount, balance_after, description, status, reference_id)
+             VALUES ($1, $2, 'DEBIT', $3, $4, $5, 'SUCCESS', $6)
+             ON CONFLICT (id) DO NOTHING;`,
+            [
+              txRes.rows[0]?.id,
+              creatorUserId,
+              entryFee,
+              newBalance,
+              `Pitch booking fee for match "${data.title || "Pickle Match"}" (${validatedGroups.length} slot block${validatedGroups.length > 1 ? "s" : ""})`,
+              primaryGameId,
+            ],
+          );
+
+          sendWalletUpdate(creatorUserId, { walletBalance: newBalance });
+          paymentStatus = "PAID";
+          paymentMethodRecorded = "WALLET";
+          paymentRefRecorded = txRes.rows[0]?.id;
+        } else if (data.paymentMethod === "RAZORPAY") {
+          const razorId =
+            data.razorpayPaymentId ||
+            data.paymentReference ||
+            data.razorpayOrderId;
+          logger.info(
+            `Host player ${creatorUserId} created game booking via Razorpay reference ${razorId}`,
+          );
+
+          if (
+            data.razorpayOrderId &&
+            data.razorpayPaymentId &&
+            data.razorpaySignature &&
+            !data.razorpayOrderId.startsWith("rzp_order_mock_")
+          ) {
+            const secret =
+              env.RAZORPAY_KEY_SECRET || "0TkqPajfyDM5ng6e3CQxIzYy";
+            const generatedSig = crypto
+              .createHmac("sha256", secret)
+              .update(`${data.razorpayOrderId}|${data.razorpayPaymentId}`)
+              .digest("hex");
+            if (generatedSig !== data.razorpaySignature) {
+              throw new ApiError(
+                400,
+                "Invalid Razorpay payment signature",
+                "INVALID_SIGNATURE",
+              );
+            }
+          }
+
+          const razorOrderId = data.razorpayOrderId || data.paymentOrderId;
+          if (razorOrderId) {
+            await client.query(
+              `UPDATE public.payment_orders
+               SET status = 'PAID', paid_at = CURRENT_TIMESTAMP, provider_payment_id = $1, updated_at = CURRENT_TIMESTAMP
+               WHERE (provider_order_id = $2 OR id = $2) AND user_id = $3;`,
+              [
+                data.razorpayPaymentId || razorId,
+                razorOrderId,
+                creatorUserId,
+              ],
+            );
+          }
+
+          paymentStatus = "PAID";
+          paymentMethodRecorded = "RAZORPAY";
+          paymentRefRecorded = razorId || null;
+        }
       }
 
-      await GamesRepository.addActivityLog(
-        {
-          gameId: newGame.id,
-          actorId: creatorUserId,
-          actorRoleName: creatorRoleName,
-          actionType: "MATCH_CREATED",
-          details: `${creatorRoleName} hosted new match: ${newGame.title}`,
-        },
-        client,
-      );
+      // Create each contiguous slot group as an individual game/booking entry
+      for (let idx = 0; idx < validatedGroups.length; idx++) {
+        const grp = validatedGroups[idx];
+        const targetGameId =
+          idx === 0
+            ? primaryGameId
+            : "gam_" + crypto.randomBytes(8).toString("hex");
 
-      try {
-        const creatorUserRes = await client.query(
-          `SELECT name FROM public.users WHERE id = $1;`,
-          [creatorUserId],
-        );
-        const creatorUserName = creatorUserRes.rows[0]?.name || creatorRoleName;
-        const matchCreateDetails = `Match "${newGame.title || "Match"}" created by ${creatorUserName}. Host: ${creatorUserName}. Scheduled: ${data.matchDate} at ${data.startTime}. Entry Fee: ₹${entryFee}. Court: ${newGame.court_name || data.courtId}. Format: ${formatKey}`;
+        const groupFee =
+          totalDurationMinutes > 0
+            ? (grp.durationMinutes / totalDurationMinutes) * entryFee
+            : entryFee / validatedGroups.length;
 
-        await client.query(
-          `INSERT INTO public.audit_logs (admin_id, admin_name, user_id, action, target, details)
-           VALUES ($1, $2, $3, 'MATCH_CREATED', $4, $5);`,
-          [
-            isPlayerCreator ? null : creatorUserId,
-            creatorUserName,
-            creatorUserId,
-            newGame.title || "Match",
-            matchCreateDetails,
-          ],
+        const overlapLock = await client.query(
+          `SELECT id, title, start_time, end_time FROM public.games
+           WHERE court_id = $1 AND match_date = $2
+             AND status <> 'CANCELLED' AND approval_status <> 'REJECTED'
+             AND (start_time < $4::time AND end_time > $3::time)
+           FOR UPDATE;`,
+          [data.courtId, grp.matchDate, grp.startTime, grp.endTime],
         );
-      } catch (_) {}
+        if (overlapLock.rows.length > 0) {
+          throw new ApiError(
+            409,
+            `${resolvedCourtName} was just booked by another player for slot (${grp.matchDate} ${grp.startTime} - ${grp.endTime})`,
+            "COURT_OCCUPIED",
+          );
+        }
+
+        const bookingOverlapLock = await client.query(
+          `SELECT id, start_time, end_time FROM public.court_bookings
+           WHERE court_id = $1 AND booking_date = $2 AND status = 'CONFIRMED'
+             AND (start_time < $4::time AND end_time > $3::time)
+           FOR UPDATE;`,
+          [data.courtId, grp.matchDate, grp.startTime, grp.endTime],
+        );
+        if (bookingOverlapLock.rows.length > 0) {
+          throw new ApiError(
+            409,
+            `${resolvedCourtName} was just booked for slot (${grp.matchDate} ${grp.startTime} - ${grp.endTime})`,
+            "COURT_OCCUPIED",
+          );
+        }
+
+        const newGame = await GamesRepository.createGame(
+          {
+            id: targetGameId,
+            title: data.title || "Pitch Booking",
+            courtId: data.courtId,
+            creatorId: creatorUserId,
+            creatorRoleName,
+            createdByPlayer: isPlayerCreator,
+            format: formatKey,
+            entryFee: Number(groupFee.toFixed(2)),
+            matchDate: grp.matchDate,
+            startTime: grp.startTime,
+            endTime: grp.endTime,
+            description: data.description,
+            cctvRecordingEnabled: idx === 0 ? cctvRecordingEnabled : false,
+            cctvRecordingFee: idx === 0 ? cctvRecordingFee : 0,
+          },
+          client,
+        );
+
+        newGame.club_id = "smash_up_india_club";
+        newGame.club_name = "Smash Up India";
+        newGame.court_name = resolvedCourtName;
+        newGame.max_players = maxPlayers;
+        newGame.privacy = "PUBLIC";
+        newGame.skill_requirement = skillReq;
+
+        if (isPlayerCreator) {
+          const initialPosition = (
+            (data as any).position || "ST"
+          ).toUpperCase();
+
+          await client.query(
+            `INSERT INTO public.game_players (game_id, user_id, team, position, payment_status, payment_method, payment_reference)
+             VALUES ($1, $2, 'TEAM_A', $3, $4, $5, $6)
+             ON CONFLICT (game_id, user_id) DO UPDATE
+             SET payment_status = EXCLUDED.payment_status,
+                 payment_method = EXCLUDED.payment_method,
+                 payment_reference = EXCLUDED.payment_reference;`,
+            [
+              targetGameId,
+              creatorUserId,
+              initialPosition,
+              paymentStatus,
+              paymentMethodRecorded,
+              paymentRefRecorded,
+            ],
+          );
+        }
+
+        await GamesRepository.addActivityLog(
+          {
+            gameId: newGame.id,
+            actorId: creatorUserId,
+            actorRoleName: creatorRoleName,
+            actionType: "MATCH_CREATED",
+            details: `${creatorRoleName} hosted new match: ${newGame.title} (${grp.startTime} - ${grp.endTime})`,
+          },
+          client,
+        );
+
+        try {
+          const creatorUserRes = await client.query(
+            `SELECT name FROM public.users WHERE id = $1;`,
+            [creatorUserId],
+          );
+          const creatorUserName =
+            creatorUserRes.rows[0]?.name || creatorRoleName;
+          const matchCreateDetails = `Match "${newGame.title || "Match"}" created by ${creatorUserName}. Host: ${creatorUserName}. Scheduled: ${data.matchDate} at ${grp.startTime}. Entry Fee: ₹${groupFee.toFixed(2)}. Court: ${newGame.court_name || data.courtId}. Format: ${formatKey}`;
+
+          await client.query(
+            `INSERT INTO public.audit_logs (admin_id, admin_name, user_id, action, target, details)
+             VALUES ($1, $2, $3, 'MATCH_CREATED', $4, $5);`,
+            [
+              isPlayerCreator ? null : creatorUserId,
+              creatorUserName,
+              creatorUserId,
+              newGame.title || "Match",
+              matchCreateDetails,
+            ],
+          );
+        } catch (_) {}
+
+        createdGames.push(newGame);
+      }
 
       await client.query("COMMIT");
     } catch (err: any) {
@@ -577,9 +643,16 @@ export class GamesService {
       client.release();
     }
 
+    const newGame = createdGames[0];
+    if (newGame) {
+      (newGame as any).createdGames = createdGames;
+    }
+
+    const cleanStart = validatedGroups[0].startTime;
+
     sendUserNotification(creatorUserId, {
       title: "🏓 Game Created",
-      message: `Your game "${newGame.title}" has been created!`,
+      message: `Your game "${newGame.title}" has been created! (${createdGames.length} booking${createdGames.length > 1 ? "s" : ""})`,
       type: "SUCCESS",
     });
 
@@ -604,7 +677,7 @@ export class GamesService {
       );
 
       const notifTitle = "🏓 New Pitch Booking";
-      const notifBody = `Player "${playerName}" booked & created match "${newGame.title}" on ${courtDisplayName} (${cleanDate} ${cleanStart}). Amount Paid: ${formattedAmount} via ${data.paymentMethod || "WALLET"}${cctvRecordingEnabled ? " (Includes ₹100 CCTV Video Recording)" : ""}.`;
+      const notifBody = `Player "${playerName}" booked & created match "${newGame.title}" on ${courtDisplayName} (${defaultCleanDate} ${cleanStart}). Amount Paid: ${formattedAmount} via ${data.paymentMethod || "WALLET"}${cctvRecordingEnabled ? " (Includes ₹100 CCTV Video Recording)" : ""}.`;
 
       for (const mgr of mgrRes.rows) {
         await NotificationService.createNotification({
@@ -622,7 +695,7 @@ export class GamesService {
             amountPaid: entryFee,
             formattedAmount,
             courtName: courtDisplayName,
-            matchDate: cleanDate,
+            matchDate: defaultCleanDate,
             startTime: cleanStart,
             paymentMethod: data.paymentMethod || "WALLET",
             route: "/manager/notifications",

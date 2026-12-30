@@ -686,21 +686,25 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
           'name': 'Pickle Court 1',
           'price': '₹ 1200 onwards',
           'sport': 'Pickleball',
+          'status': 'AVAILABLE',
         },
         {
           'name': 'Pickle Court 2',
           'price': '₹ 1200 onwards',
           'sport': 'Pickleball',
+          'status': 'AVAILABLE',
         },
         {
           'name': 'Pickle Court 3',
           'price': '₹ 1200 onwards',
           'sport': 'Pickleball',
+          'status': 'AVAILABLE',
         },
         {
           'name': 'Padel Court 1',
           'price': '₹ 1200 onwards',
           'sport': 'Padel',
+          'status': 'AVAILABLE',
         },
       ];
 
@@ -714,6 +718,7 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
             'price': '₹ ${court.basePricePerHour.toStringAsFixed(0)} onwards',
             'sport': court.name.contains('Padel') ? 'Padel' : 'Pickleball',
             'court': court,
+            'status': court.status,
           });
         }
       } else {
@@ -722,16 +727,24 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
 
       return LayoutBuilder(
         builder: (context, constraints) {
-          final double cardWidth = (constraints.maxWidth - 12) / 2;
+          final double totalWidth = constraints.maxWidth;
+          final int crossCount =
+              totalWidth > 900 ? 4 : (totalWidth > 600 ? 3 : 2);
+          const double spacing = 12.0;
+          final double cardWidth =
+              (totalWidth - (spacing * (crossCount - 1))) / crossCount;
 
           return Wrap(
-            spacing: 12,
-            runSpacing: 12,
+            spacing: spacing,
+            runSpacing: spacing,
             children: slotsToRender.map((item) {
               final CourtModel? boundCourt = item['court'] as CourtModel?;
               final String name = item['name'].toString();
               final String price = item['price'].toString();
               final String sport = item['sport'].toString();
+              final String status =
+                  (boundCourt?.status ?? item['status'] ?? 'AVAILABLE')
+                      .toString();
 
               return SizedBox(
                 width: cardWidth,
@@ -742,6 +755,7 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
                   price: price,
                   sport: sport,
                   court: boundCourt,
+                  status: status,
                   tealColor: tealColor,
                 ),
               );
@@ -759,25 +773,61 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
     required String price,
     required String sport,
     CourtModel? court,
+    required String status,
     required Color tealColor,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final String statusUpper = status.trim().toUpperCase();
+    final bool isMaintenance =
+        statusUpper == 'MAINTENANCE' || statusUpper == 'UNDER_MAINTENANCE';
+    final bool isBlocked = statusUpper == 'BLOCKED' ||
+        statusUpper == 'CLOSED' ||
+        statusUpper == 'DISABLED';
+    final bool isDisabled = isMaintenance || isBlocked;
+
+    final String buttonLabel = isMaintenance
+        ? 'MAINTENANCE'
+        : (isBlocked ? 'BLOCKED' : 'BOOK');
+
+    final Color disabledBtnColor =
+        isDark ? const Color(0xFF475569) : const Color(0xFF94A3B8);
+
+    final Color cardBgColor = isDisabled
+        ? (isDark
+            ? const Color(0xFF1E293B).withValues(alpha: 0.65)
+            : const Color(0xFFF1F5F9))
+        : (isDark ? const Color(0xFF1E293B) : Colors.white);
+
+    final Color cardBorderColor = isDisabled
+        ? (isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1))
+        : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
+
+    final Color nameTextColor = isDisabled
+        ? (isDark ? Colors.grey.shade400 : Colors.grey.shade600)
+        : context.textPrimary;
+
+    final Color priceTextColor = isDisabled
+        ? (isDark ? Colors.grey.shade500 : Colors.grey.shade500)
+        : context.textSecondary;
+
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        color: cardBgColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          color: cardBorderColor,
           width: 1.2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: isDisabled
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -788,62 +838,109 @@ class _BookSlotSelectionViewState extends State<BookSlotSelectionView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                    color: context.textPrimary,
-                    height: 1.2,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        name,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: nameTextColor,
+                          height: 1.2,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (isDisabled) ...[
+                      const SizedBox(width: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 5, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: isMaintenance
+                              ? (isDark
+                                  ? const Color(0xFFD97706).withValues(alpha: 0.2)
+                                  : const Color(0xFFFEF3C7))
+                              : (isDark
+                                  ? const Color(0xFFDC2626).withValues(alpha: 0.2)
+                                  : const Color(0xFFFEE2E2)),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: isMaintenance
+                                ? const Color(0xFFD97706)
+                                : const Color(0xFFDC2626),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Text(
+                          isMaintenance ? '🛠️' : '🚫',
+                          style: const TextStyle(fontSize: 10),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  price,
+                  isDisabled
+                      ? (isMaintenance ? 'Under Maintenance' : 'Court Blocked')
+                      : price,
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
-                    color: context.textSecondary,
+                    color: priceTextColor,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
           InkWell(
-            onTap: () {
-              controller.selectedGameTitle.value = sport;
-              if (court != null) {
-                controller.selectCourt(court);
-              }
-              Get.toNamed(
-                Routes.createGame,
-                arguments: {
-                  'sport': sport,
-                  'courtId': court?.id ?? 'default_court',
-                  'courtName': name,
-                },
-              );
-            },
+            onTap: isDisabled
+                ? null
+                : () {
+                    controller.resetBookingSelection();
+                    controller.selectedGameTitle.value = sport;
+                    if (court != null) {
+                      controller.selectCourt(court);
+                    }
+                    Get.toNamed(
+                      Routes.createGame,
+                      arguments: {
+                        'sport': sport,
+                        'courtId': court?.id ?? 'default_court',
+                        'courtName': name,
+                      },
+                    );
+                  },
             borderRadius:
                 const BorderRadius.vertical(bottom: Radius.circular(10)),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                color: tealColor,
+                color: isDisabled ? disabledBtnColor : tealColor,
                 borderRadius:
                     const BorderRadius.vertical(bottom: Radius.circular(10)),
               ),
-              child: const Center(
-                child: Text(
-                  'BOOK',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    letterSpacing: 0.8,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      buttonLabel,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
                   ),
                 ),
               ),

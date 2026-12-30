@@ -581,9 +581,16 @@ class CreateGameView extends StatelessWidget {
       final courtName = court?.name ?? 'Select Court';
       final totalAmount = controller.pitchBookingAmount;
       final duration = controller.durationMinutes;
-      final hasDate = controller.selectedDate.value != null;
-      final hasTime = controller.startTime.value != null &&
-          controller.endTime.value != null;
+      final groups = controller.slotGroups;
+      final numBookings = groups.length;
+
+      String subtitleText;
+      if (numBookings > 0) {
+        final label = numBookings == 1 ? '1 Booking' : '$numBookings Bookings';
+        subtitleText = '$label • $duration mins (${(duration / 60.0).toStringAsFixed(1)} hrs)${controller.recordVideoWithCctv.value ? ' • +₹100 CCTV' : ''}';
+      } else {
+        subtitleText = 'Select booking date & time slot';
+      }
 
       return Column(
         children: [
@@ -621,9 +628,7 @@ class CreateGameView extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              hasDate && hasTime
-                                  ? '$duration mins (${(duration / 60.0).toStringAsFixed(1)} hrs)${controller.recordVideoWithCctv.value ? ' • +₹100 CCTV' : ''}'
-                                  : 'Select booking date & time slot',
+                              subtitleText,
                               style: TextStyle(
                                 color: context.textSecondary,
                                 fontSize: 12,
@@ -661,13 +666,12 @@ class CreateGameView extends StatelessWidget {
               String buttonText;
               if (!isOnline) {
                 buttonText = 'No Internet • Reconnect to Book';
-              } else if (!hasDate) {
-                buttonText = 'Select Booking Date';
-              } else if (!hasTime) {
-                buttonText = 'Select Start & End Time';
+              } else if (numBookings == 0) {
+                buttonText = 'Select Time Slot';
               } else if (court != null) {
+                final label = numBookings == 1 ? '1 Booking' : '$numBookings Bookings';
                 buttonText =
-                    'Book ${controller.selectedGameTitle.value} (${court.name}) • ₹${totalAmount.toStringAsFixed(0)}';
+                    'Book ${controller.selectedGameTitle.value} ($label) • ₹${totalAmount.toStringAsFixed(0)}';
               } else {
                 buttonText = 'Select Pitch / Court to Book';
               }
@@ -760,6 +764,7 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
   @override
   void initState() {
     super.initState();
+    widget.controller.resetBookingSelection();
     _horizontalHeaderScroll.addListener(() {
       if (!_isSyncingScroll) {
         _isSyncingScroll = true;
@@ -785,124 +790,9 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
     required DateTime date,
     required TimeOfDay slotStart,
     required CreateGameController controller,
-    required DateTime selectedDate,
-    required TimeOfDay? startTime,
-    required TimeOfDay? endTime,
   }) {
-    final isSameDate = date.year == selectedDate.year &&
-        date.month == selectedDate.month &&
-        date.day == selectedDate.day;
-
     final tapStartM = slotStart.hour * 60 + slotStart.minute;
-    final tapEndM = tapStartM + 30;
-
-    bool isSlotAvailable(int startM, int endM) {
-      final now = DateTime.now();
-      final isToday = date.year == now.year &&
-          date.month == now.month &&
-          date.day == now.day;
-      final slotStartDt =
-          DateTime(date.year, date.month, date.day, startM ~/ 60, startM % 60);
-
-      if (isToday &&
-          slotStartDt.isBefore(now.subtract(const Duration(minutes: 1)))) {
-        return false;
-      }
-
-      final dateIsoStr = AppDateUtils.formatIsoDate(date);
-      for (final occ in controller.occupiedCourtSlots) {
-        if (occ.bookingDate.isNotEmpty && occ.bookingDate != dateIsoStr) {
-          continue;
-        }
-        final sUpper = occ.status.toUpperCase();
-        if (sUpper == 'CANCELLED' ||
-            sUpper == 'REJECTED' ||
-            sUpper == 'EXPIRED') {
-          continue;
-        }
-        if (startM < occ.endMinutes && endM > occ.startMinutes) {
-          return false;
-        }
-      }
-      return true;
-    }
-
-    final slotEnd = TimeOfDay(hour: (tapEndM ~/ 60) % 24, minute: tapEndM % 60);
-
-    if (!isSameDate || startTime == null || endTime == null) {
-      // Different date or no active selection: Select this single 30-minute slot
-      controller.updateDate(date);
-      controller.setSlotRange(slotStart, slotEnd);
-      return;
-    }
-
-    // Same date with active selection:
-    final curStartM = startTime.hour * 60 + startTime.minute;
-    var curEndM = endTime.hour * 60 + endTime.minute;
-    if (curEndM <= curStartM) curEndM += 24 * 60;
-
-    // Case 1: Tapping inside already selected slot range [curStartM .. curEndM]
-    if (tapStartM >= curStartM && tapStartM < curEndM) {
-      final totalMins = curEndM - curStartM;
-
-      if (totalMins <= 30) {
-        // Single 30-min slot selected: Tapping it again unselects / toggles it off!
-        controller.setSlotRange(null, null);
-        return;
-      }
-
-      if (tapStartM == curStartM) {
-        // Tapped top/starting slot: REMOVE top 30-min slot! Keep curEndM!
-        final newStartM = curStartM + 30;
-        controller.setSlotRange(
-          TimeOfDay(hour: (newStartM ~/ 60) % 24, minute: newStartM % 60),
-          TimeOfDay(hour: (curEndM ~/ 60) % 24, minute: curEndM % 60),
-        );
-      } else if (tapEndM == curEndM) {
-        // Tapped bottom/ending slot: REMOVE bottom 30-min slot! Keep curStartM!
-        final newEndM = curEndM - 30;
-        controller.setSlotRange(
-          TimeOfDay(hour: (curStartM ~/ 60) % 24, minute: curStartM % 60),
-          TimeOfDay(hour: (newEndM ~/ 60) % 24, minute: newEndM % 60),
-        );
-      } else {
-        // Tapped a middle slot: Trim range to end after tapped 30-min slot
-        controller.setSlotRange(
-          TimeOfDay(hour: (curStartM ~/ 60) % 24, minute: curStartM % 60),
-          slotEnd,
-        );
-      }
-      return;
-    }
-
-    // Case 2: Extending range
-    int newStartM = curStartM;
-    int newEndM = curEndM;
-
-    if (tapStartM < curStartM) {
-      newStartM = tapStartM;
-    } else if (tapStartM >= curEndM) {
-      newEndM = tapEndM;
-    }
-
-    // Verify all 30-min slots in range are available
-    bool rangeValid = true;
-    for (int m = newStartM; m < newEndM; m += 30) {
-      if (!isSlotAvailable(m, m + 30)) {
-        rangeValid = false;
-        break;
-      }
-    }
-
-    if (rangeValid) {
-      controller.setSlotRange(
-        TimeOfDay(hour: (newStartM ~/ 60) % 24, minute: newStartM % 60),
-        TimeOfDay(hour: (newEndM ~/ 60) % 24, minute: newEndM % 60),
-      );
-    } else {
-      // Non-contiguous tap or hit booked/passed slot: Reset to tapped 30-minute slot
-      controller.setSlotRange(slotStart, slotEnd);
-    }
+    controller.toggle30MinSlot(tapStartM, date: date);
   }
 
   @override
@@ -1311,6 +1201,7 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
                                             }
                                           }
 
+                                          final dateIso = AppDateUtils.formatIsoDate(date);
                                           final isSameDate =
                                               date.year == selectedDate.year &&
                                                   date.month ==
@@ -1318,9 +1209,9 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
                                                   date.day == selectedDate.day;
 
                                           bool isSelected = false;
-                                          if (isSameDate &&
-                                              startTime != null &&
-                                              endTime != null) {
+                                          if (controller.selected30MinSlotsByDate.isNotEmpty) {
+                                            isSelected = controller.selected30MinSlotsByDate[dateIso]?.contains(startM) ?? false;
+                                          } else if (isSameDate && startTime != null && endTime != null) {
                                             final curStartM =
                                                 startTime.hour * 60 +
                                                     startTime.minute;
@@ -1349,9 +1240,6 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
                                               date: date,
                                               slotStart: slotStart,
                                               controller: controller,
-                                              selectedDate: selectedDate,
-                                              startTime: startTime,
-                                              endTime: endTime,
                                             ),
                                           );
                                         }),
@@ -1935,14 +1823,28 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
 
   Widget _buildSlotSummaryBar(BuildContext context,
       CreateGameController controller, DateTime selectedDate, int duration) {
-    final startTime = controller.startTime.value;
-    final endTime = controller.endTime.value;
+    final groups = controller.slotGroups;
+    final uniqueDates = groups.map((g) => g.formattedDate).toSet();
 
-    final dateFormatted = DateFormat('dd MMM yyyy').format(selectedDate);
-    final startFormatted =
-        startTime != null ? AppDateUtils.formatTime(startTime) : 'Select Start';
-    final endFormatted =
-        endTime != null ? AppDateUtils.formatTime(endTime) : 'Select End';
+    String timeSummaryText;
+    if (uniqueDates.length > 1) {
+      timeSummaryText = '${uniqueDates.length} Days Selected  •  ${groups.length} Pitch Bookings';
+    } else if (groups.length > 1) {
+      final dateFormatted = DateFormat('dd MMM yyyy').format(selectedDate);
+      timeSummaryText = '$dateFormatted  •  ${groups.length} Separate Bookings';
+    } else if (groups.isNotEmpty) {
+      final grp = groups.first;
+      timeSummaryText = '${grp.formattedDate}  •  ${grp.formattedTimeRange}';
+    } else {
+      final dateFormatted = DateFormat('dd MMM yyyy').format(selectedDate);
+      final startTime = controller.startTime.value;
+      final endTime = controller.endTime.value;
+      final startFormatted =
+          startTime != null ? AppDateUtils.formatTime(startTime) : 'Select Start';
+      final endFormatted =
+          endTime != null ? AppDateUtils.formatTime(endTime) : 'Select End';
+      timeSummaryText = '$dateFormatted  •  $startFormatted - $endFormatted';
+    }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1961,17 +1863,17 @@ class __ModernScheduleCardWidgetState extends State<_ModernScheduleCardWidget> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$dateFormatted  •  $startFormatted - $endFormatted',
+                  timeSummaryText,
                   style: const TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                     color: AppColors.primary,
                   ),
                   overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
+                  maxLines: 2,
                 ),
                 Text(
-                  'Duration: $duration mins (${(duration / 60.0).toStringAsFixed(1)} hrs)',
+                  'Total Duration: $duration mins (${(duration / 60.0).toStringAsFixed(1)} hrs)',
                   style: TextStyle(
                     fontSize: 10,
                     color: context.textSecondary,

@@ -62,8 +62,17 @@ export const createPlayerGameSchema = z.object({
       .default("INTERMEDIATE"),
     privacy: z.enum(["PUBLIC", "PRIVATE"]).default("PUBLIC"),
     matchDate: z.string().min(1, "Match date is required"),
-    startTime: z.string().min(1, "Start time is required"),
-    endTime: z.string().min(1, "End time is required"),
+    startTime: z.string().optional(),
+    endTime: z.string().optional(),
+    slotGroups: z
+      .array(
+        z.object({
+          matchDate: z.string().optional(),
+          startTime: z.string().min(1, "Group start time is required"),
+          endTime: z.string().min(1, "Group end time is required"),
+        }),
+      )
+      .optional(),
     description: z.string().optional(),
     cctvRecordingEnabled: z.boolean().optional().default(false),
     paymentMethod: z.string().optional(),

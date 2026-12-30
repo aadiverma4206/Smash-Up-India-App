@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:json_annotation/json_annotation.dart';
+import '../../core/utils/app_date_utils.dart';
 
 part 'court_model.g.dart';
 
@@ -350,3 +352,56 @@ class CourtSlotModel {
     return 0;
   }
 }
+
+class SlotGroupModel {
+  final int startMinutes;
+  final int endMinutes;
+  final DateTime date;
+
+  SlotGroupModel({
+    required this.startMinutes,
+    required this.endMinutes,
+    required this.date,
+  });
+
+  int get durationMinutes => endMinutes - startMinutes;
+
+  TimeOfDay get startTime => TimeOfDay(
+        hour: (startMinutes ~/ 60) % 24,
+        minute: startMinutes % 60,
+      );
+
+  TimeOfDay get endTime => TimeOfDay(
+        hour: (endMinutes ~/ 60) % 24,
+        minute: endMinutes % 60,
+      );
+
+  String get formattedStartTime => AppDateUtils.formatTime(startTime);
+  String get formattedEndTime => AppDateUtils.formatTime(endTime);
+
+  String get formattedTimeRange => '$formattedStartTime - $formattedEndTime';
+  String get formattedDate => AppDateUtils.formatDate(date, format: 'EEE, dd MMM yyyy');
+  String get matchDateIso => AppDateUtils.formatIsoDate(date);
+
+  String get formattedDuration {
+    final mins = durationMinutes;
+    if (mins % 60 == 0) {
+      final hrs = mins ~/ 60;
+      return '$hrs ${hrs == 1 ? "hr" : "hrs"}';
+    }
+    return '$mins mins';
+  }
+
+  Map<String, dynamic> toGroupJson() {
+    final sH = (startTime.hour).toString().padLeft(2, '0');
+    final sM = (startTime.minute).toString().padLeft(2, '0');
+    final eH = (endTime.hour).toString().padLeft(2, '0');
+    final eM = (endTime.minute).toString().padLeft(2, '0');
+    return {
+      'matchDate': matchDateIso,
+      'startTime': '$sH:$sM:00',
+      'endTime': '$eH:$eM:00',
+    };
+  }
+}
+

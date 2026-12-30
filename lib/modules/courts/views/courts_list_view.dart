@@ -622,22 +622,37 @@ class CourtsListView extends GetView<CourtsController> {
     final isPickleball = !court.name.toLowerCase().contains('padel') &&
         !court.id.toLowerCase().contains('padel');
 
+    final String cStatus = court.status.trim().toUpperCase();
+    final bool isMaintenance =
+        cStatus == 'MAINTENANCE' || cStatus == 'UNDER_MAINTENANCE';
+    final bool isBlocked =
+        cStatus == 'BLOCKED' || cStatus == 'CLOSED' || cStatus == 'DISABLED';
+    final bool isCourtDisabled = isMaintenance || isBlocked;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: isCourtDisabled
+            ? (isDark
+                ? const Color(0xFF1E293B).withValues(alpha: 0.65)
+                : const Color(0xFFF8FAFC))
+            : Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          color: isCourtDisabled
+              ? (isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1))
+              : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
           width: 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow: isCourtDisabled
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -652,9 +667,11 @@ class CourtsListView extends GetView<CourtsController> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: isPickleball
-                      ? const Color(0xFF22C55E).withValues(alpha: 0.15)
-                      : const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                  color: isCourtDisabled
+                      ? Colors.grey.withValues(alpha: 0.2)
+                      : (isPickleball
+                          ? const Color(0xFF22C55E).withValues(alpha: 0.15)
+                          : const Color(0xFF3B82F6).withValues(alpha: 0.15)),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Center(
@@ -670,17 +687,62 @@ class CourtsListView extends GetView<CourtsController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      court.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: isDark
-                            ? AppColors.textPrimaryDark
-                            : const Color(0xFF0F172A),
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            court.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: isCourtDisabled
+                                  ? (isDark
+                                      ? Colors.grey.shade400
+                                      : Colors.grey.shade600)
+                                  : (isDark
+                                      ? AppColors.textPrimaryDark
+                                      : const Color(0xFF0F172A)),
+                            ),
+                          ),
+                        ),
+                        if (isCourtDisabled) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: isMaintenance
+                                  ? (isDark
+                                      ? const Color(0xFFD97706)
+                                          .withValues(alpha: 0.2)
+                                      : const Color(0xFFFEF3C7))
+                                  : (isDark
+                                      ? const Color(0xFFDC2626)
+                                          .withValues(alpha: 0.2)
+                                      : const Color(0xFFFEE2E2)),
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(
+                                color: isMaintenance
+                                    ? const Color(0xFFD97706)
+                                    : const Color(0xFFDC2626),
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Text(
+                              isMaintenance ? 'MAINTENANCE' : 'BLOCKED',
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.bold,
+                                color: isMaintenance
+                                    ? const Color(0xFFD97706)
+                                    : const Color(0xFFDC2626),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 1),
                     Text(

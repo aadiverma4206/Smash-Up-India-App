@@ -80,6 +80,58 @@ class CreateGameController extends GetxController {
   final Rxn<TimeOfDay> startTime = Rxn<TimeOfDay>();
   final Rxn<TimeOfDay> endTime = Rxn<TimeOfDay>();
 
+  final selected30MinSlotsByDate = <String, Set<int>>{}.obs;
+
+  List<SlotGroupModel> get slotGroups {
+    if (selected30MinSlotsByDate.isEmpty) {
+      return [];
+    }
+
+    final List<SlotGroupModel> allGroups = [];
+    final sortedDateKeys = selected30MinSlotsByDate.keys.toList()..sort();
+
+    for (final dateKey in sortedDateKeys) {
+      final minsSet = selected30MinSlotsByDate[dateKey];
+      if (minsSet == null || minsSet.isEmpty) continue;
+
+      final dateParts = dateKey.split('-');
+      if (dateParts.length != 3) continue;
+      final slotDate = DateTime(
+        int.parse(dateParts[0]),
+        int.parse(dateParts[1]),
+        int.parse(dateParts[2]),
+      );
+
+      final sortedMins = minsSet.toList()..sort();
+      int groupStart = sortedMins.first;
+      int groupEnd = groupStart + 30;
+
+      for (int i = 1; i < sortedMins.length; i++) {
+        final curr = sortedMins[i];
+        if (curr == groupEnd) {
+          // Continuous contiguous slot! Merge into current group
+          groupEnd = curr + 30;
+        } else {
+          // Gap detected! Close previous group & start new group
+          allGroups.add(SlotGroupModel(
+            startMinutes: groupStart,
+            endMinutes: groupEnd,
+            date: slotDate,
+          ));
+          groupStart = curr;
+          groupEnd = curr + 30;
+        }
+      }
+      allGroups.add(SlotGroupModel(
+        startMinutes: groupStart,
+        endMinutes: groupEnd,
+        date: slotDate,
+      ));
+    }
+
+    return allGroups;
+  }
+
   final isLoading = false.obs;
   final isLoadingCourts = false.obs;
   final isProcessing = false.obs;
@@ -98,12 +150,17 @@ class CreateGameController extends GetxController {
   final RxBool recordVideoWithCctv = false.obs;
 
   int get durationMinutes {
-    if (startTime.value == null || endTime.value == null) return 90;
-    final startM = startTime.value!.hour * 60 + startTime.value!.minute;
-    final endM = endTime.value!.hour * 60 + endTime.value!.minute;
-    var diff = endM - startM;
-    if (diff <= 0) diff += 24 * 60;
-    return diff;
+    final groups = slotGroups;
+    if (groups.isNotEmpty) {
+      return groups.fold<int>(0, (sum, g) => sum + g.durationMinutes);
+    }
+    if (startTime.value != null && endTime.value != null) {
+      final startM = startTime.value!.hour * 60 + startTime.value!.minute;
+      var endM = endTime.value!.hour * 60 + endTime.value!.minute;
+      if (endM <= startM) endM += 24 * 60;
+      return endM - startM;
+    }
+    return 0;
   }
 
   double get basePitchAmount {
@@ -138,11 +195,7 @@ class CreateGameController extends GetxController {
     }
 
     selectedGameTitle.value = 'Pickle';
-    descriptionController.clear();
-    selectedDate.value = null;
-    startTime.value = null;
-    endTime.value = null;
-    recordVideoWithCctv.value = false;
+    resetBookingSelection();
 
     if (Get.arguments is Map) {
       final args = Get.arguments as Map;
@@ -541,33 +594,103 @@ class CreateGameController extends GetxController {
 
   void updateDate(DateTime pickedDate) {
     selectedDate.value = pickedDate;
-    final now = DateTime.now();
-
-    final isToday = pickedDate.year == now.year &&
-        pickedDate.month == now.month &&
-        pickedDate.day == now.day;
-
-    if (isToday) {
-      final currentStart = startTime.value != null
-          ? DateTime(now.year, now.month, now.day, startTime.value!.hour,
-              startTime.value!.minute)
-          : null;
-      if (currentStart == null ||
-          currentStart.isBefore(now.add(const Duration(minutes: 5)))) {
-        final nextStartHour = (now.hour + 1) % 24;
-        startTime.value = TimeOfDay(hour: nextStartHour, minute: 0);
-        final autoEndMinutes = (nextStartHour * 60 + 90) % (24 * 60);
-        endTime.value =
-            TimeOfDay(hour: autoEndMinutes ~/ 60, minute: autoEndMinutes % 60);
-      }
-    }
     fetchCourtAvailability();
   }
 
   void setSlotRange(TimeOfDay? newStart, TimeOfDay? newEnd) {
     startTime.value = newStart;
     endTime.value = newEnd;
+    selected30MinSlotsByDate.clear();
+    if (newStart != null && newEnd != null && selectedDate.value != null) {
+      final dateIso = AppDateUtils.formatIsoDate(selectedDate.value!);
+      final sM = newStart.hour * 60 + newStart.minute;
+      var eM = newEnd.hour * 60 + newEnd.minute;
+      if (eM <= sM) eM += 24 * 60;
+      final set = <int>{};
+      for (int m = sM; m < eM; m += 30) {
+        set.add(m);
+      }
+      selected30MinSlotsByDate[dateIso] = set;
+    }
     recheckSlotCollision();
+  }
+
+  void toggle30MinSlot(int startM, {required DateTime date}) {
+    final dateIso = AppDateUtils.formatIsoDate(date);
+    selectedDate.value = date;
+
+    final dateSet = selected30MinSlotsByDate[dateIso] ?? <int>{};
+
+    if (dateSet.contains(startM)) {
+      dateSet.remove(startM);
+      if (dateSet.isEmpty) {
+        selected30MinSlotsByDate.remove(dateIso);
+      } else {
+        selected30MinSlotsByDate[dateIso] = Set<int>.from(dateSet);
+      }
+    } else {
+      if (!isSlotAvailable(startM, startM + 30, date)) {
+        return;
+      }
+      dateSet.add(startM);
+      selected30MinSlotsByDate[dateIso] = Set<int>.from(dateSet);
+    }
+
+    final groups = slotGroups;
+    if (groups.isNotEmpty) {
+      startTime.value = groups.first.startTime;
+      endTime.value = groups.last.endTime;
+    } else {
+      startTime.value = null;
+      endTime.value = null;
+    }
+    recheckSlotCollision();
+  }
+
+  bool isSlotAvailable(int startM, int endM, DateTime date) {
+    final now = DateTime.now();
+    final isToday = date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
+    final slotStartDt =
+        DateTime(date.year, date.month, date.day, startM ~/ 60, startM % 60);
+
+    if (isToday && slotStartDt.isBefore(now.subtract(const Duration(minutes: 1)))) {
+      return false;
+    }
+
+    final dateIsoStr = AppDateUtils.formatIsoDate(date);
+    for (final occ in occupiedCourtSlots) {
+      if (occ.bookingDate.isNotEmpty && occ.bookingDate != dateIsoStr) {
+        continue;
+      }
+      final sUpper = occ.status.toUpperCase();
+      if (sUpper == 'CANCELLED' || sUpper == 'REJECTED' || sUpper == 'EXPIRED') {
+        continue;
+      }
+      if (startM < occ.endMinutes && endM > occ.startMinutes) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  void clearSelectedSlots() {
+    selected30MinSlotsByDate.clear();
+    startTime.value = null;
+    endTime.value = null;
+    recheckSlotCollision();
+  }
+
+  void resetBookingSelection() {
+    selected30MinSlotsByDate.clear();
+    startTime.value = null;
+    endTime.value = null;
+    selectedDate.value = DateTime.now();
+    recordVideoWithCctv.value = false;
+    descriptionController.clear();
+    slotConflictWarning.value = null;
+    conflictingSlot.value = null;
   }
 
   void setDurationInMinutes(int minutes) {
@@ -668,15 +791,15 @@ class CreateGameController extends GetxController {
       return false;
     }
 
-    if (selectedDate.value == null) {
+    if (selectedDate.value == null && selected30MinSlotsByDate.isEmpty) {
       ErrorHandler.showErrorSnackBar(
           'Validation Error', 'Please select a booking date');
       return false;
     }
 
-    if (startTime.value == null || endTime.value == null) {
+    if (selected30MinSlotsByDate.isEmpty && (startTime.value == null || endTime.value == null)) {
       ErrorHandler.showErrorSnackBar(
-          'Validation Error', 'Please select start and end times');
+          'Validation Error', 'Please select at least one time slot');
       return false;
     }
 
@@ -1014,6 +1137,9 @@ class CreateGameController extends GetxController {
         : 'Pickle';
     final formatKey = sportTitle.toLowerCase() == 'padel' ? '5v5' : '11v11';
 
+    final groups = slotGroups;
+    final groupsPayload = groups.map((g) => g.toGroupJson()).toList();
+
     try {
       final newGame = await repository.createGame({
         'title': sportTitle,
@@ -1027,6 +1153,7 @@ class CreateGameController extends GetxController {
         'matchDate': dateStr,
         'startTime': startStr,
         'endTime': endStr,
+        if (groupsPayload.isNotEmpty) 'slotGroups': groupsPayload,
         'description': descriptionController.text.trim(),
         'cctvRecordingEnabled': recordVideoWithCctv.value,
         'paymentMethod': selectedPaymentMethod.value,
